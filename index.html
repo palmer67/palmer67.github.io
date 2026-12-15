@@ -966,23 +966,116 @@
             <div id="waline"></div>
             <script src="https://unpkg.com/@waline/client@v3/dist/waline.umd.js"></script>
             <script>
-              Waline.init({
-                el: '#waline',
-                serverURL: 'https://waline.cmd413596255.workers.dev',
-                path: '/guestbook',
-                lang: 'zh-CN',
-                dark: true,
-                meta: ['nick'],
-                requiredMeta: ['nick'],
-                login: 'enable',
-                pageSize: 10,
-                reaction: false,
-                emoji: false,
-                search: false,
-                imageUploader: false,
-                wordLimit: 500,
-                placeholder: '路过打个招呼吧'
-              });
+              (function () {
+                if (typeof Waline === 'undefined') return;
+
+                var walineConfig = {
+                  el: '#waline',
+                  serverURL: 'https://waline.cmd413596255.workers.dev',
+                  path: '/guestbook',
+                  lang: 'zh-CN',
+                  dark: true,
+                  meta: ['nick'],
+                  requiredMeta: ['nick'],
+                  login: 'enable',
+                  pageSize: 10,
+                  reaction: false,
+                  emoji: false,
+                  search: false,
+                  imageUploader: false,
+                  wordLimit: 500,
+                  placeholder: '路过打个招呼吧'
+                };
+
+                var walineInstance = Waline.init(Object.assign({}, walineConfig));
+
+                /* ---- 自动刷新：每 20 秒轮询留言总数，有变化才刷新列表 ---- */
+                var COUNT_URL = 'https://waline.cmd413596255.workers.dev/api/comment?path=/guestbook&pageSize=1';
+                var lastCount = null;
+                var polling = false;
+
+                function fetchCount() {
+                  return fetch(COUNT_URL, { cache: 'no-store' })
+                    .then(function (res) {
+                      if (!res.ok) throw new Error('bad status');
+                      return res.json();
+                    })
+                    .then(function (json) {
+                      var count = json && json.data && json.data.count;
+                      if (typeof count !== 'number') throw new Error('no count');
+                      return count;
+                    });
+                }
+
+                function isTyping() {
+                  var areas = document.querySelectorAll('#waline textarea');
+                  for (var i = 0; i < areas.length; i++) {
+                    if (areas[i].value.trim() !== '' || document.activeElement === areas[i]) return true;
+                  }
+                  return false;
+                }
+
+                function nickInput() {
+                  return document.querySelector('#waline input[name="nick"], #waline #wl-nick, #waline .wl-meta input');
+                }
+
+                function restoreNick(nick, triesLeft) {
+                  if (!nick) return;
+                  var input = nickInput();
+                  if (input) {
+                    /* 只在为空时填回，避免覆盖用户刚输入的内容 */
+                    if (input.value === '') {
+                      input.value = nick;
+                      input.dispatchEvent(new Event('input', { bubbles: true }));
+                      input.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                    return;
+                  }
+                  if (triesLeft > 0) {
+                    setTimeout(function () { restoreNick(nick, triesLeft - 1); }, 150);
+                  }
+                }
+
+                function refreshComments() {
+                  var input = nickInput();
+                  var nick = input ? input.value : '';
+                  /* Waline 的 update() 在 path 不变时不会重新拉取列表，
+                     所以 destroy 后用相同配置重新 init 来真正刷新。 */
+                  if (walineInstance && typeof walineInstance.destroy === 'function') {
+                    walineInstance.destroy();
+                  }
+                  var el = document.querySelector('#waline');
+                  if (el) el.innerHTML = '';
+                  walineInstance = Waline.init(Object.assign({}, walineConfig));
+                  restoreNick(nick, 4);
+                }
+
+                function poll() {
+                  if (polling) return;
+                  if (document.visibilityState !== 'visible') return;
+                  polling = true;
+                  fetchCount()
+                    .then(function (count) {
+                      if (lastCount === null) {
+                        lastCount = count;
+                        return;
+                      }
+                      if (count === lastCount) return;
+                      /* 正在打字时不刷新，也不更新 lastCount，下一轮再试 */
+                      if (document.visibilityState !== 'visible' || isTyping()) return;
+                      lastCount = count;
+                      refreshComments();
+                    })
+                    .catch(function () { /* 轮询失败静默忽略 */ })
+                    .then(function () { polling = false; });
+                }
+
+                /* 先记下当前总数作为基准，之后每 20 秒对比一次 */
+                fetchCount()
+                  .then(function (count) { lastCount = count; })
+                  .catch(function () { /* 失败则由第一次轮询建立基准 */ });
+                setInterval(poll, 20000);
+              })();
             </script>
           </div>
         </section>
