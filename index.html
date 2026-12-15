@@ -72,10 +72,11 @@
         transform-origin: 0 50%; transform: scaleX(0);
       }
 
-      /* ---------- scroll reveal (restrained) ---------- */
-      .reveal, .reveal-l, .reveal-r { opacity: 0; transform: translateY(10px); transition: opacity 640ms var(--ease), transform 640ms var(--ease); transition-delay: var(--d, 0s); }
-      .reveal.in, .reveal-l.in, .reveal-r.in { opacity: 1; transform: none; }
-      .no-js .reveal, .no-js .reveal-l, .no-js .reveal-r { opacity: 1; transform: none; }
+      /* ---------- scroll reveal (restrained) ----------
+         默认可见：只有 JS 正常启动（html.js）时才启用初始隐藏。
+         无 JS / 主脚本失败 / 观察器不支持时，内容直接显示，不整段空白。 */
+      .js .reveal, .js .reveal-l, .js .reveal-r { opacity: 0; transform: translateY(10px); transition: opacity 640ms var(--ease), transform 640ms var(--ease); transition-delay: var(--d, 0s); }
+      .js .reveal.in, .js .reveal-l.in, .js .reveal-r.in { opacity: 1; transform: none; }
 
       /* ---------- nav ---------- */
       .nav-shell { position: sticky; top: 12px; z-index: 50; padding-top: 12px; }
@@ -243,6 +244,11 @@
       .proj-more a:hover { background: var(--accent-deep); transform: translateY(-1px); }
 
       /* articles */
+      .writing-empty {
+        border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+        padding: 32px 16px; margin: 0; text-align: center;
+        font-family: var(--serif); font-size: 17px; line-height: 1.7; color: var(--ink-2);
+      }
       .post { border-bottom: 1px solid var(--line); }
       .post:first-of-type { border-top: 1px solid var(--line); }
       .post-btn { width: 100%; background: none; border: 0; text-align: left; color: inherit; display: grid; grid-template-columns: 32px 1fr auto; gap: 16px; align-items: start; padding: 24px 16px; min-height: 56px; transition: background-color 220ms var(--ease); border-radius: 8px; }
@@ -437,6 +443,20 @@
       .guestbook #waline .wl-editor { border-radius: 12px; }
       .guestbook #waline .wl-btn { border-radius: 8px; }
       .guestbook #waline .wl-btn.primary { color: #ffffff; font-weight: 600; }
+      .waline-loading { margin: 0; padding: 24px 0; text-align: center; color: var(--ink-2); font-size: 14px; line-height: 1.7; }
+      .waline-fallback {
+        display: flex; flex-direction: column; align-items: center; gap: 16px;
+        padding: 32px 16px; text-align: center;
+      }
+      .waline-fallback p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.7; }
+      .waline-retry {
+        min-height: 48px; padding: 12px 32px; border-radius: 8px;
+        border: 1px solid var(--accent); background: var(--accent); color: #ffffff;
+        font-size: 14px; font-weight: 600;
+        transition: background-color 220ms var(--ease), border-color 220ms var(--ease);
+      }
+      .waline-retry:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+      .waline-loading[hidden], .waline-fallback[hidden] { display: none !important; }
 
       /* about */
       .about-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 48px; align-items: start; }
@@ -513,6 +533,14 @@
         .chip.hot:hover, .proj-more a:hover, .now-ext:hover { transform: none; }
       }
     </style>
+    <script>
+      /* reveal 兜底：先标记 js 以启用滚动动画；若主脚本 3 秒内没接管
+         （加载失败/报错），撤掉标记，全部内容恢复默认可见。 */
+      document.documentElement.classList.add("js");
+      window.__revealFailsafe = setTimeout(function () {
+        if (!window.__revealReady) document.documentElement.classList.remove("js");
+      }, 3000);
+    </script>
   </head>
   <body>
     <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -613,35 +641,35 @@
 
           <h3 class="sub-head reveal">自己造的 · 都在 GitHub 上</h3>
           <div class="proj-list">
-            <a class="proj" href="https://github.com/palmer67" target="_blank" rel="noopener">
+            <a class="proj" href="https://github.com/palmer67/github-daily-digest" target="_blank" rel="noopener" aria-label="在 GitHub 打开 github-daily-digest 仓库（新窗口）">
               <span>
                 <span class="proj-name">github-daily-digest <span class="cat">自动化</span></span>
                 <span class="proj-desc">每天整理值得看的开源项目，中文摘要，刷起来不费劲。</span>
               </span>
               <span class="proj-go" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
             </a>
-            <a class="proj" href="https://github.com/palmer67" target="_blank" rel="noopener">
+            <a class="proj" href="https://github.com/palmer67/cowork" target="_blank" rel="noopener" aria-label="在 GitHub 打开 cowork 仓库（新窗口）">
               <span>
                 <span class="proj-name">cowork <span class="cat">AI 协作</span></span>
                 <span class="proj-desc">多 AI agent 并行协作，一个人指挥一支小队干活。</span>
               </span>
               <span class="proj-go" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
             </a>
-            <a class="proj" href="https://github.com/palmer67" target="_blank" rel="noopener">
+            <a class="proj" href="https://github.com/palmer67/excel-receipt-filler" target="_blank" rel="noopener" aria-label="在 GitHub 打开 excel-receipt-filler 仓库（新窗口）">
               <span>
                 <span class="proj-name">excel-receipt-filler <span class="cat">离线工具</span></span>
                 <span class="proj-desc">离线 Excel 回单填充，不联网、不上传，数据不出本机。</span>
               </span>
               <span class="proj-go" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
             </a>
-            <a class="proj" href="https://github.com/palmer67" target="_blank" rel="noopener">
+            <a class="proj" href="https://github.com/palmer67/ai-note" target="_blank" rel="noopener" aria-label="在 GitHub 打开 ai-note 仓库（新窗口）">
               <span>
                 <span class="proj-name">ai-note <span class="cat">AI 问答</span></span>
                 <span class="proj-desc">网页收藏 + AI 问答，存下来的东西能直接开口问。</span>
               </span>
               <span class="proj-go" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
             </a>
-            <a class="proj" href="https://github.com/palmer67" target="_blank" rel="noopener">
+            <a class="proj" href="https://github.com/palmer67/codex-vault-capture" target="_blank" rel="noopener" aria-label="在 GitHub 打开 codex-vault-capture 仓库（新窗口）">
               <span>
                 <span class="proj-name">codex-vault-capture <span class="cat">知识管理</span></span>
                 <span class="proj-desc">把 AI 会话沉淀进 Obsidian，聊过的不白聊。</span>
@@ -690,9 +718,11 @@
             <span class="sec-no">03</span>
             <h2>随笔</h2>
             <span class="rule" aria-hidden="true"></span>
-            <span class="note">写字欲爆棚的时候，就写一点 · 点开读</span>
+            <span class="note">写字欲爆棚的时候，就写一点</span>
           </div>
 
+          <p class="writing-empty reveal">随笔慢慢写，写好了放这里。</p>
+          <!-- 占位随笔已下线隐藏（2026-12-16）：以下 3 篇保留源码不删除，等真内容写好再启用；启用时去掉本注释包裹即可。
           <article class="post">
             <button class="post-btn" type="button" aria-expanded="false">
               <span class="post-no">01</span>
@@ -749,6 +779,7 @@
               <span class="draft-tag">占位随笔 · 之后换成自己写的</span>
             </div></div>
           </article>
+          -->
         </section>
 
         <!-- 音乐 -->
@@ -799,7 +830,7 @@
 
             <div class="playlist">
               <div class="playlist-head">
-                <h3><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>歌单精选 / PLAYLIST</h3>
+                <h3><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>歌单精选 · 更新于 2026-12-15</h3>
                 <a class="replace-note" href="https://y.qq.com/n/ryqq_v2/playlist/7884376306" target="_blank" rel="noopener">完整歌单在 QQ 音乐 · 我喜欢（320 首）<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
               </div>
               <p class="playlist-note">从「我喜欢」里挑了 30 首放这儿，整体小众向，挑冷门、非主打和 B 面，王菲和李佳隆全放。点任意一首，上方载入 QQ 音乐官方播放器；播不了就点每首右边的外链图标去 QQ 音乐听。</p>
@@ -883,6 +914,7 @@
                 <li><span>路线</span><span>自动化 · AI 工具链</span></li>
                 <li><span>爱好</span><span>看球 · 听歌 · 打牌</span></li>
                 <li><span>GitHub</span><span>palmer67</span></li>
+                <li><span>博客上线</span><span>2026-12-15</span></li>
               </ul>
             </aside>
           </div>
@@ -899,11 +931,14 @@
           <div class="guestbook reveal" style="--d:0.06s">
 <link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
             <div id="waline"></div>
-            <script src="https://unpkg.com/@waline/client@v3/dist/waline.umd.js"></script>
+            <p class="waline-loading" id="walineLoading" role="status" hidden>留言板加载中…</p>
+            <div class="waline-fallback" id="walineFallback" hidden>
+              <p>留言板加载失败，点这里重试</p>
+              <button class="waline-retry" id="walineRetry" type="button">重试</button>
+            </div>
+            <noscript><p class="waline-loading">留言板需要启用 JavaScript 才能加载。</p></noscript>
             <script>
               (function () {
-                if (typeof Waline === 'undefined') return;
-
                 var walineConfig = {
                   el: '#waline',
                   serverURL: 'https://waline.cmd413596255.workers.dev',
@@ -921,13 +956,106 @@
                   wordLimit: 500,
                   placeholder: '路过打个招呼吧'
                 };
+                var WALINE_SRC = 'https://unpkg.com/@waline/client@v3/dist/waline.umd.js';
+                var RENDER_TIMEOUT = 8000;
 
-                var walineInstance = Waline.init(Object.assign({}, walineConfig));
+                var walineEl = document.getElementById('waline');
+                var loadingEl = document.getElementById('walineLoading');
+                var fallbackEl = document.getElementById('walineFallback');
+                var retryBtn = document.getElementById('walineRetry');
+                var walineInstance = null;
+                var renderTimer = null;
+                var renderObserver = null;
+                var attemptStartedAt = 0;
+
+                function isRendered() {
+                  return !!(walineEl && walineEl.querySelector('[class*="wl-"]'));
+                }
+                function stopWatching() {
+                  if (renderTimer) { clearTimeout(renderTimer); renderTimer = null; }
+                  if (renderObserver) { renderObserver.disconnect(); renderObserver = null; }
+                }
+                function showLoading() {
+                  if (fallbackEl) fallbackEl.hidden = true;
+                  if (loadingEl) loadingEl.hidden = false;
+                }
+                function showFallback() {
+                  stopWatching();
+                  if (loadingEl) loadingEl.hidden = true;
+                  if (fallbackEl) fallbackEl.hidden = false;
+                }
+                function markRendered() {
+                  stopWatching();
+                  if (loadingEl) loadingEl.hidden = true;
+                  if (fallbackEl) fallbackEl.hidden = true;
+                }
+                /* 8 秒内没渲染出 Waline 界面（脚本/接口失败或超时）就显示重试兜底 */
+                function watchRender() {
+                  stopWatching();
+                  if (isRendered()) { markRendered(); return; }
+                  if ('MutationObserver' in window && walineEl) {
+                    renderObserver = new MutationObserver(function () {
+                      if (isRendered()) markRendered();
+                    });
+                    renderObserver.observe(walineEl, { childList: true, subtree: true });
+                  }
+                  var remaining = RENDER_TIMEOUT - (Date.now() - attemptStartedAt);
+                  if (remaining <= 0) { showFallback(); return; }
+                  renderTimer = setTimeout(function () {
+                    if (isRendered()) markRendered(); else showFallback();
+                  }, remaining);
+                }
+
+                function initWaline() {
+                  if (typeof Waline === 'undefined' || !Waline || typeof Waline.init !== 'function') {
+                    showFallback();
+                    return false;
+                  }
+                  try {
+                    if (walineInstance && typeof walineInstance.destroy === 'function') {
+                      try { walineInstance.destroy(); } catch (e) { /* 忽略销毁失败 */ }
+                    }
+                    if (walineEl) walineEl.innerHTML = '';
+                    walineInstance = Waline.init(Object.assign({}, walineConfig));
+                  } catch (e) {
+                    showFallback();
+                    return false;
+                  }
+                  watchRender();
+                  startPolling();
+                  return true;
+                }
+
+                function loadWalineScript(isRetry) {
+                  showLoading();
+                  watchRender();
+                  var script = document.createElement('script');
+                  script.src = WALINE_SRC + (isRetry ? ('?retry=' + Date.now()) : '');
+                  script.async = true;
+                  script.onload = function () { showLoading(); initWaline(); };
+                  script.onerror = function () { showFallback(); };
+                  document.body.appendChild(script);
+                }
+
+                function startAttempt(isRetry) {
+                  attemptStartedAt = Date.now();
+                  showLoading();
+                  if (typeof Waline !== 'undefined' && Waline && typeof Waline.init === 'function') {
+                    initWaline();
+                  } else {
+                    loadWalineScript(isRetry);
+                  }
+                }
+
+                if (retryBtn) {
+                  retryBtn.addEventListener('click', function () { startAttempt(true); });
+                }
 
                 /* ---- 自动刷新：每 8 秒轮询留言总数，有变化才刷新列表 ---- */
                 var COUNT_URL = 'https://waline.cmd413596255.workers.dev/api/comment?path=/guestbook&pageSize=1';
                 var lastCount = null;
                 var polling = false;
+                var pollingStarted = false;
 
                 function fetchCount() {
                   return fetch(COUNT_URL, { cache: 'no-store' })
@@ -972,16 +1100,26 @@
                 }
 
                 function refreshComments() {
+                  if (typeof Waline === 'undefined' || !Waline || typeof Waline.init !== 'function') {
+                    showFallback();
+                    return;
+                  }
                   var input = nickInput();
                   var nick = input ? input.value : '';
                   /* Waline 的 update() 在 path 不变时不会重新拉取列表，
                      所以 destroy 后用相同配置重新 init 来真正刷新。 */
-                  if (walineInstance && typeof walineInstance.destroy === 'function') {
-                    walineInstance.destroy();
+                  attemptStartedAt = Date.now();
+                  try {
+                    if (walineInstance && typeof walineInstance.destroy === 'function') {
+                      walineInstance.destroy();
+                    }
+                    if (walineEl) walineEl.innerHTML = '';
+                    walineInstance = Waline.init(Object.assign({}, walineConfig));
+                  } catch (e) {
+                    showFallback();
+                    return;
                   }
-                  var el = document.querySelector('#waline');
-                  if (el) el.innerHTML = '';
-                  walineInstance = Waline.init(Object.assign({}, walineConfig));
+                  watchRender();
                   restoreNick(nick, 4);
                 }
 
@@ -1005,11 +1143,17 @@
                     .then(function () { polling = false; });
                 }
 
-                /* 先记下当前总数作为基准，之后每 8 秒对比一次 */
-                fetchCount()
-                  .then(function (count) { lastCount = count; })
-                  .catch(function () { /* 失败则由第一次轮询建立基准 */ });
-                setInterval(poll, 8000);
+                function startPolling() {
+                  if (pollingStarted) return;
+                  pollingStarted = true;
+                  /* 先记下当前总数作为基准，之后每 8 秒对比一次 */
+                  fetchCount()
+                    .then(function (count) { lastCount = count; })
+                    .catch(function () { /* 失败则由第一次轮询建立基准 */ });
+                  setInterval(poll, 8000);
+                }
+
+                startAttempt(false);
               })();
             </script>
           </div>
@@ -1023,6 +1167,9 @@
           <span>想到什么，更新什么。</span>
           <button class="copy-btn" type="button" id="copyDomain">复制域名</button>
         </div>
+        <div class="foot-row" style="margin-top:12px">
+          <span>博客上线于 2026-12-15 · 最近更新 2026-12-16</span>
+        </div>
       </footer>
     </div>
 
@@ -1033,6 +1180,8 @@
         var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         /* ---------- scroll reveal ---------- */
+        window.__revealReady = true;
+        if (window.__revealFailsafe) { clearTimeout(window.__revealFailsafe); window.__revealFailsafe = null; }
         var revealEls = document.querySelectorAll(".reveal, .reveal-l, .reveal-r");
         if ("IntersectionObserver" in window && !reduced) {
           var revealIO = new IntersectionObserver(function (entries) {
