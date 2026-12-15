@@ -989,7 +989,7 @@
 
                 var walineInstance = Waline.init(Object.assign({}, walineConfig));
 
-                /* ---- 自动刷新：每 20 秒轮询留言总数，有变化才刷新列表 ---- */
+                /* ---- 自动刷新：每 8 秒轮询留言总数，有变化才刷新列表 ---- */
                 var COUNT_URL = 'https://waline.cmd413596255.workers.dev/api/comment?path=/guestbook&pageSize=1';
                 var lastCount = null;
                 var polling = false;
@@ -1070,11 +1070,11 @@
                     .then(function () { polling = false; });
                 }
 
-                /* 先记下当前总数作为基准，之后每 20 秒对比一次 */
+                /* 先记下当前总数作为基准，之后每 8 秒对比一次 */
                 fetchCount()
                   .then(function (count) { lastCount = count; })
                   .catch(function () { /* 失败则由第一次轮询建立基准 */ });
-                setInterval(poll, 20000);
+                setInterval(poll, 8000);
               })();
             </script>
           </div>
