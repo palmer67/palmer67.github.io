@@ -472,7 +472,7 @@
       }
       .track-ext:hover { color: var(--lime); background: rgba(184,230,46,0.1); transform: translate(1px, -1px); }
 
-      /* ---------- guestbook (giscus) ---------- */
+      /* ---------- guestbook (Waline) ---------- */
       .guestbook {
         position: relative; overflow: hidden; border-radius: 26px;
         background: linear-gradient(155deg, #17261e, var(--term-bg) 58%, #0a120d);
@@ -492,8 +492,26 @@
         background: radial-gradient(circle, rgba(52, 201, 139, 0.20), transparent 65%);
         animation: drift-b 22s ease-in-out infinite alternate;
       }
-      .guestbook .giscus { position: relative; z-index: 1; }
-      .guestbook .giscus-frame { width: 100%; }
+      .guestbook #waline {
+        position: relative; z-index: 1;
+        font-family: var(--sans);
+        --waline-theme-color: #34c98b;
+        --waline-active-color: #25a873;
+        --waline-color: #d9e8de;
+        --waline-bg-color: transparent;
+        --waline-bg-color-light: rgba(217, 232, 222, 0.06);
+        --waline-bg-color-hover: rgba(217, 232, 222, 0.1);
+        --waline-border-color: rgba(217, 232, 222, 0.18);
+        --waline-disable-bg-color: rgba(217, 232, 222, 0.08);
+        --waline-disable-color: #7fa08d;
+        --waline-code-bg-color: rgba(0, 0, 0, 0.35);
+        --waline-info-bg-color: rgba(217, 232, 222, 0.08);
+        --waline-info-color: #a9bab0;
+        --waline-bq-color: rgba(217, 232, 222, 0.25);
+        --waline-dark-grey: #a9bab0;
+        --waline-light-grey: #7fa08d;
+        --waline-box-shadow: none;
+      }
 
             /* about */
       .about-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 48px; align-items: start; }
@@ -941,25 +959,29 @@
             <span class="sec-no">07</span>
             <h2>留言板</h2>
             <span class="rule" aria-hidden="true"></span>
-            <span class="note">用 GitHub 账号留言，路过打个招呼吧</span>
+            <span class="note">填个昵称就能留言，路过打个招呼吧</span>
           </div>
           <div class="guestbook reveal" style="--d:0.08s">
-<script src="https://giscus.app/client.js"
-        data-repo="palmer67/palmer67.github.io"
-        data-repo-id="R_kgDOWT8nyw"
-        data-category="Announcements"
-        data-category-id="DIC_kwDOWT8ny84DNgmF"
-        data-mapping="specific"
-        data-term="留言板"
-        data-strict="0"
-        data-reactions-enabled="1"
-        data-emit-metadata="0"
-        data-input-position="bottom"
-        data-theme="transparent_dark"
-        data-lang="zh-CN"
-        crossorigin="anonymous"
-        async>
-</script>
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
+            <div id="waline"></div>
+            <script src="https://unpkg.com/@waline/client@v3/dist/waline.umd.js"></script>
+            <script>
+              Waline.init({
+                el: '#waline',
+                serverURL: 'https://waline.cmd413596255.workers.dev',
+                path: '/guestbook',
+                lang: 'zh-CN',
+                dark: true,
+                requiredMeta: ['nick'],
+                login: 'enable',
+                pageSize: 10,
+                reaction: false,
+                search: false,
+                imageUploader: false,
+                wordLimit: 500,
+                placeholder: '路过打个招呼吧'
+              });
+            </script>
           </div>
         </section>
       </main>
