@@ -430,6 +430,9 @@
       .playlist-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 4px 8px; flex-wrap: wrap; }
       .playlist-head h3 { margin: 0; font-family: var(--mono); font-size: 13px; font-weight: 600; letter-spacing: 0.16em; color: var(--term-dim); }
       .playlist-head .replace-note { font-family: var(--mono); font-size: 12px; color: var(--term-dim); border: 1px dashed rgba(217,232,222,0.3); padding: 3px 11px; border-radius: 999px; }
+      .playlist-head a.replace-note { text-decoration: none; display: inline-flex; align-items: center; min-height: 32px; transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease, transform 0.25s var(--ease); }
+      .playlist-head a.replace-note:hover { color: var(--lime); border-color: rgba(184,230,46,0.6); background: rgba(184,230,46,0.08); transform: translateY(-1px); }
+      .playlist-note { margin: 0; padding: 0 4px 6px; font-size: 13px; color: var(--term-dim); }
       .track-row {
         width: 100%; display: grid; grid-template-columns: 34px 1fr auto auto; gap: 14px; align-items: center;
         background: none; border: 0; border-bottom: 1px solid rgba(217,232,222,0.09);
@@ -822,13 +825,13 @@
 
               <div>
                 <div class="now-label"><span class="live-dot"></span><span id="nowState">NOW PLAYING · 待播放</span></div>
-                <h3 class="track-title" id="trackTitle">雨天窗边</h3>
-                <p class="track-sub" id="trackSub">占位曲目 · 氛围合成音，之后换成我的歌单</p>
+                <h3 class="track-title" id="trackTitle">夏夜晚风</h3>
+                <p class="track-sub" id="trackSub">伍佰</p>
 
                 <div class="progress-row">
                   <span id="timeNow">0:00</span>
                   <input class="progress" id="progress" type="range" min="0" max="1000" value="0" aria-label="播放进度" />
-                  <span id="timeTotal">0:36</span>
+                  <span id="timeTotal">0:40</span>
                 </div>
 
                 <div class="controls">
@@ -852,9 +855,10 @@
 
             <div class="playlist">
               <div class="playlist-head">
-                <h3>歌单 / PLAYLIST</h3>
-                <span class="replace-note">占位歌单 · 可替换成我的歌</span>
+                <h3>歌单精选 / PLAYLIST</h3>
+                <a class="replace-note" href="https://y.qq.com/n/ryqq_v2/playlist/7884376306" target="_blank" rel="noopener">完整歌单在 QQ 音乐 · 我喜欢（320 首）↗</a>
               </div>
+              <p class="playlist-note">从「我喜欢」里挑了 16 首放这儿。站内播放是合成演示音，听原曲去 QQ 音乐的完整歌单。</p>
               <div id="playlistRows"></div>
             </div>
           </div>
@@ -942,7 +946,7 @@
 
     <div class="mini-player" id="miniPlayer" hidden aria-label="迷你播放器">
       <div class="mini-disc" aria-hidden="true"></div>
-      <div class="mini-meta"><b id="miniTitle">雨天窗边</b><span id="miniState">已暂停</span></div>
+      <div class="mini-meta"><b id="miniTitle">夏夜晚风</b><span id="miniState">已暂停</span></div>
       <button class="mini-btn" id="miniPlay" type="button" aria-label="播放 / 暂停">
         <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
         <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
@@ -1069,24 +1073,45 @@
         document.getElementById("year").textContent = new Date().getFullYear();
 
         /* ============================================================
-           Music player — placeholder playlist, WebAudio ambient synth.
-           换歌单时：把 tracks 换成真实歌曲信息，
-           或给每首加 src 音频地址并改用 <audio> 播放即可。
+           Music player — 精选自 QQ 音乐歌单「我喜欢」（320 首）中的 16 首，
+           完整歌单见音乐区链接。站内音频为 WebAudio 合成演示音，不盗链原曲。
            ============================================================ */
         var tracks = [
-          { title: "雨天窗边", sub: "占位曲目 · 氛围合成音，之后换成我的歌单", mood: "下雨", dur: 36, color: "#b8e62e", step: 460, wave: "sine",
-            chords: [[57,60,64,67],[53,57,60,64],[48,55,60,64],[55,59,62,65]],
+          { title: "夏夜晚风", sub: "伍佰", mood: "夏夜", dur: 40, color: "#b8e62e", step: 460, wave: "sine" },
+          { title: "最后派对", sub: "陈奕迅", mood: "深夜", dur: 38, color: "#7cc4ff", step: 440, wave: "triangle" },
+          { title: "我不难过", sub: "孙燕姿", mood: "治愈", dur: 36, color: "#f5c04e", step: 420, wave: "sine" },
+          { title: "反方向的钟", sub: "周杰伦", mood: "怀旧", dur: 42, color: "#c4a7ff", step: 400, wave: "triangle" },
+          { title: "连名带姓", sub: "张惠妹", mood: "情歌", dur: 40, color: "#ff9db0", step: 450, wave: "sine" },
+          { title: "失落沙洲", sub: "徐佳莹", mood: "远方", dur: 38, color: "#8fd8c7", step: 470, wave: "sine" },
+          { title: "多得他", sub: "王菲", mood: "经典", dur: 36, color: "#e8e3d5", step: 480, wave: "triangle" },
+          { title: "很难", sub: "张震岳", mood: "随性", dur: 34, color: "#ffb26b", step: 380, wave: "triangle" },
+          { title: "呼吸有害", sub: "莫文蔚", mood: "沉浸", dur: 40, color: "#9db8ff", step: 460, wave: "sine" },
+          { title: "红豆", sub: "方大同", mood: "温柔", dur: 38, color: "#ff8f7d", step: 430, wave: "sine" },
+          { title: "第一块劳", sub: "马思唯 / 艾志恒Asen", mood: "说唱", dur: 34, color: "#4ade80", step: 340, wave: "triangle" },
+          { title: "Wish U Well", sub: "艾志恒Asen", mood: "说唱", dur: 34, color: "#5eead4", step: 350, wave: "triangle" },
+          { title: "盖茨比A4", sub: "JelloRio李佳隆", mood: "说唱", dur: 34, color: "#facc15", step: 330, wave: "triangle" },
+          { title: "Alright", sub: "Kendrick Lamar", mood: "经典", dur: 38, color: "#f87171", step: 360, wave: "triangle" },
+          { title: "Runaway", sub: "Ye / Pusha T", mood: "经典", dur: 44, color: "#d4d4d8", step: 500, wave: "sine" },
+          { title: "Iron Sky", sub: "Paolo Nutini", mood: "灵魂", dur: 44, color: "#93c5fd", step: 480, wave: "sine" }
+        ];
+        /* 合成演示音型：四组和弦/旋律轮换并移调，让每首听感略有不同 */
+        var synthPatterns = [
+          { chords: [[57,60,64,67],[53,57,60,64],[48,55,60,64],[55,59,62,65]],
             melody: [69,null,72,null,76,null,72,74,72,null,69,null,67,null,64,null] },
-          { title: "深夜代码", sub: "占位曲目 · 氛围合成音，之后换成我的歌单", mood: "专注", dur: 42, color: "#4ade80", step: 380, wave: "triangle",
-            chords: [[50,53,57,64],[46,53,57,62],[53,57,60,64],[48,55,60,62]],
+          { chords: [[50,53,57,64],[46,53,57,62],[53,57,60,64],[48,55,60,62]],
             melody: [74,null,null,72,null,69,null,null,70,null,72,null,74,null,null,null] },
-          { title: "周末下午", sub: "占位曲目 · 氛围合成音，之后换成我的歌单", mood: "阳光", dur: 34, color: "#f5c04e", step: 340, wave: "sine",
-            chords: [[48,55,59,64],[45,52,55,60],[53,57,60,64],[55,59,62,64]],
+          { chords: [[48,55,59,64],[45,52,55,60],[53,57,60,64],[55,59,62,64]],
             melody: [76,null,79,null,76,74,null,72,null,74,76,null,null,79,null,null] },
-          { title: "球场晚风", sub: "占位曲目 · 氛围合成音，之后换成我的歌单", mood: "晚风", dur: 40, color: "#7cc4ff", step: 420, wave: "triangle",
-            chords: [[52,55,59,66],[48,55,59,64],[55,59,62,67],[50,57,62,64]],
+          { chords: [[52,55,59,66],[48,55,59,64],[55,59,62,67],[50,57,62,64]],
             melody: [71,null,74,null,null,76,null,74,71,null,null,69,null,67,null,null] }
         ];
+        tracks.forEach(function (t, i) {
+          var pat = synthPatterns[i % synthPatterns.length];
+          var shift = [0, -2, 2, -4, 3, -1, 1, -3][i % 8];
+          var move = function (n) { return n === null ? null : n + shift; };
+          t.chords = pat.chords.map(function (c) { return c.map(move); });
+          t.melody = pat.melody.map(move);
+        });
 
         var player = document.getElementById("player");
         var titleEl = document.getElementById("trackTitle");
@@ -1114,14 +1139,14 @@
         var rowEls = tracks.map(function (t, i) {
           var b = document.createElement("button");
           b.type = "button"; b.className = "track-row";
-          b.setAttribute("aria-label", "播放 " + t.title);
+          b.setAttribute("aria-label", "播放 " + t.title + " — " + t.sub);
           b.innerHTML =
-            '<span class="idx"><span class="idx-num">' + ("0" + (i + 1)) + '</span>' +
+            '<span class="idx"><span class="idx-num">' + (i + 1 < 10 ? "0" : "") + (i + 1) + '</span>' +
             '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span>' +
             '<span><span class="t-name"></span><span class="t-sub"></span></span>' +
             '<span class="t-mood"></span><span class="t-dur">' + fmt(t.dur) + "</span>";
           b.querySelector(".t-name").textContent = t.title;
-          b.querySelector(".t-sub").textContent = "占位曲目 · 待替换";
+          b.querySelector(".t-sub").textContent = t.sub;
           b.querySelector(".t-mood").textContent = t.mood;
           b.addEventListener("click", function () {
             if (i === current && started) { toggle(); }
