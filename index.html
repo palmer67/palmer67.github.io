@@ -8,7 +8,7 @@
     <link rel="canonical" href="https://mcwml.wwxx.uk/" />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23cc785c'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' fill='%23faf9f5' text-anchor='middle'%3Em%3C/text%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c05f3c'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' fill='%23faf9f5' text-anchor='middle'%3Em%3C/text%3E%3C/svg%3E"
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:title" content="mcwml 的博客" />
@@ -25,17 +25,17 @@
       :root {
         color-scheme: light;
         --bg: #faf9f5;
-        --soft: #f5f0e8;
-        --card: #efe9de;
-        --accent: #cc785c;
-        --accent-deep: #a9583e;
+        --soft: #f3ecdf;
+        --card: #efe6d6;
+        --accent: #c05f3c;
+        --accent-deep: #a04e2f;
         --title: #141413;
-        --ink: #3d3d3a;
-        --ink-2: #6c6a64;
-        --ink-3: #8e8b82;
-        --line: #e6dfd8;
-        --line-strong: #d8cfc0;
-        --selection: #e8e0d2;
+        --ink: #2b2b28;
+        --ink-2: #57554e;
+        --ink-3: #706d64;
+        --line: #d9d0c1;
+        --line-strong: #c6bba6;
+        --selection: #e3d7c3;
         --dark: #181715;
         --on-dark: #faf9f5;
         --on-dark-2: #b8b0a2;
@@ -54,6 +54,7 @@
         overflow-x: hidden;
       }
       a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+      p a, li a { transition: color 220ms var(--ease); }
       p a:hover, li a:hover { color: var(--accent); }
       p { margin: 0 0 16px; }
       button { font: inherit; cursor: pointer; }
@@ -72,7 +73,7 @@
       }
 
       /* ---------- scroll reveal (restrained) ---------- */
-      .reveal, .reveal-l, .reveal-r { opacity: 0; transform: translateY(12px); transition: opacity 500ms ease-out, transform 500ms ease-out; transition-delay: var(--d, 0s); }
+      .reveal, .reveal-l, .reveal-r { opacity: 0; transform: translateY(10px); transition: opacity 640ms var(--ease), transform 640ms var(--ease); transition-delay: var(--d, 0s); }
       .reveal.in, .reveal-l.in, .reveal-r.in { opacity: 1; transform: none; }
       .no-js .reveal, .no-js .reveal-l, .no-js .reveal-r { opacity: 1; transform: none; }
 
@@ -87,6 +88,7 @@
         box-shadow: 0 1px 2px rgba(20, 20, 19, 0.04);
         backdrop-filter: blur(16px) saturate(1.4);
         -webkit-backdrop-filter: blur(16px) saturate(1.4);
+        transition: background-color 240ms var(--ease), border-color 240ms var(--ease), box-shadow 240ms var(--ease), backdrop-filter 240ms var(--ease), -webkit-backdrop-filter 240ms var(--ease);
       }
       .logo {
         font-family: var(--serif); font-weight: 400; font-size: 20px; text-decoration: none; color: var(--title);
@@ -99,7 +101,7 @@
       .nav-links a {
         text-decoration: none; font-size: 14px; font-weight: 500; color: var(--ink-2);
         padding: 8px 12px; border-radius: 8px; min-height: 40px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
-        transition: color 160ms ease, background-color 160ms ease;
+        transition: color 220ms var(--ease), background-color 220ms var(--ease);
       }
       .nav-links a:hover { color: var(--title); }
       .nav-links a.active { color: var(--accent); font-weight: 500; }
@@ -126,9 +128,9 @@
         font-size: clamp(40px, 6vw, 64px); line-height: 1.08; margin: 24px 0 16px; letter-spacing: -1px;
       }
       h1 .line { display: block; overflow: hidden; }
-      h1 .line > span { display: inline-block; transform: translateY(110%); animation: rise 500ms ease-out forwards; }
-      h1 .line:nth-child(2) > span { animation-delay: 0.1s; }
-      h1 .line:nth-child(3) > span { animation-delay: 0.2s; }
+      h1 .line > span { display: inline-block; transform: translateY(110%); animation: rise 640ms var(--ease) forwards; }
+      h1 .line:nth-child(2) > span { animation-delay: 0.06s; }
+      h1 .line:nth-child(3) > span { animation-delay: 0.12s; }
       @keyframes rise { to { transform: none; } }
       h1 .hl { color: var(--accent-deep); }
       .lede { font-size: 18px; line-height: 1.7; color: var(--ink-2); margin: 0 0 16px; max-width: 560px; }
@@ -146,7 +148,7 @@
         border: 1px solid var(--line); border-radius: 8px; color: var(--title);
         background: var(--bg); text-decoration: none;
         display: inline-flex; align-items: center; gap: 8px;
-        transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
+        transition: background-color 220ms var(--ease), border-color 220ms var(--ease), color 220ms var(--ease), transform 220ms var(--ease);
       }
       .chip:hover { background: var(--soft); border-color: var(--line-strong); }
       .chip.hot { background: var(--accent); border-color: var(--accent); color: #ffffff; font-weight: 600; }
@@ -166,7 +168,7 @@
       .term .cmd { color: var(--on-dark-2); }
       .term .cmd::before { content: "$ "; color: var(--accent); }
       .term .ok { color: var(--accent); }
-      .term .row { opacity: 0; transform: translateY(6px); animation: term-in 500ms ease-out forwards; animation-delay: var(--td, 0s); }
+      .term .row { opacity: 0; transform: translateY(6px); animation: term-in 640ms var(--ease) forwards; animation-delay: var(--td, 0s); }
       @keyframes term-in { to { opacity: 1; transform: none; } }
 
       /* marquee */
@@ -202,7 +204,7 @@
       .card {
         background: var(--soft); border: 1px solid var(--line); border-radius: 16px; padding: 24px;
         box-shadow: 0 1px 2px rgba(20, 20, 19, 0.04);
-        transition: background-color 160ms ease, border-color 160ms ease;
+        transition: background-color 220ms var(--ease), border-color 220ms var(--ease);
       }
       .card:hover { background: var(--card); border-color: var(--line-strong); }
       .card .tag { font-size: 12px; color: var(--accent-deep); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
@@ -222,13 +224,13 @@
         display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; padding: 16px;
         border-bottom: 1px solid var(--line); text-decoration: none; align-items: center; min-height: 56px;
         border-radius: 8px;
-        transition: background-color 160ms ease;
+        transition: background-color 220ms var(--ease);
       }
       .proj:hover { background: var(--soft); }
       .proj-name { font-weight: 600; font-size: 16px; color: var(--title); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .proj-name .cat { font-size: 12px; font-weight: 600; color: var(--ink-2); background: var(--card); padding: 4px 12px; border-radius: 9999px; }
       .proj-desc { color: var(--ink-2); font-size: 14px; line-height: 1.7; margin-top: 4px; display: block; }
-      .proj-go { color: var(--ink-2); display: inline-flex; transition: color 160ms ease; }
+      .proj-go { color: var(--ink-2); display: inline-flex; transition: color 220ms var(--ease); }
       .proj-go .icon { width: 20px; height: 20px; }
       .proj:hover .proj-go { color: var(--accent); }
       .proj-more { margin-top: 24px; }
@@ -236,14 +238,14 @@
         display: inline-flex; align-items: center; gap: 8px; min-height: 48px;
         background: var(--accent); color: #ffffff; text-decoration: none; font-weight: 600;
         font-size: 14px; padding: 12px 24px; border-radius: 8px;
-        transition: background-color 160ms ease, transform 160ms ease;
+        transition: background-color 220ms var(--ease), transform 220ms var(--ease);
       }
       .proj-more a:hover { background: var(--accent-deep); transform: translateY(-1px); }
 
       /* articles */
       .post { border-bottom: 1px solid var(--line); }
       .post:first-of-type { border-top: 1px solid var(--line); }
-      .post-btn { width: 100%; background: none; border: 0; text-align: left; color: inherit; display: grid; grid-template-columns: 32px 1fr auto; gap: 16px; align-items: start; padding: 24px 16px; min-height: 56px; transition: background-color 160ms ease; border-radius: 8px; }
+      .post-btn { width: 100%; background: none; border: 0; text-align: left; color: inherit; display: grid; grid-template-columns: 32px 1fr auto; gap: 16px; align-items: start; padding: 24px 16px; min-height: 56px; transition: background-color 220ms var(--ease); border-radius: 8px; }
       .post-btn:hover { background: var(--soft); }
       .post-btn:hover .post-title { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
       .post-no { font-size: 14px; font-weight: 600; color: var(--ink-2); padding-top: 4px; }
@@ -255,12 +257,12 @@
         font-size: 22px; line-height: 1.35; letter-spacing: -0.5px; margin: 0 0 8px; display: block;
       }
       .post-excerpt { color: var(--ink-2); margin: 0; font-size: 14px; line-height: 1.7; max-width: 42em; display: block; }
-      .post-arrow { color: var(--ink-2); padding-top: 4px; display: inline-flex; transition: transform 300ms ease-out, color 160ms ease; }
+      .post-arrow { color: var(--ink-2); padding-top: 4px; display: inline-flex; transition: transform 240ms var(--ease), color 220ms var(--ease); }
       .post-arrow .icon { width: 20px; height: 20px; }
       .post.open .post-arrow { transform: rotate(45deg); color: var(--accent-deep); }
       .post-body-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.45s var(--ease); }
       .post.open .post-body-wrap { grid-template-rows: 1fr; }
-      .post-body { overflow: hidden; padding: 0 16px 0 64px; opacity: 0; transition: opacity 0.35s ease 0.05s, padding-bottom 0.45s var(--ease); }
+      .post-body { overflow: hidden; padding: 0 16px 0 64px; opacity: 0; transition: opacity 360ms var(--ease) 60ms, padding-bottom 450ms var(--ease); }
       .post.open .post-body { opacity: 1; padding-bottom: 32px; }
       .draft-tag { display: inline-block; font-size: 12px; font-weight: 600; background: var(--card); color: var(--ink-2); padding: 4px 12px; border-radius: 9999px; margin-top: 8px; }
       .post-body.prose p { font-size: 16px; line-height: 1.7; text-indent: 2em; color: var(--ink); max-width: 38em; margin: 0 0 16px; }
@@ -300,7 +302,7 @@
         position: absolute; top: -8px; right: 2px; width: 96px; height: 96px; z-index: 3;
         transform-origin: 82% 16%; transform: rotate(4deg); pointer-events: none;
       }
-      .tonearm .pivot { position: absolute; right: 4px; top: 2px; width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #efe9de, #a89e8d 70%); }
+      .tonearm .pivot { position: absolute; right: 4px; top: 2px; width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #efe6d6, #a89e8d 70%); }
       .tonearm .arm { position: absolute; right: 17px; top: 16px; width: 5px; height: 92px; border-radius: 3px; background: linear-gradient(90deg, #cfc6b8, #8a8071); transform: rotate(38deg); transform-origin: 50% 0; }
       .tonearm .head { position: absolute; left: 6px; bottom: -2px; width: 15px; height: 24px; border-radius: 4px; background: linear-gradient(160deg, #3d3d3a, #181715); transform: rotate(38deg); }
 
@@ -328,7 +330,7 @@
         background: var(--soft); color: var(--title);
         font-size: 14px; font-weight: 600;
         display: inline-flex; align-items: center; gap: 8px;
-        transition: background-color 160ms ease, border-color 160ms ease;
+        transition: background-color 220ms var(--ease), border-color 220ms var(--ease);
       }
       .ctrl-btn:hover { background: var(--card); border-color: var(--line-strong); }
       .ctrl-btn:active { background: var(--card); }
@@ -336,7 +338,7 @@
         margin-left: auto; min-height: 48px; padding: 12px 24px; border-radius: 8px;
         background: var(--accent); color: #ffffff; font-size: 14px; font-weight: 600;
         text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
-        transition: background-color 160ms ease, transform 160ms ease;
+        transition: background-color 220ms var(--ease), transform 220ms var(--ease);
       }
       .now-ext:hover { background: var(--accent-deep); transform: translateY(-1px); }
 
@@ -344,7 +346,7 @@
       .playlist-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 24px 0 8px; flex-wrap: wrap; }
       .playlist-head h3 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); display: inline-flex; align-items: center; gap: 8px; }
       .playlist-head .replace-note { font-size: 12px; font-weight: 600; color: var(--ink-2); background: var(--soft); border: 1px solid var(--line); padding: 8px 12px; border-radius: 9999px; }
-      .playlist-head a.replace-note { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease; }
+      .playlist-head a.replace-note { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; transition: color 220ms var(--ease), background-color 220ms var(--ease), border-color 220ms var(--ease); }
       .playlist-head a.replace-note:hover { color: var(--accent); background: var(--soft); border-color: var(--line-strong); }
       .playlist-head a.replace-note .icon { width: 14px; height: 14px; }
       .playlist-note { margin: 0; padding: 0 0 16px; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
@@ -362,10 +364,10 @@
         display: grid; grid-template-columns: 1fr 48px; align-items: stretch;
         min-height: 64px;
         border-bottom: 1px solid var(--line);
-        transition: background-color 160ms ease;
+        transition: background-color 180ms var(--ease);
       }
-      .track-row:hover { background: var(--soft); }
-      .track-row.active { background: var(--soft); }
+      .track-row:hover { background: #f0e7d8; }
+      .track-row.active { background: #f0e7d8; }
       .track-row.active::before {
         content: ""; position: absolute; left: 0; top: 12px; bottom: 12px;
         width: 2px; border-radius: 9999px; background: var(--accent);
@@ -390,7 +392,7 @@
         display: flex; align-items: center; justify-content: center;
         color: var(--ink-2); text-decoration: none;
         border-radius: 8px; min-height: 48px;
-        transition: color 160ms ease;
+        transition: color 220ms var(--ease);
       }
       .track-ext:hover { color: var(--accent); }
 
@@ -404,21 +406,21 @@
       }
       .guestbook #waline {
         font-family: var(--sans);
-        --waline-theme-color: #cc785c;
-        --waline-active-color: #a9583e;
-        --waline-color: #3d3d3a;
+        --waline-theme-color: #c05f3c;
+        --waline-active-color: #a04e2f;
+        --waline-color: #2b2b28;
         --waline-bg-color: transparent;
         --waline-bg-color-light: #faf9f5;
-        --waline-bg-color-hover: #efe9de;
-        --waline-border-color: #e6dfd8;
-        --waline-disable-bg-color: #efe9de;
-        --waline-disable-color: #6c6a64;
-        --waline-code-bg-color: #f5f0e8;
-        --waline-info-bg-color: #efe9de;
-        --waline-info-color: #6c6a64;
-        --waline-bq-color: #d8cfc0;
-        --waline-dark-grey: #3d3d3a;
-        --waline-light-grey: #6c6a64;
+        --waline-bg-color-hover: #efe6d6;
+        --waline-border-color: #d9d0c1;
+        --waline-disable-bg-color: #efe6d6;
+        --waline-disable-color: #57554e;
+        --waline-code-bg-color: #f3ecdf;
+        --waline-info-bg-color: #efe6d6;
+        --waline-info-color: #57554e;
+        --waline-bq-color: #c6bba6;
+        --waline-dark-grey: #2b2b28;
+        --waline-light-grey: #57554e;
         --waline-box-shadow: none;
       }
       .guestbook #waline .wl-editor { border-radius: 12px; }
@@ -432,7 +434,7 @@
       .about-card {
         background: var(--soft); border: 1px solid var(--line); border-radius: 16px; padding: 24px;
         box-shadow: 0 1px 2px rgba(20, 20, 19, 0.04);
-        transition: background-color 160ms ease, border-color 160ms ease;
+        transition: background-color 220ms var(--ease), border-color 220ms var(--ease);
       }
       .about-card:hover { background: var(--card); border-color: var(--line-strong); }
       .about-card h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--ink-2); letter-spacing: 0.12em; text-transform: uppercase; }
@@ -449,7 +451,7 @@
       }
       .foot-domain .dot { color: var(--accent); }
       .foot-row { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: center; color: var(--ink-3); font-size: 13px; line-height: 1.7; }
-      .copy-btn { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; color: var(--title); font-size: 13px; font-weight: 500; padding: 8px 16px; min-height: 44px; transition: background-color 160ms ease, border-color 160ms ease; }
+      .copy-btn { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; color: var(--title); font-size: 13px; font-weight: 500; padding: 8px 16px; min-height: 44px; transition: background-color 220ms var(--ease), border-color 220ms var(--ease); }
       .copy-btn:hover { background: var(--soft); border-color: var(--line-strong); }
 
       @media (max-width: 820px) {
@@ -490,7 +492,7 @@
       }
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
-        *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+        *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
         .reveal, .reveal-l, .reveal-r { opacity: 1; transform: none; }
         h1 .line > span { transform: none; }
         .term .row { opacity: 1; transform: none; }
@@ -530,16 +532,16 @@
               <span class="line"><span>做点<span class="hl">小工具</span>，</span></span>
               <span class="line"><span>记点日常。</span></span>
             </h1>
-            <p class="lede reveal in" style="--d:0.35s">
+            <p class="lede reveal in" style="--d:0.18s">
               独立开发者，主力 <strong>Python + TypeScript</strong>。这里不是纯技术博客——
               放我<strong>喜欢的工具</strong>、<strong>平时的工作</strong>、偶尔写的<strong>随笔</strong>、
               分享的<strong>音乐</strong>，还有<strong>生活</strong>本身。
             </p>
-            <div class="typing-line reveal in" style="--d:0.45s" aria-label="现在正在做的事轮播">
+            <div class="typing-line reveal in" style="--d:0.18s" aria-label="现在正在做的事轮播">
               <span class="prompt">&gt;</span><span>现在正在</span>
               <span class="typed" id="typed">做小工具</span><span class="caret" aria-hidden="true"></span>
             </div>
-            <div class="chips reveal in" style="--d:0.55s">
+            <div class="chips reveal in" style="--d:0.30s">
               <a class="chip" href="#tools">工具箱</a>
               <a class="chip" href="#work">工作记录</a>
               <a class="chip" href="#writing">随笔</a>
@@ -547,7 +549,7 @@
               <a class="chip" href="#life">生活</a>
             </div>
           </div>
-          <div class="reveal-r in" style="--d:0.3s">
+          <div class="reveal-r in" style="--d:0.12s">
             <div class="term" id="termCard" aria-label="终端风格的自我介绍">
               <div class="term-head"><i></i><i></i><i></i><span>mcwml@home: ~</span></div>
               <div class="row" style="--td:0.5s"><span class="cmd">whoami</span><br />mcwml — 独立开发者</div>
@@ -581,17 +583,17 @@
               <h3 class="mono">Obsidian</h3>
               <p>笔记和 AI 会话都沉淀在这里，越攒越值钱。聊过的不白聊。</p>
             </article>
-            <article class="card reveal" style="--d:0.08s">
+            <article class="card reveal" style="--d:0.06s">
               <span class="tag">日常</span>
               <h3 class="mono">Git + GitHub</h3>
               <p>代码都放这儿，项目和记录一目了然，丢不了。</p>
             </article>
-            <article class="card reveal" style="--d:0.16s">
+            <article class="card reveal" style="--d:0.12s">
               <span class="tag">效率</span>
               <h3>AI agent 工具链</h3>
               <p>一个人指挥一支小队：写代码、查资料、跑验证，并行开工。</p>
             </article>
-            <article class="card reveal" style="--d:0.24s">
+            <article class="card reveal" style="--d:0.18s">
               <span class="tag">写作</span>
               <h3 class="mono">Markdown</h3>
               <p>记笔记、写随笔都用它。纯文本，简单，不被格式绑架。</p>
@@ -658,12 +660,12 @@
                 工具做得顺手一点，人就能少忙一点；省下来的时间，留给生活。
               </p>
             </article>
-            <article class="card reveal" style="--d:0.08s">
+            <article class="card reveal" style="--d:0.06s">
               <span class="when">持续</span>
               <h3>自动化小工具</h3>
               <p>重复活交给脚本：每日推送、回单填充、会话归档。能自动化的绝不手动。</p>
             </article>
-            <article class="card reveal" style="--d:0.16s">
+            <article class="card reveal" style="--d:0.12s">
               <span class="when">实验中</span>
               <h3>多 agent 协作</h3>
               <p>把大任务拆给多个 AI 并行跑，自己当指挥。一个人，也能像一个小团队。</p>
@@ -809,17 +811,17 @@
               <h3>东契奇 &amp; 哈兰德</h3>
               <p>篮球看东契奇，足球看哈兰德。有重要比赛的日子，作息向比赛靠拢。</p>
             </article>
-            <article class="card reveal" style="--d:0.08s">
+            <article class="card reveal" style="--d:0.06s">
               <span class="tag">电竞</span>
               <h3>站 BLG</h3>
               <p>电竞只站一队。赢了吹，输了……也还是站。</p>
             </article>
-            <article class="card reveal" style="--d:0.16s">
+            <article class="card reveal" style="--d:0.12s">
               <span class="tag">麻将</span>
               <h3>136 红中变</h3>
               <p>平时打麻将，打的是 136 红中变。牌桌上见真章。</p>
             </article>
-            <article class="card reveal" style="--d:0.24s">
+            <article class="card reveal" style="--d:0.18s">
               <span class="tag">吃鸡</span>
               <h3>原味鸡和辣翅</h3>
               <p>最爱原味鸡和辣翅。好吃的东西，不需要理由。</p>
@@ -872,7 +874,7 @@
             <span class="rule" aria-hidden="true"></span>
             <span class="note">填个昵称就能留言，路过打个招呼吧</span>
           </div>
-          <div class="guestbook reveal" style="--d:0.08s">
+          <div class="guestbook reveal" style="--d:0.06s">
 <link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
             <div id="waline"></div>
             <script src="https://unpkg.com/@waline/client@v3/dist/waline.umd.js"></script>
