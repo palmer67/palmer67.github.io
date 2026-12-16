@@ -478,7 +478,7 @@
       #playlistRows::-webkit-scrollbar-thumb { background: #c3cad4; border-radius: 99px; }
       .track-row {
         position: relative;
-        display: grid; grid-template-columns: 1fr 48px; align-items: stretch;
+        display: grid; grid-template-columns: 1fr auto; align-items: stretch;
         min-height: 64px; border-radius: 10px;
         border-bottom: 1px solid var(--line);
         transition: background-color 180ms var(--ease);
@@ -519,13 +519,19 @@
       .track-row .t-mood { font-size: 12px; font-weight: 500; color: var(--muted); border: 1px solid var(--line); padding: 3px 11px; border-radius: 99px; white-space: nowrap; background: var(--card); }
       .track-row.active .t-mood { color: var(--cobalt); border-color: var(--cobalt); }
       .track-ext {
-        display: flex; align-items: center; justify-content: center;
-        color: var(--muted); text-decoration: none;
-        border-radius: 10px; min-height: 48px;
-        transition: color 200ms var(--ease);
+        align-self: center; margin: 0 8px 0 2px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+        min-height: 36px; padding: 7px 13px; border-radius: 99px;
+        border: 1px solid var(--cobalt); background: var(--card);
+        color: var(--cobalt); font-size: 13px; font-weight: 700; line-height: 1.2;
+        text-decoration: none; white-space: nowrap;
+        transition: background-color 200ms var(--ease), color 200ms var(--ease), transform 200ms var(--ease);
       }
-      .track-ext:hover { color: var(--cobalt); }
-      .track-row.active .track-ext { color: var(--cobalt); }
+      .track-ext .icon { width: 13px; height: 13px; flex: none; }
+      .track-ext:hover { background: var(--cobalt); color: #ffffff; transform: translateY(-1px); }
+      .track-ext:active { background: var(--cobalt-deep); border-color: var(--cobalt-deep); color: #ffffff; transform: none; }
+      .track-row.active .track-ext { background: var(--cobalt); color: #ffffff; }
+      .track-row.active .track-ext:hover { background: var(--cobalt-deep); border-color: var(--cobalt-deep); }
 
       /* 生活：留白式排版，大字一句 + 仓鼠图完整呈现 */
       .life-layout {
@@ -915,7 +921,10 @@
         .cover-wrap { width: 192px; height: 192px; }
         .disc-wrap { width: 200px; height: 200px; }
         #playlistRows { max-height: 512px; }
-        .track-main { grid-template-columns: 24px 40px minmax(0, 1fr) auto; gap: 12px; padding-left: 14px; }
+        .track-main { grid-template-columns: 24px 40px minmax(0, 1fr); gap: 11px; padding: 12px 4px 12px 14px; }
+        .track-row .t-dur { display: none; }
+        .track-ext { min-height: 34px; padding: 6px 10px; margin-right: 6px; font-size: 12px; }
+        .track-ext .icon { width: 12px; height: 12px; }
         .qq-embed iframe { height: 96px; }
         .now-ext { margin-left: 0; }
         .track-row .t-mood { display: none; }
@@ -1026,8 +1035,8 @@
         .sec-head .note { text-align: right; max-width: 46%; }
       }
 
-      /* 1280–1500 三栏时歌单较窄，藏情绪标签防挤压 */
-      @media (min-width: 1280px) and (max-width: 1500px) {
+      /* 1280–1599 三栏时歌单较窄，藏情绪标签防挤压（右侧「QQ 全曲」按钮占宽） */
+      @media (min-width: 1280px) and (max-width: 1599px) {
         .track-row .t-mood { display: none; }
         .track-main { grid-template-columns: 28px 40px minmax(0, 1fr) auto; }
       }
@@ -1844,7 +1853,7 @@
               </div>
 
               <div>
-                <div class="now-label"><span class="live-dot"></span><span id="nowState">点播放键开始</span></div>
+                <div class="now-label"><span class="live-dot"></span><span id="nowState">QQ 外链试听，点右侧去 QQ 听全曲</span></div>
                 <h3 class="track-title" id="trackTitle">多得他</h3>
                 <p class="track-sub" id="trackSub">王菲</p>
                 <p class="track-meta" id="trackMeta">专辑《You're The Only One》 <span class="dot-sep">·</span> 4:50</p>
@@ -2704,7 +2713,7 @@
            Music player — 精选自 QQ 音乐歌单「我喜欢」（320 首）中的 31 首。
            站内播放走 QQ 音乐官方外链播放器嵌入（i.y.qq.com outchain），
            点歌单切换 iframe 的 songid，用户点官方播放键听原曲；
-           每首行尾 ↗ 跳 QQ 音乐歌曲页，完整歌单链接见音乐区。
+           每首行尾「QQ 全曲」按钮跳 QQ 音乐歌曲页，完整歌单链接见音乐区。
            ============================================================ */
         var tracks = [
           { title: "多得他", sub: "王菲", mood: "清冷", color: "#e8e3d5", songid: 1231417, songmid: "003NwuKM17LpiI", album: "You're The Only One", albummid: "000VxGXz1nl6H9", dur: 290 },
@@ -2781,7 +2790,7 @@
           return "https://y.qq.com/n/ryqq_v2/songDetail/" + t.songmid;
         }
 
-        /* playlist rows: 主按钮载入官方播放器，行尾 ↗ 去 QQ 音乐 */
+        /* playlist rows: 主按钮载入官方播放器，行尾「QQ 全曲」按钮去 QQ 音乐歌曲页 */
         var rowEls = tracks.map(function (t, i) {
           var row = document.createElement("div");
           row.className = "track-row";
@@ -2812,9 +2821,9 @@
           ext.href = detailUrl(t);
           ext.target = "_blank";
           ext.rel = "noopener";
-          ext.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>';
-          ext.setAttribute("aria-label", "在 QQ 音乐打开《" + t.title + "》");
-          ext.title = "去 QQ 音乐听《" + t.title + "》";
+          ext.innerHTML = 'QQ 全曲<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>';
+          ext.setAttribute("aria-label", "去 QQ 音乐听《" + t.title + "》全曲（新窗口）");
+          ext.title = "去 QQ 音乐听《" + t.title + "》全曲";
 
           row.appendChild(main);
           row.appendChild(ext);
@@ -2836,7 +2845,7 @@
           metaEl.appendChild(sep);
           metaEl.appendChild(document.createTextNode(" " + fmtDur(t.dur)));
           titleEl.classList.remove("swap"); void titleEl.offsetWidth; titleEl.classList.add("swap");
-          nowState.textContent = "点播放键开始";
+          nowState.textContent = "QQ 外链试听，点右侧去 QQ 听全曲";
           coverBadge.textContent = "No." + pad2(current + 1);
           if (railTitle) railTitle.textContent = t.title;
           if (railSub) railSub.textContent = t.sub;
