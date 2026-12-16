@@ -542,11 +542,41 @@
         .now-label { justify-content: center; }
         .controls { justify-content: center; }
       }
+      /* ---------- mobile nav: logo fixed, links scroll sideways ----------
+         链接太多塞不下时横向滑，右侧渐隐提示还能滑；滑到底渐隐消失
+         （JS 给 nav 加 .nav-at-end）。「福利」在手机端排到第二位，
+         初始就看得见；桌面端顺序不变。 */
+      @media (max-width: 768px) {
+        nav { position: relative; justify-content: flex-start; }
+        nav::after {
+          content: ""; position: absolute; top: 1px; right: 1px; bottom: 1px; width: 36px;
+          border-radius: 0 15px 15px 0; pointer-events: none; z-index: 2;
+          background: linear-gradient(to right, rgba(250, 249, 245, 0), rgba(250, 249, 245, 0.95) 75%);
+          opacity: 1; transition: opacity 200ms var(--ease);
+        }
+        nav.nav-at-end::after { opacity: 0; }
+        .logo { flex: 0 0 auto; }
+        .nav-links {
+          flex: 1 1 auto; min-width: 0;
+          overflow-x: auto; overflow-y: hidden;
+          -webkit-overflow-scrolling: touch;
+          overscroll-behavior-x: contain;
+          scrollbar-width: none; -ms-overflow-style: none;
+          /* 右侧留白：滑到底时最后一项正好让开渐隐区，完整露出 */
+          padding-right: 28px;
+        }
+        .nav-links::-webkit-scrollbar { display: none; width: 0; height: 0; }
+        .nav-links a { flex: 0 0 auto; flex-shrink: 0; white-space: nowrap; padding: 8px 10px; font-size: 14px; }
+        .nav-links a[data-sec="tools"] { order: -2; }
+        .nav-links a[data-sec="welfare"] { order: -1; }
+        .hero-ghost { right: 0; }
+        .card, .welfare-card, .player, .about-card { min-width: 0; }
+        .welfare-card h3, .welfare-card p { overflow-wrap: break-word; }
+      }
       @media (max-width: 640px) {
         .wrap { padding: 0 16px; }
         nav { padding: 8px 8px 8px 16px; gap: 4px; }
         .nav-links { gap: 4px; }
-        .nav-links a { padding: 8px 3px; font-size: 13.5px; }
         .nav-links a.gh { display: none; }
         .logo { font-size: 18px; }
         .logo .cursor { display: none; }
@@ -561,7 +591,7 @@
         .post-btn { grid-template-columns: 32px 1fr auto; gap: 12px; padding: 24px 8px; }
         .post-body { padding-left: 48px; padding-right: 8px; }
         .player { padding: 20px; }
-        .cover-stage { width: 248px; height: 200px; }
+        .cover-stage { width: min(248px, 100%); height: 200px; }
         .cover-wrap { width: 192px; height: 192px; }
         .disc-wrap { width: 200px; height: 200px; }
         #playlistRows { max-height: 512px; }
@@ -1282,6 +1312,20 @@
         }
         window.addEventListener("scroll", onScroll, { passive: true });
         onScroll();
+
+        /* 移动端导航横向滚动：滑到底（或根本不用滑）时撤掉右侧渐隐提示 */
+        var navEl = document.querySelector("nav");
+        var navScroll = document.getElementById("navLinks");
+        if (navEl && navScroll) {
+          var updateNavFade = function () {
+            var atEnd = navScroll.scrollWidth - navScroll.clientWidth - navScroll.scrollLeft <= 2;
+            navEl.classList.toggle("nav-at-end", atEnd);
+          };
+          navScroll.addEventListener("scroll", updateNavFade, { passive: true });
+          window.addEventListener("resize", updateNavFade);
+          window.addEventListener("load", updateNavFade);
+          updateNavFade();
+        }
 
         var navLinks = document.querySelectorAll("#navLinks a[data-sec]");
         if ("IntersectionObserver" in window) {
