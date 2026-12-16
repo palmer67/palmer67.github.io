@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
-    <meta name="description" content="mcwml 的个人博客：工具、工作、随笔、音乐和生活。做点小工具，记点日常。" />
+    <meta name="description" content="mcwml 的个人博客：工具、折腾手记、工作、随笔、音乐和生活。做点小工具，记点日常。" />
     <link rel="canonical" href="https://mcwml.wwxx.uk/" />
     <link
       rel="icon"
@@ -12,13 +12,13 @@
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:title" content="mcwml 的博客" />
-    <meta property="og:description" content="mcwml 的个人博客：工具、工作、随笔、音乐和生活。做点小工具，记点日常。" />
+    <meta property="og:description" content="mcwml 的个人博客：工具、折腾手记、工作、随笔、音乐和生活。做点小工具，记点日常。" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://mcwml.wwxx.uk/" />
     <meta property="og:image" content="https://mcwml.wwxx.uk/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="mcwml 的博客" />
-    <meta name="twitter:description" content="mcwml 的个人博客：工具、工作、随笔、音乐和生活。做点小工具，记点日常。" />
+    <meta name="twitter:description" content="mcwml 的个人博客：工具、折腾手记、工作、随笔、音乐和生活。做点小工具，记点日常。" />
     <meta name="twitter:image" content="https://mcwml.wwxx.uk/og.png" />
     <title>mcwml 的博客</title>
     <!-- 字体走 jsdelivr（大陆可达，构建时逐条实测 200），每份 CSS 自带
@@ -619,6 +619,30 @@
       }
       .welfare-link .icon { width: 15px; height: 15px; transition: transform 200ms var(--ease); }
       a.welfare-card:hover .welfare-link .icon { transform: translate(2px, -2px); }
+      /* 折腾手记：分类药丸（配色同福利分类）+ 心得 + 怎么用小字 */
+      .tute-card { display: flex; flex-direction: column; min-width: 0; }
+      .tute-cat {
+        align-self: flex-start; margin-bottom: 14px;
+        font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em;
+        padding: 3px 11px; border-radius: 99px; line-height: 1.7;
+        color: var(--cobalt-deep); background: #e3e9ff;
+      }
+      .tute-cat.cat-skill { color: #4c348f; background: #e9e2fb; }
+      .tute-cat.cat-build { color: #14532d; background: #dcf2e3; }
+      .tute-card h3 { margin-top: 0; font-size: 21px; overflow-wrap: break-word; }
+      .tute-card p { overflow-wrap: break-word; }
+      .tute-how {
+        margin-top: auto; padding-top: 12px;
+        border-top: 1px dashed var(--line);
+        font-size: 13.5px; line-height: 1.7; color: var(--muted);
+      }
+      .tute-how b {
+        font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em;
+        color: var(--cobalt); margin-right: 8px; white-space: nowrap;
+      }
+      .tute-card .tute-note { margin-bottom: 14px; }
+      #tutorials .sec-head + .sub-head { margin-top: 0; }
+
 
       /* about */
       .about-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 48px; align-items: start; }
@@ -1036,45 +1060,51 @@
           repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0 1px, transparent 1px 16px);
         background-position: 0 0, 0 1px;
       }
-      /* 工作（蓝灰段）：等高线常态档，单层最清晰 */
+/* 折腾手记（蓝灰段）：笔记本横线浮雕，蓝线 + 下方 1px 白高光 */
+      #tutorials::after {
+        background-image:
+          repeating-linear-gradient(180deg, transparent 0 27px, rgba(43, 75, 255, 0.055) 27px 28px),
+          repeating-linear-gradient(180deg, transparent 0 28px, rgba(255, 255, 255, 0.65) 28px 29px);
+      }
+      /* 工作：等高线常态档，单层最清晰 */
       #work::after {
         background-image: var(--pat-contour);
         background-size: 240px 240px;
         background-position: 60px 0;
       }
-      /* 随笔（阅读区）：小字纹理极淡、放大疏排，不抢正文 */
+      /* 随笔（蓝灰段·阅读区）：小字纹理极淡、放大疏排，不抢正文 */
       #writing::after {
         background-image: var(--pat-type-soft);
         background-size: 216px 115px;
         background-position: 20px 0;
       }
-      /* 音乐（蓝灰段）：同心圆环，右上 + 左下双圆心，呼应黑胶 */
+      /* 音乐：同心圆环，右上 + 左下双圆心，呼应黑胶 */
       #music::after {
         background-image:
           repeating-radial-gradient(circle at 90% 6%, transparent 0 30px, rgba(43, 75, 255, 0.06) 30px 31px, rgba(255, 255, 255, 0.55) 31px 32px, transparent 32px 62px),
           repeating-radial-gradient(circle at 4% 96%, transparent 0 30px, rgba(43, 75, 255, 0.045) 30px 31px, rgba(255, 255, 255, 0.5) 31px 32px, transparent 32px 62px);
       }
-      /* 生活：大尺度等高线极淡档，与全站小波纹叠出层次 */
+      /* 生活（蓝灰段）：大尺度等高线极淡档，与全站小波纹叠出层次 */
       #life::after {
         background-image: var(--pat-contour-soft);
         background-size: 320px 320px;
         background-position: -40px 20px;
       }
-      /* 福利（蓝灰段）：45° 斜排线，与工具区反向，略明显 */
+      /* 福利：45° 斜排线，与工具区反向，略明显 */
       #welfare::after {
         background-image:
           repeating-linear-gradient(45deg, rgba(43, 75, 255, 0.06) 0 1px, transparent 1px 18px),
           repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.65) 0 1px, transparent 1px 18px);
         background-position: 0 0, 0 1px;
       }
-      /* 关于（阅读区）：竖排细线极淡 */
+      /* 关于（蓝灰段·阅读区）：竖排细线极淡 */
       #about::after {
         background-image:
           repeating-linear-gradient(90deg, rgba(43, 75, 255, 0.04) 0 1px, transparent 1px 22px),
           repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.6) 0 1px, transparent 1px 22px);
         background-position: 0 0, 1px 0;
       }
-      /* 留言板（蓝灰段）：等高线极淡，输入区保持安静 */
+      /* 留言板：等高线极淡，输入区保持安静 */
       #guestbook::after {
         background-image: var(--pat-contour-soft);
         background-size: 280px 280px;
@@ -1132,6 +1162,7 @@
           <a class="logo" href="#">mcwml<span class="dot">.</span></a>
           <div class="nav-links" id="navLinks">
             <a href="#tools" data-sec="tools">工具</a>
+            <a href="#tutorials" data-sec="tutorials">折腾手记</a>
             <a href="#work" data-sec="work">工作</a>
             <a href="#writing" data-sec="writing">随笔</a>
             <a href="#music" data-sec="music">音乐</a>
@@ -1152,13 +1183,14 @@
           <div>
             <ol class="rail-toc">
               <li><a href="#tools" data-sec="tools"><span class="toc-no">01</span><span class="toc-label">工具箱</span></a></li>
-              <li><a href="#work" data-sec="work"><span class="toc-no">02</span><span class="toc-label">工作记录</span></a></li>
-              <li><a href="#writing" data-sec="writing"><span class="toc-no">03</span><span class="toc-label">随笔</span></a></li>
-              <li><a href="#music" data-sec="music"><span class="toc-no">04</span><span class="toc-label">音乐</span></a></li>
-              <li><a href="#life" data-sec="life"><span class="toc-no">05</span><span class="toc-label">生活</span></a></li>
-              <li><a href="#welfare" data-sec="welfare"><span class="toc-no">06</span><span class="toc-label">福利</span></a></li>
-              <li><a href="#about" data-sec="about"><span class="toc-no">07</span><span class="toc-label">关于我</span></a></li>
-              <li><a href="#guestbook" data-sec="guestbook"><span class="toc-no">08</span><span class="toc-label">留言板</span></a></li>
+              <li><a href="#tutorials" data-sec="tutorials"><span class="toc-no">02</span><span class="toc-label">折腾手记</span></a></li>
+              <li><a href="#work" data-sec="work"><span class="toc-no">03</span><span class="toc-label">工作记录</span></a></li>
+              <li><a href="#writing" data-sec="writing"><span class="toc-no">04</span><span class="toc-label">随笔</span></a></li>
+              <li><a href="#music" data-sec="music"><span class="toc-no">05</span><span class="toc-label">音乐</span></a></li>
+              <li><a href="#life" data-sec="life"><span class="toc-no">06</span><span class="toc-label">生活</span></a></li>
+              <li><a href="#welfare" data-sec="welfare"><span class="toc-no">07</span><span class="toc-label">福利</span></a></li>
+              <li><a href="#about" data-sec="about"><span class="toc-no">08</span><span class="toc-label">关于我</span></a></li>
+              <li><a href="#guestbook" data-sec="guestbook"><span class="toc-no">09</span><span class="toc-label">留言板</span></a></li>
             </ol>
             <p class="rail-foot">上线 <b>2026-12-15</b><br />偶尔更新<br />想到什么写什么</p>
           </div>
@@ -1172,7 +1204,7 @@
         <h1>mcwml<span class="dot">.</span></h1>
         <p class="tagline">独立开发者，做小工具，记点日常。</p>
         <p class="lede">
-          主力 <strong>Python + TypeScript</strong>。这里放我喜欢的工具、平时的工作、
+          主力 <strong>Python + TypeScript</strong>。这里放我喜欢的工具、折腾 AI 的手记、平时的工作、
           偶尔写的随笔、分享的音乐，还有生活本身。
         </p>
         <div class="hero-actions">
@@ -1260,11 +1292,127 @@
           </div>
         </section>
 
-        <!-- 工作记录 -->
-        <section id="work" class="band">
+        <!-- 折腾手记 -->
+        <section id="tutorials" class="band">
           <span class="sec-watermark" aria-hidden="true">02</span>
           <div class="sec-head reveal">
             <span class="sec-no">02</span>
+            <h2>折腾手记</h2>
+            <span class="rule" aria-hidden="true"></span>
+            <span class="note">平时折腾 AI 的记录，装了什么、怎么用、踩了什么坑。更新于 2026-12-16</span>
+          </div>
+          <h3 class="sub-head reveal">Muse 心得 · 5 条</h3>
+          <div class="cards">
+            <article class="card tute-card reveal" style="--d:0s">
+              <span class="tute-cat">Muse 心得</span>
+              <h3>给 AI 分部门干活</h3>
+              <p class="tute-note">主聊只调度拍板，长活分给旁聊部门，上下文不爆炸</p>
+              <p class="tute-how"><b>怎么用</b>装技能、查证、写博客各开一个旁聊，主聊只看汇报</p>
+            </article>
+            <article class="card tute-card reveal" style="--d:0.06s">
+              <span class="tute-cat">Muse 心得</span>
+              <h3>记忆分层</h3>
+              <p class="tute-note">重要的事写进长期记忆文件，细节进主题文件，聊久了不失忆</p>
+              <p class="tute-how"><b>怎么用</b>让 AI 维护 MEMORY.md 并定期体检去重</p>
+            </article>
+            <article class="card tute-card reveal" style="--d:0.12s">
+              <span class="tute-cat">Muse 心得</span>
+              <h3>卡住时主动学习</h3>
+              <p class="tute-note">任务卡住先查记忆再搜索新方案，确认后再试，成功后沉淀成方法</p>
+              <p class="tute-how"><b>怎么用</b>给 AI 定规矩：不许一失败就喊人</p>
+            </article>
+            <article class="card tute-card reveal" style="--d:0s">
+              <span class="tute-cat">Muse 心得</span>
+              <h3>大任务先审问</h3>
+              <p class="tute-note">大而模糊的任务先一次一问附推荐，问清再干；日常小指令不触发</p>
+              <p class="tute-how"><b>怎么用</b>grill_me 技能</p>
+            </article>
+            <article class="card tute-card reveal" style="--d:0.06s">
+              <span class="tute-cat">Muse 心得</span>
+              <h3>每日备份复活包</h3>
+              <p class="tute-note">每天打包记忆和配置，换机器也能复活整个班子</p>
+              <p class="tute-how"><b>怎么用</b>定时任务+云盘，只备份不含敏感文件</p>
+            </article>
+          </div>
+          <h3 class="sub-head reveal">技能推荐 · 7 条</h3>
+          <div class="cards">
+            <article class="card tute-card reveal" style="--d:0s">
+              <span class="tute-cat cat-skill">技能推荐</span>
+              <h3>muse_xkit 读 X</h3>
+              <p class="tute-note">免登录读帖、评论、趋势和中文热榜，查证福利情报主力</p>
+              <p class="tute-how"><b>怎么用</b>甩 X 链接让 AI 读</p>
+            </article>
+            <article class="card tute-card reveal" style="--d:0.06s">
+              <span class="tute-cat cat-skill">技能推荐</span>
+              <h3>agent_reach 跨平台读内容</h3>
+              <p class="tute-note">GitHub、YouTube 字幕、B站、V2EX 一把抓</p>
+              <p class="tute-how"><b>怎么用</b>贴链接问「讲了啥」</p>
+            </article>
+            <article class="card tute-card reveal" style="--d:0.12s">
+              <span class="tute-cat cat-skill">技能推荐</span>
+              <h3>design_samples 设计样本库</h3>
+              <p class="tute-note">134 套大厂设计数值，做页面先挑样本照数值抠，不只抄配色</p>
+              <p class="tute-how"><b>怎么用</b>做看板前先选样本说明理由</p>
+            </article>
+            <article class="card tute-card reveal" style="--d:0s">
+              <span class="tute-cat cat-skill">技能推荐</span>
+              <h3>muse_skill_scout 技能侦察</h3>
+              <p class="tute-note">去 X 侦察口碑好的技能仓库并排名，只读不自动装</p>
+              <p class="tute-how"><b>怎么用</b>定期问「最近有什么好技能」</p>
+            </article>
+            <article class="card tute-card reveal" style="--d:0.06s">
+              <span class="tute-cat cat-skill">技能推荐</span>
+              <h3>Lightpanda 轻量浏览器</h3>
+              <p class="tute-note">快速抓网页转 Markdown，比全功能浏览器快得多</p>
+              <p class="tute-how"><b>怎么用</b>批量读网页时用</p>
+            </article>
+            <article class="card tute-card reveal" style="--d:0.12s">
+              <span class="tute-cat cat-skill">技能推荐</span>
+              <h3>defect_audit 缺陷审计</h3>
+              <p class="tute-note">导出、冻结、修正、终检四阶段查仓库潜在缺陷</p>
+              <p class="tute-how"><b>怎么用</b>上线前精查一遍</p>
+            </article>
+            <article class="card tute-card reveal" style="--d:0s">
+              <span class="tute-cat cat-skill">技能推荐</span>
+              <h3>telegram_group_nav TG 导航</h3>
+              <p class="tute-note">找群组、频道、搜索机器人有目录可查</p>
+              <p class="tute-how"><b>怎么用</b>想找机器人先查目录</p>
+            </article>
+          </div>
+          <h3 class="sub-head reveal">建站教程 · 4 条</h3>
+          <div class="cards">
+            <article class="card tute-card reveal" style="--d:0s">
+              <span class="tute-cat cat-build">建站教程</span>
+              <h3>零成本建个人博客</h3>
+              <p class="tute-note">GitHub Pages+免费子域名，HTTPS 证书卡住就 Remove 域名重新添加重启签发</p>
+              <p class="tute-how"><b>怎么用</b>静态站导出后推仓库即可</p>
+            </article>
+            <article class="card tute-card reveal" style="--d:0.06s">
+              <span class="tute-cat cat-build">建站教程</span>
+              <h3>QQ 音乐外链套皮</h3>
+              <p class="tute-note">官方外链播放器跨域改不了内部，就在外层做封面黑胶皮肤，进度条不假造</p>
+              <p class="tute-how"><b>怎么用</b>songid 拼外链 iframe+专辑封面图床</p>
+            </article>
+            <article class="card tute-card reveal" style="--d:0.12s">
+              <span class="tute-cat cat-build">建站教程</span>
+              <h3>Waline 匿名留言板</h3>
+              <p class="tute-note">访客填昵称就能留言，Cloudflare Workers+D1 免费部署</p>
+              <p class="tute-how"><b>怎么用</b>前端轮询留言数自动刷新</p>
+            </article>
+            <article class="card tute-card reveal" style="--d:0s">
+              <span class="tute-cat cat-build">建站教程</span>
+              <h3>播放源选型</h3>
+              <p class="tute-note">Spotify/Apple 只有 30 秒试听，网易云版权缺口大，国内博客 QQ 外链最稳</p>
+              <p class="tute-how"><b>怎么用</b>先查曲库覆盖再选源</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- 工作记录 -->
+        <section id="work">
+          <span class="sec-watermark" aria-hidden="true">03</span>
+          <div class="sec-head reveal">
+            <span class="sec-no">03</span>
             <h2>工作记录</h2>
             <span class="rule" aria-hidden="true"></span>
             <span class="note">只记方向和心得，不记细节</span>
@@ -1292,10 +1440,10 @@
         </section>
 
         <!-- 随笔 -->
-        <section id="writing">
-          <span class="sec-watermark" aria-hidden="true">03</span>
+        <section id="writing" class="band">
+          <span class="sec-watermark" aria-hidden="true">04</span>
           <div class="sec-head reveal">
-            <span class="sec-no">03</span>
+            <span class="sec-no">04</span>
             <h2>随笔</h2>
             <span class="rule" aria-hidden="true"></span>
             <span class="note">写字欲爆棚的时候，就写一点</span>
@@ -1305,10 +1453,10 @@
         </section>
 
         <!-- 音乐 -->
-        <section id="music" class="band">
-          <span class="sec-watermark" aria-hidden="true">04</span>
+        <section id="music">
+          <span class="sec-watermark" aria-hidden="true">05</span>
           <div class="sec-head reveal">
-            <span class="sec-no">04</span>
+            <span class="sec-no">05</span>
             <h2>音乐</h2>
             <span class="rule" aria-hidden="true"></span>
             <span class="note">小众向，慢慢听。</span>
@@ -1375,10 +1523,10 @@
         </section>
 
         <!-- 生活 -->
-        <section id="life">
-          <span class="sec-watermark" aria-hidden="true">05</span>
+        <section id="life" class="band">
+          <span class="sec-watermark" aria-hidden="true">06</span>
           <div class="sec-head reveal">
-            <span class="sec-no">05</span>
+            <span class="sec-no">06</span>
             <h2>生活</h2>
             <span class="rule" aria-hidden="true"></span>
             <span class="note">工作之外的我</span>
@@ -1400,10 +1548,10 @@
         </section>
 
         <!-- 福利 -->
-        <section id="welfare" class="band">
-          <span class="sec-watermark" aria-hidden="true">06</span>
+        <section id="welfare">
+          <span class="sec-watermark" aria-hidden="true">07</span>
           <div class="sec-head reveal">
-            <span class="sec-no">06</span>
+            <span class="sec-no">07</span>
             <h2>福利</h2>
             <span class="rule" aria-hidden="true"></span>
             <span class="note">平时巡到的免费福利，公开信息整理，领取前以官网为准，更新于 2026-12-16</span>
@@ -1497,10 +1645,10 @@
         </section>
 
         <!-- 关于 -->
-        <section id="about">
-          <span class="sec-watermark" aria-hidden="true">07</span>
+        <section id="about" class="band">
+          <span class="sec-watermark" aria-hidden="true">08</span>
           <div class="sec-head reveal">
-            <span class="sec-no">07</span>
+            <span class="sec-no">08</span>
             <h2>关于我</h2>
             <span class="rule" aria-hidden="true"></span>
             <span class="note">想到什么放什么，慢慢长成一个像我的地方</span>
@@ -1517,7 +1665,7 @@
                 就在这里写一点<strong>随笔</strong>，不长，想到哪写到哪。
               </p>
               <p>
-                这里放工具、工作、随笔、音乐和生活，
+                这里放工具、折腾手记、工作、随笔、音乐和生活，
                 想到什么放什么，慢慢长成一个像我的地方。
               </p>
             </div>
@@ -1537,10 +1685,10 @@
         </section>
 
         <!-- 留言板 -->
-        <section id="guestbook" class="band">
-          <span class="sec-watermark" aria-hidden="true">08</span>
+        <section id="guestbook">
+          <span class="sec-watermark" aria-hidden="true">09</span>
           <div class="sec-head reveal">
-            <span class="sec-no">08</span>
+            <span class="sec-no">09</span>
             <h2>留言板</h2>
             <span class="rule" aria-hidden="true"></span>
             <span class="note">填个昵称就能留言，路过打个招呼吧</span>
@@ -1810,7 +1958,7 @@
             <a class="rail-link" href="#welfare">直达福利区 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
           </div>
           <div class="rail-block">
-            <p class="rail-kicker"><span>留言板</span><span class="rk-no">08</span></p>
+            <p class="rail-kicker"><span>留言板</span><span class="rk-no">09</span></p>
             <p class="rail-strong">路过打个招呼吧</p>
             <p class="rail-text">填个昵称就能留言，不用注册。</p>
             <a class="rail-link" href="#guestbook">去留言 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
@@ -1894,7 +2042,7 @@
               }
             });
           }, { rootMargin: "-38% 0px -52% 0px" });
-          ["tools", "work", "writing", "music", "life", "welfare", "about", "guestbook"].forEach(function (id) {
+          ["tools", "tutorials", "work", "writing", "music", "life", "welfare", "about", "guestbook"].forEach(function (id) {
             var s = document.getElementById(id); if (s) secIO.observe(s);
           });
         }
