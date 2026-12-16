@@ -641,7 +641,6 @@
         color: var(--cobalt); margin-right: 8px; white-space: nowrap;
       }
       .tute-card .tute-note { margin-bottom: 14px; }
-      #tutorials .sec-head + .sub-head { margin-top: 0; }
       /* 好网站：整卡链接，青色药丸（同福利代理色），底部「直达网站」 */
       .tute-cat.cat-site { color: #0b5e66; background: #d9f0f2; }
       a.tute-card { text-decoration: none; color: inherit; cursor: pointer; }
@@ -652,6 +651,156 @@
       }
       .tute-go .icon { width: 15px; height: 15px; transition: transform 200ms var(--ease); }
       a.tute-card:hover .tute-go .icon { transform: translate(2px, -2px); }
+
+      /* 折腾手记工具条：分类筛选标签（带条数）+ 搜索框 */
+      #tutorials .sec-head { margin-bottom: 24px; }
+      .tute-toolbar {
+        position: relative; z-index: 1;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+        margin-bottom: 18px;
+      }
+      .tute-filters { display: flex; flex-wrap: wrap; gap: 8px; flex: 0 1 auto; min-width: 0; }
+      .tute-chip {
+        display: inline-flex; align-items: center; gap: 7px;
+        min-height: 44px; padding: 9px 17px; border-radius: 99px;
+        border: 1px solid var(--line); background: var(--card); color: var(--ink);
+        font-size: 14px; font-weight: 500; line-height: 1.4; white-space: nowrap;
+        transition: background-color 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease);
+      }
+      .tute-chip:hover { border-color: var(--cobalt); color: var(--cobalt); }
+      .tute-chip.is-active { background: var(--cobalt); border-color: var(--cobalt); color: #ffffff; font-weight: 700; }
+      .tute-chip-count {
+        font-family: var(--mono); font-size: 12px; font-weight: 700;
+        color: var(--cobalt); background: var(--tint);
+        padding: 1px 8px; border-radius: 99px; line-height: 1.6;
+      }
+      .tute-chip.is-active .tute-chip-count { color: var(--cobalt-deep); background: #ffffff; }
+      .tute-search {
+        position: relative; flex: 0 1 288px; min-width: 220px; margin-left: auto;
+        display: flex; align-items: center;
+      }
+      .tute-search > .icon {
+        position: absolute; left: 16px; width: 17px; height: 17px;
+        color: var(--muted); pointer-events: none;
+      }
+      .tute-search input {
+        width: 100%; min-height: 44px; padding: 10px 50px 10px 42px;
+        border: 1px solid var(--line); border-radius: 99px;
+        background: var(--card); color: var(--ink);
+        font: inherit; font-size: 14.5px; line-height: 1.4;
+        -webkit-appearance: none; appearance: none;
+        transition: border-color 200ms var(--ease), box-shadow 200ms var(--ease);
+      }
+      .tute-search input::placeholder { color: var(--muted); }
+      .tute-search input:focus { outline: none; border-color: var(--cobalt); box-shadow: 0 0 0 3px rgba(43, 75, 255, 0.16); }
+      .tute-search input::-webkit-search-cancel-button { display: none; }
+      .tute-search-clear {
+        position: absolute; right: 1px; width: 44px; height: 44px; padding: 0;
+        border: 0; border-radius: 50%; background: none; color: var(--muted);
+        display: inline-flex; align-items: center; justify-content: center;
+        transition: color 200ms var(--ease), background-color 200ms var(--ease);
+      }
+      .tute-search-clear:hover { color: var(--cobalt); background: var(--tint); }
+      .tute-search-clear .icon { width: 16px; height: 16px; }
+      .tute-search-clear[hidden] { display: none; }
+      .tute-status {
+        position: relative; z-index: 1; margin: 0 0 14px;
+        font-family: var(--mono); font-size: 12.5px; font-weight: 500;
+        letter-spacing: 0.04em; color: var(--muted);
+      }
+      .tute-status[hidden] { display: none; }
+      .tute-status b { color: var(--cobalt); font-weight: 700; }
+
+      /* 可折叠分组：标题行整行可点（得意黑组名 + 条数 + chevron）。
+         无 JS 时全部展开；.js 下非 is-open 组收起（主脚本失败时
+         兜底会撤掉 .js，内容恢复可见）。 */
+      .tute-group { position: relative; z-index: 1; margin-bottom: 14px; scroll-margin-top: 84px; }
+      .tute-group[hidden] { display: none; }
+      .tute-group-head { margin: 0; font-size: inherit; }
+      .tute-toggle {
+        width: 100%; min-height: 64px; padding: 14px 18px;
+        display: flex; align-items: center; gap: 14px; text-align: left;
+        background: var(--card); color: var(--ink);
+        border: 1px solid var(--line); border-radius: 14px;
+        box-shadow: inset 0 1px 0 #ffffff, 0 1px 3px rgba(16, 24, 40, 0.05);
+        transition: border-color 200ms var(--ease), background-color 200ms var(--ease);
+      }
+      .tute-toggle:hover { border-color: var(--cobalt); }
+      .tute-toggle:hover .tute-group-name { color: var(--cobalt); }
+      .tute-group-no {
+        font-family: var(--mono); font-size: 13px; font-weight: 700;
+        letter-spacing: 0.08em; color: var(--cobalt); flex: none;
+      }
+      .tute-group-name {
+        font-family: var(--display-cn); font-weight: 400;
+        font-size: 25px; line-height: 1.25; letter-spacing: 0.02em;
+        transition: color 200ms var(--ease);
+      }
+      .tute-count {
+        font-family: var(--mono); font-size: 12px; font-weight: 700;
+        color: var(--cobalt-deep); background: #e3e9ff;
+        padding: 2px 10px; border-radius: 99px; line-height: 1.7; white-space: nowrap;
+      }
+      .tute-chevron {
+        margin-left: auto; flex: none;
+        width: 40px; height: 40px; border-radius: 50%;
+        border: 1px solid var(--line); background: var(--card); color: var(--muted);
+        display: inline-flex; align-items: center; justify-content: center;
+        transition: transform 320ms var(--ease), background-color 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease);
+      }
+      .tute-chevron .icon { width: 19px; height: 19px; }
+      .tute-group.is-open .tute-chevron {
+        transform: rotate(180deg);
+        background: var(--cobalt); border-color: var(--cobalt); color: #ffffff;
+      }
+      .tute-panel { display: grid; grid-template-rows: 1fr; }
+      .tute-panel-inner { overflow: hidden; min-height: 0; margin: 0 -8px; padding: 16px 8px 12px; }
+      .js .tute-panel {
+        transition: grid-template-rows 450ms var(--ease), visibility 0s linear 0s;
+      }
+      .js .tute-group:not(.is-open) .tute-panel {
+        grid-template-rows: 0fr; visibility: hidden;
+        transition: grid-template-rows 450ms var(--ease), visibility 0s linear 450ms;
+      }
+      .js .tute-group:not(.is-open) .tute-panel-inner { padding-top: 0; padding-bottom: 0; }
+      .tute-panel-inner { transition: padding 450ms var(--ease); }
+
+      /* 条目卡片紧凑化（只限折腾手记） */
+      #tutorials .cards { gap: 14px; }
+      #tutorials .tute-card { padding: 20px; }
+      #tutorials .tute-card[hidden] { display: none; }
+      #tutorials .tute-cat { margin-bottom: 10px; }
+      #tutorials .tute-card h3 { font-size: 20px; margin-bottom: 6px; }
+      #tutorials .tute-card p { font-size: 14.5px; line-height: 1.65; }
+      #tutorials .tute-card .tute-note { margin-bottom: 12px; }
+      #tutorials .tute-how { padding-top: 10px; font-size: 13px; }
+      #tutorials .tute-go { margin-top: 8px; }
+
+      /* 搜索无结果 */
+      .tute-empty {
+        position: relative; z-index: 1;
+        padding: 40px 20px; text-align: center;
+        background: var(--card); border: 1px dashed #c9d2e0; border-radius: 14px;
+      }
+      .tute-empty[hidden] { display: none; }
+      .tute-empty p { margin: 0 0 16px; color: var(--muted); font-size: 15px; line-height: 1.7; overflow-wrap: break-word; }
+      .tute-empty-clear {
+        min-height: 44px; padding: 10px 26px; border-radius: 99px;
+        border: 1px solid var(--cobalt); background: var(--card); color: var(--cobalt);
+        font-size: 14px; font-weight: 700;
+        transition: background-color 200ms var(--ease), color 200ms var(--ease);
+      }
+      .tute-empty-clear:hover { background: var(--cobalt); color: #ffffff; }
+
+      @media (max-width: 640px) {
+        .tute-search { flex: 1 1 100%; min-width: 0; }
+        .tute-chip { padding: 9px 14px; font-size: 13.5px; }
+        .tute-toggle { min-height: 60px; padding: 12px 14px; gap: 10px; }
+        .tute-group-name { font-size: 22px; }
+        .tute-chevron { width: 38px; height: 38px; }
+        #tutorials .tute-card { padding: 18px; }
+        .tute-group { scroll-margin-top: 76px; }
+      }
 
 
       /* about */
@@ -1311,7 +1460,25 @@
             <span class="rule" aria-hidden="true"></span>
             <span class="note">平时折腾 AI 的记录和好网站，装了什么、怎么用、踩了什么坑。更新于 2026-12-16</span>
           </div>
-          <h3 class="sub-head reveal">Muse 心得 · 5 条</h3>
+          <div class="tute-toolbar">
+            <div class="tute-filters" role="group" aria-label="按分类筛选折腾手记">
+              <button class="tute-chip is-active" type="button" data-filter="all" aria-pressed="true">全部<span class="tute-chip-count">36</span></button>
+              <button class="tute-chip" type="button" data-filter="muse" aria-pressed="false">Muse 心得<span class="tute-chip-count">5</span></button>
+              <button class="tute-chip" type="button" data-filter="skills" aria-pressed="false">技能推荐<span class="tute-chip-count">7</span></button>
+              <button class="tute-chip" type="button" data-filter="build" aria-pressed="false">建站教程<span class="tute-chip-count">4</span></button>
+              <button class="tute-chip" type="button" data-filter="sites" aria-pressed="false">好网站<span class="tute-chip-count">20</span></button>
+            </div>
+            <div class="tute-search">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="tuteSearch" type="search" placeholder="搜标题或心得…" aria-label="搜索折腾手记条目" autocomplete="off" />
+              <button class="tute-search-clear" id="tuteSearchClear" type="button" aria-label="清除搜索" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            </div>
+          </div>
+          <p class="tute-status" id="tuteStatus" role="status" hidden></p>
+          <div class="tute-group is-open" data-group="muse" id="tute-muse">
+            <h3 class="tute-group-head"><button class="tute-toggle" id="tute-toggle-muse" type="button" aria-expanded="true" aria-controls="tute-panel-muse"><span class="tute-group-no" aria-hidden="true">01</span><span class="tute-group-name">Muse 心得</span><span class="tute-count">5 条</span><span class="tute-chevron" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button></h3>
+            <div class="tute-panel" id="tute-panel-muse" role="region" aria-labelledby="tute-toggle-muse">
+              <div class="tute-panel-inner">
           <div class="cards">
             <article class="card tute-card reveal" style="--d:0s">
               <span class="tute-cat">Muse 心得</span>
@@ -1344,7 +1511,13 @@
               <p class="tute-how"><b>怎么用</b>定时任务+云盘，只备份不含敏感文件</p>
             </article>
           </div>
-          <h3 class="sub-head reveal">技能推荐 · 7 条</h3>
+              </div>
+            </div>
+          </div>
+          <div class="tute-group" data-group="skills" id="tute-skills">
+            <h3 class="tute-group-head"><button class="tute-toggle" id="tute-toggle-skills" type="button" aria-expanded="true" aria-controls="tute-panel-skills"><span class="tute-group-no" aria-hidden="true">02</span><span class="tute-group-name">技能推荐</span><span class="tute-count">7 条</span><span class="tute-chevron" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button></h3>
+            <div class="tute-panel" id="tute-panel-skills" role="region" aria-labelledby="tute-toggle-skills">
+              <div class="tute-panel-inner">
           <div class="cards">
             <article class="card tute-card reveal" style="--d:0s">
               <span class="tute-cat cat-skill">技能推荐</span>
@@ -1389,7 +1562,13 @@
               <p class="tute-how"><b>怎么用</b>想找机器人先查目录</p>
             </article>
           </div>
-          <h3 class="sub-head reveal">建站教程 · 4 条</h3>
+              </div>
+            </div>
+          </div>
+          <div class="tute-group" data-group="build" id="tute-build">
+            <h3 class="tute-group-head"><button class="tute-toggle" id="tute-toggle-build" type="button" aria-expanded="true" aria-controls="tute-panel-build"><span class="tute-group-no" aria-hidden="true">03</span><span class="tute-group-name">建站教程</span><span class="tute-count">4 条</span><span class="tute-chevron" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button></h3>
+            <div class="tute-panel" id="tute-panel-build" role="region" aria-labelledby="tute-toggle-build">
+              <div class="tute-panel-inner">
           <div class="cards">
             <article class="card tute-card reveal" style="--d:0s">
               <span class="tute-cat cat-build">建站教程</span>
@@ -1416,7 +1595,13 @@
               <p class="tute-how"><b>怎么用</b>先查曲库覆盖再选源</p>
             </article>
           </div>
-          <h3 class="sub-head reveal">好网站 · 20 条</h3>
+              </div>
+            </div>
+          </div>
+          <div class="tute-group" data-group="sites" id="tute-sites">
+            <h3 class="tute-group-head"><button class="tute-toggle" id="tute-toggle-sites" type="button" aria-expanded="true" aria-controls="tute-panel-sites"><span class="tute-group-no" aria-hidden="true">04</span><span class="tute-group-name">好网站</span><span class="tute-count">20 条</span><span class="tute-chevron" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button></h3>
+            <div class="tute-panel" id="tute-panel-sites" role="region" aria-labelledby="tute-toggle-sites">
+              <div class="tute-panel-inner">
           <div class="cards">
             <a class="card tute-card reveal" style="--d:0s" href="https://linux.do" target="_blank" rel="noopener" aria-label="直达网站：LINUX DO，中文 AI 圈前沿，福利和工具消息最快（新窗口）">
               <span class="tute-cat cat-site">好网站</span>
@@ -1558,6 +1743,13 @@
               <p class="tute-how"><b>怎么用</b>无聊时翻翻</p>
               <span class="tute-go" aria-hidden="true">直达网站 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
             </a>
+          </div>
+              </div>
+            </div>
+          </div>
+          <div class="tute-empty" id="tuteEmpty" hidden>
+            <p id="tuteEmptyText">没找到相关条目，换个关键词试试。</p>
+            <button class="tute-empty-clear" id="tuteEmptyClear" type="button" aria-label="清除搜索并显示全部条目">清除搜索</button>
           </div>
         </section>
 
@@ -2191,6 +2383,157 @@
         } else {
           revealEls.forEach(function (el) { el.classList.add("in"); });
         }
+
+        /* ---------- 折腾手记：折叠分组 + 分类筛选 + 搜索 ----------
+           默认只展开第一组；筛选只显示该组并展开；搜索按标题+心得
+           过滤并自动展开有命中的组，清空后恢复搜索前的展开状态。 */
+        (function () {
+          var groups = Array.prototype.slice.call(document.querySelectorAll(".tute-group"));
+          if (!groups.length) return;
+          var chips = Array.prototype.slice.call(document.querySelectorAll(".tute-chip"));
+          var searchInput = document.getElementById("tuteSearch");
+          var searchClear = document.getElementById("tuteSearchClear");
+          var statusEl = document.getElementById("tuteStatus");
+          var emptyEl = document.getElementById("tuteEmpty");
+          var emptyText = document.getElementById("tuteEmptyText");
+          var emptyClear = document.getElementById("tuteEmptyClear");
+
+          var data = groups.map(function (g) {
+            var cards = Array.prototype.slice.call(g.querySelectorAll(".tute-card"));
+            cards.forEach(function (c) {
+              var title = c.querySelector("h3");
+              var note = c.querySelector(".tute-note");
+              c.__tuteText = ((title ? title.textContent : "") + " " + (note ? note.textContent : ""))
+                .toLowerCase().replace(/\s+/g, "");
+              /* 折叠组里的卡片不靠滚动 reveal，展开即见 */
+              c.classList.add("in");
+            });
+            return {
+              el: g,
+              key: g.dataset.group,
+              btn: g.querySelector(".tute-toggle"),
+              panel: g.querySelector(".tute-panel"),
+              cards: cards
+            };
+          });
+
+          var filter = "all";
+          var query = "";
+          var openSet = { muse: true };
+          var savedOpen = null;
+
+          function norm(q) { return q.trim().toLowerCase().replace(/\s+/g, ""); }
+
+          function render() {
+            var q = norm(query);
+            var total = 0;
+            data.forEach(function (d) {
+              var matches = 0;
+              d.cards.forEach(function (c) {
+                var hit = !q || c.__tuteText.indexOf(q) !== -1;
+                c.hidden = !!q && !hit;
+                if (hit) matches++;
+              });
+              var inFilter = filter === "all" || filter === d.key;
+              if (inFilter) total += matches;
+              d.el.hidden = !inFilter || (!!q && matches === 0);
+              var open = !!openSet[d.key];
+              d.el.classList.toggle("is-open", open);
+              d.btn.setAttribute("aria-expanded", open ? "true" : "false");
+              if ("inert" in d.panel) d.panel.inert = !open;
+            });
+            chips.forEach(function (chip) {
+              var active = chip.dataset.filter === filter;
+              chip.classList.toggle("is-active", active);
+              chip.setAttribute("aria-pressed", active ? "true" : "false");
+            });
+            if (searchClear) searchClear.hidden = !query;
+            if (statusEl) {
+              statusEl.hidden = !q;
+              if (q) {
+                statusEl.textContent = "";
+                statusEl.appendChild(document.createTextNode("搜索「" + query.trim() + "」· 找到 "));
+                var b = document.createElement("b");
+                b.textContent = total + " 条";
+                statusEl.appendChild(b);
+              }
+            }
+            if (emptyEl) {
+              emptyEl.hidden = !(q && total === 0);
+              if (q && total === 0 && emptyText) {
+                emptyText.textContent = "没找到「" + query.trim() + "」相关的条目，换个关键词试试。";
+              }
+            }
+          }
+
+          data.forEach(function (d) {
+            d.btn.addEventListener("click", function () {
+              if (openSet[d.key]) delete openSet[d.key];
+              else openSet[d.key] = true;
+              render();
+            });
+          });
+
+          chips.forEach(function (chip) {
+            chip.addEventListener("click", function () {
+              filter = chip.dataset.filter;
+              if (filter !== "all") openSet[filter] = true;
+              render();
+              if (filter !== "all") {
+                var target = null;
+                data.forEach(function (d) { if (d.key === filter) target = d.el; });
+                if (target && !target.hidden) {
+                  requestAnimationFrame(function () {
+                    target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+                  });
+                }
+              }
+            });
+          });
+
+          function applySearch(value) {
+            var wasEmpty = !norm(query);
+            query = value;
+            var q = norm(query);
+            if (q && wasEmpty) {
+              savedOpen = {};
+              Object.keys(openSet).forEach(function (k) { savedOpen[k] = true; });
+            }
+            if (q) {
+              data.forEach(function (d) {
+                var has = d.cards.some(function (c) { return c.__tuteText.indexOf(q) !== -1; });
+                if (has) openSet[d.key] = true;
+              });
+            } else if (savedOpen) {
+              openSet = savedOpen;
+              savedOpen = null;
+            }
+            render();
+          }
+
+          if (searchInput) {
+            searchInput.addEventListener("input", function () { applySearch(searchInput.value); });
+            searchInput.addEventListener("keydown", function (e) {
+              if (e.key === "Escape" && searchInput.value) {
+                searchInput.value = "";
+                applySearch("");
+              }
+            });
+          }
+          function clearSearch(focus) {
+            if (searchInput) searchInput.value = "";
+            applySearch("");
+            if (focus && searchInput) searchInput.focus();
+          }
+          if (searchClear) searchClear.addEventListener("click", function () { clearSearch(true); });
+          if (emptyClear) emptyClear.addEventListener("click", function () { clearSearch(true); });
+
+          /* 深链 #tute-sites 等：展开对应组 */
+          var hashKey = (location.hash || "").replace("#tute-", "");
+          data.forEach(function (d) { if (d.key === hashKey) openSet[d.key] = true; });
+
+          render();
+        })();
 
         /* ---------- scroll progress + nav highlight ---------- */
         var progressBar = document.getElementById("scrollProgress");
