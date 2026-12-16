@@ -21,12 +21,21 @@
     <meta name="twitter:description" content="mcwml 的个人博客：工具、工作、随笔、音乐和生活。做点小工具，记点日常。" />
     <meta name="twitter:image" content="https://mcwml.wwxx.uk/og.png" />
     <title>mcwml 的博客</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap"
-    />
+    <!-- 字体走 jsdelivr（大陆可达，构建时逐条实测 200），每份 CSS 自带
+         font-display: swap；加载不到时回退苹方/雅黑/楷体，版式不塌。
+         得意黑 Smiley Sans 做中文标题，霞鹜文楷只点缀随笔与生活大字，
+         思源黑体正文，Archivo 英文/数字，IBM Plex Mono 标签编号。 -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/smiley-sans@5.2.2/index.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo@5.2.5/400.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo@5.2.5/500.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo@5.2.5/700.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/400.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/500.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/700.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.2.5/500.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.2.5/700.css" />
     <style>
       :root {
         color-scheme: light;
@@ -39,10 +48,14 @@
         --card: #ffffff;
         --tint: #f4f6ff;
         --band: #f4f6fb;
-        /* 现代无衬线体系：英文/数字 Archivo，中文思源黑体，
-           系统回退苹方/雅黑（Web 字体加载不到也干净）；标签等宽 */
+        /* 字体纪律：全站字重只用 400/500/700，不堆粗黑体。
+           中文标题靠得意黑字形本身（窄斜、大弧线，400 即有冲击力）；
+           英文大名字 Archivo 700 字距微收；正文思源黑体 400/500；
+           霞鹜文楷只给随笔与生活大字一句；标签编号等宽大写。 */
         --sans: "Archivo", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         --display: "Archivo", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --display-cn: "Smiley Sans", "Archivo", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+        --kai: "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", "Noto Sans SC", "PingFang SC", serif;
         --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace;
         --ease: cubic-bezier(0.22, 1, 0.36, 1);
       }
@@ -108,8 +121,8 @@
       nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; }
       .logo {
         font-family: var(--display);
-        font-weight: 800; font-size: 20px; text-decoration: none; color: var(--ink);
-        letter-spacing: -0.5px; min-height: 40px; display: inline-flex; align-items: center; white-space: nowrap;
+        font-weight: 700; font-size: 20px; text-decoration: none; color: var(--ink);
+        letter-spacing: -0.02em; min-height: 40px; display: inline-flex; align-items: center; white-space: nowrap;
       }
       .logo .dot { color: var(--cobalt); }
       .nav-links { display: flex; gap: 2px; align-items: center; }
@@ -156,14 +169,14 @@
       }
       h1 {
         font-family: var(--display);
-        font-weight: 800; color: var(--ink);
-        font-size: clamp(76px, 12vw, 124px); line-height: 0.98; margin: 0 0 28px; letter-spacing: -2px;
+        font-weight: 700; color: var(--ink);
+        font-size: clamp(76px, 12vw, 124px); line-height: 0.98; margin: 0 0 28px; letter-spacing: -0.02em;
       }
       h1 .dot { color: var(--cobalt); }
       .tagline {
-        font-family: var(--display);
-        font-size: clamp(25px, 3.6vw, 35px); font-weight: 800; line-height: 1.3;
-        letter-spacing: -0.02em; margin: 0 0 18px; color: var(--ink);
+        font-family: var(--display-cn);
+        font-size: clamp(27px, 3.9vw, 38px); font-weight: 400; line-height: 1.35;
+        letter-spacing: 0.01em; margin: 0 0 18px; color: var(--ink);
       }
       .lede { font-size: 17px; line-height: 1.7; color: var(--muted); margin: 0 0 36px; max-width: 36em; }
       .lede strong { color: var(--ink); font-weight: 700; }
@@ -182,7 +195,7 @@
       .hero-meta {
         border-top: 1px solid var(--line); padding-top: 18px; margin: 0;
         display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline;
-        font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase; font-variant-numeric: tabular-nums; color: var(--muted); line-height: 1.9;
+        font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; font-variant-numeric: tabular-nums; color: var(--muted); line-height: 1.9;
       }
       .hero-meta b { color: var(--cobalt); font-weight: 700; }
       .hero-meta .sep { color: #c3cad4; }
@@ -191,7 +204,7 @@
         font-size: 14px; color: var(--muted); line-height: 1.8;
       }
       .now-line .now-key {
-        font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+        font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
         color: var(--cobalt); margin-right: 14px;
       }
 
@@ -216,19 +229,19 @@
       }
       .sec-head { position: relative; z-index: 1; display: flex; align-items: baseline; gap: 16px; margin-bottom: 40px; flex-wrap: wrap; }
       .sec-no {
-        font-family: var(--mono); font-size: 14px; font-weight: 700; letter-spacing: 0.06em;
+        font-family: var(--mono); font-size: 14px; font-weight: 700; letter-spacing: 0.08em;
         color: var(--cobalt); flex: none;
       }
       .sec-head h2 {
-        font-family: var(--display);
-        font-weight: 800; color: var(--ink);
-        font-size: clamp(33px, 4.6vw, 44px); margin: 0; line-height: 1.12; letter-spacing: -0.02em;
+        font-family: var(--display-cn);
+        font-weight: 400; color: var(--ink);
+        font-size: clamp(37px, 5vw, 49px); margin: 0; line-height: 1.15; letter-spacing: 0.02em;
       }
       .sec-head .rule { flex: 1; min-width: 40px; height: 1px; background: var(--line); align-self: center; }
       .sec-head .note { color: var(--muted); font-size: 14px; font-weight: 500; line-height: 1.7; }
       .sub-head {
         font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted);
-        letter-spacing: 0.12em; text-transform: uppercase; margin: 52px 0 14px;
+        letter-spacing: 0.08em; text-transform: uppercase; margin: 52px 0 14px;
       }
 
       /* cards：白底细边，悬停边框变钴蓝 + 轻微上浮 */
@@ -244,18 +257,18 @@
         box-shadow: 0 18px 34px -18px rgba(43, 75, 255, 0.28);
       }
       .card .tag, .card .when {
-        font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+        font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
         color: var(--cobalt);
       }
       .card h3 {
-        font-family: var(--display);
-        font-weight: 700; color: var(--ink);
-        font-size: 22px; margin: 12px 0 8px; line-height: 1.3; letter-spacing: -0.01em;
+        font-family: var(--display-cn);
+        font-weight: 400; color: var(--ink);
+        font-size: 23px; margin: 12px 0 8px; line-height: 1.35; letter-spacing: 0.01em;
       }
       .card h3.mono { font-family: var(--mono); font-weight: 700; font-size: 19px; letter-spacing: -0.5px; }
       .card p { color: var(--muted); margin: 0; font-size: 15px; line-height: 1.7; }
       .card.feature { grid-column: span 2; padding: 34px; }
-      .card.feature h3 { font-size: 29px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+      .card.feature h3 { font-size: 33px; font-weight: 400; letter-spacing: 0.01em; line-height: 1.3; }
       .card.feature p { font-size: 16px; max-width: 42em; color: var(--ink); }
 
       /* projects */
@@ -290,7 +303,7 @@
       /* articles */
       .writing-empty {
         padding: 40px 20px; margin: 0; text-align: center;
-        font-family: var(--sans); font-weight: 500; font-size: 18px; line-height: 1.7; color: var(--muted);
+        font-family: var(--kai); font-weight: 400; font-size: 19px; line-height: 1.8; letter-spacing: 0.02em; color: var(--muted);
         background: var(--card); border: 1px solid var(--line); border-radius: 12px;
       }
       .post { border-bottom: 1px solid var(--line); }
@@ -303,12 +316,12 @@
         width: 32px; height: 32px; background: var(--tint); color: var(--cobalt); border-radius: 50%;
         font-family: var(--mono); font-size: 13px; font-weight: 700;
       }
-      .post-meta { font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+      .post-meta { font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
       .post-meta .tag { color: var(--cobalt); }
       .post-meta .kind { color: var(--ink); background: var(--tint); padding: 2px 10px; border-radius: 99px; }
       .post-title {
-        font-family: var(--display); font-weight: 700; color: var(--ink);
-        font-size: 22px; line-height: 1.35; letter-spacing: -0.01em; margin: 0 0 8px; display: block;
+        font-family: var(--display-cn); font-weight: 400; color: var(--ink);
+        font-size: 23px; line-height: 1.4; letter-spacing: 0.01em; margin: 0 0 8px; display: block;
         transition: color 200ms var(--ease);
       }
       .post-excerpt { color: var(--muted); margin: 0; font-size: 14px; line-height: 1.7; max-width: 42em; display: block; }
@@ -319,7 +332,7 @@
       .post.open .post-body-wrap { grid-template-rows: 1fr; }
       .post-body { overflow: hidden; padding: 0 12px 0 60px; opacity: 0; transition: opacity 360ms var(--ease) 60ms, padding-bottom 450ms var(--ease); }
       .post.open .post-body { opacity: 1; padding-bottom: 32px; }
-      .post-body.prose p { font-size: 16px; line-height: 1.75; text-indent: 2em; color: var(--ink); max-width: 38em; margin: 0 0 16px; }
+      .post-body.prose p { font-family: var(--kai); font-size: 17px; line-height: 1.9; letter-spacing: 0.01em; text-indent: 2em; color: var(--ink); max-width: 38em; margin: 0 0 16px; }
       .post-body.prose .end-mark { text-align: center; color: var(--muted); letter-spacing: 0.4em; text-indent: 0; font-size: 14px; margin-top: 24px; }
 
       /* 封面带：现有专辑封面拼一条横带，歌单自己的色彩；点封面切歌 */
@@ -393,18 +406,18 @@
       .cover-badge {
         position: absolute; left: 12px; bottom: 12px; z-index: 3;
         background: var(--cobalt); color: #ffffff;
-        font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+        font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
         padding: 4px 11px; border-radius: 99px;
       }
 
       .now-label {
-        font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+        font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
         color: var(--cobalt); display: flex; align-items: center; gap: 9px;
       }
       .now-label .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cobalt); flex: none; }
       .track-title {
-        font-family: var(--display); font-weight: 800; color: var(--ink);
-        font-size: clamp(32px, 4.4vw, 42px); line-height: 1.15; margin: 12px 0 6px; letter-spacing: -0.02em;
+        font-family: var(--display-cn); font-weight: 400; color: var(--ink);
+        font-size: clamp(35px, 4.7vw, 45px); line-height: 1.2; margin: 12px 0 6px; letter-spacing: 0.01em;
       }
       .track-title.swap { animation: track-swap 0.4s var(--ease); }
       @keyframes track-swap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -516,9 +529,9 @@
         display: grid; gap: 32px;
       }
       .life-line {
-        font-family: var(--display); font-weight: 800; color: var(--ink);
-        font-size: clamp(30px, 4.2vw, 40px); line-height: 1.35;
-        letter-spacing: -0.02em; margin: 0;
+        font-family: var(--kai); font-weight: 400; color: var(--ink);
+        font-size: clamp(32px, 4.4vw, 43px); line-height: 1.55;
+        letter-spacing: 0.02em; margin: 0;
       }
       .life-line .life-dot { color: var(--cobalt); }
       .life-figure { position: relative; z-index: 1; margin: 0; }
@@ -584,11 +597,11 @@
 
       /* welfare：整卡是链接，「直达领取」钴蓝文字链 */
       .welfare-card { display: flex; flex-direction: column; text-decoration: none; color: inherit; cursor: pointer; }
-      .welfare-card h3 { margin-top: 0; font-size: 20px; }
+      .welfare-card h3 { margin-top: 0; font-size: 21px; }
       /* 分类小标签：公益站钴蓝 / 代理青 / 服务器·工具紫 / 生活绿 */
       .welfare-cat {
         align-self: flex-start; margin-bottom: 14px;
-        font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+        font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
         padding: 3px 11px; border-radius: 99px; line-height: 1.7;
         color: var(--cobalt-deep); background: #e3e9ff;
       }
@@ -622,7 +635,7 @@
       }
       .about-card h3 {
         margin: 0 0 10px;
-        font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+        font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
         color: var(--cobalt);
       }
       .about-card ul { list-style: none; margin: 0; padding: 0; }
@@ -634,7 +647,7 @@
       /* footer：细线简洁收尾 */
       footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 44px 0 52px; }
       .foot-domain {
-        font-family: var(--display); font-weight: 800; color: var(--ink);
+        font-family: var(--display); font-weight: 700; color: var(--ink);
         letter-spacing: -0.02em; font-size: clamp(26px, 4vw, 34px); line-height: 1.2; margin: 0 0 16px; word-break: break-all;
       }
       .foot-domain .dot { color: var(--cobalt); }
@@ -690,7 +703,7 @@
         .nav-links a.gh { display: none; }
         .logo { font-size: 18px; }
         .hero { padding: 60px 0 56px; }
-        .tagline { font-size: 22px; letter-spacing: -0.02em; }
+        .tagline { font-size: 25px; letter-spacing: 0.01em; }
         .hero-actions { margin-bottom: 44px; }
         .btn { min-height: 48px; padding: 12px 24px; }
         .guestbook { padding: 22px; }
@@ -706,7 +719,7 @@
         footer { margin-top: 56px; }
         .cards { grid-template-columns: 1fr; }
         .card.feature { grid-column: span 1; padding: 22px; }
-        .card.feature h3 { font-size: 24px; }
+        .card.feature h3 { font-size: 27px; }
         .post-btn { grid-template-columns: 32px 1fr auto; gap: 12px; padding: 24px 8px; }
         .post-body { padding-left: 52px; padding-right: 8px; }
         .player { padding: 22px; }
@@ -782,7 +795,7 @@
         .hero-visual .hv-cap {
           position: absolute; left: 2px; bottom: 0;
           font-family: var(--mono); font-size: 11.5px; font-weight: 700;
-          letter-spacing: 0.12em; text-transform: uppercase; color: var(--cobalt);
+          letter-spacing: 0.08em; text-transform: uppercase; color: var(--cobalt);
         }
         .hero-actions { margin-bottom: 0; }
         .hero-meta { margin-top: 52px; }
@@ -843,8 +856,8 @@
         .nav-links a[data-sec] { display: none; }
         .hero { padding: 76px 0 64px; }
         h1 { font-size: clamp(84px, 7.2vw, 112px); }
-        .tagline { font-size: 31px; }
-        .sec-head h2 { font-size: 46px; }
+        .tagline { font-size: 34px; }
+        .sec-head h2 { font-size: 51px; }
         .sec-watermark { font-size: 188px; }
 
         .rail { display: block; position: sticky; top: 96px; padding-top: 84px; }
@@ -852,7 +865,7 @@
         .rail-left { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; }
         .rail-brand {
           writing-mode: vertical-rl;
-          font-family: var(--display); font-weight: 800; font-size: 27px;
+          font-family: var(--display); font-weight: 700; font-size: 27px;
           letter-spacing: 0.1em; color: var(--ink); line-height: 1;
         }
         .rail-brand .dot { color: var(--cobalt); }
@@ -871,7 +884,7 @@
         }
         .rail-toc .toc-no {
           font-family: var(--mono); font-size: 11px; font-weight: 700;
-          letter-spacing: 0.06em; color: var(--muted); transition: color 200ms var(--ease);
+          letter-spacing: 0.08em; color: var(--muted); transition: color 200ms var(--ease);
         }
         .rail-toc .toc-label { font-size: 14.5px; font-weight: 500; letter-spacing: 0.02em; }
         .rail-toc a:hover { color: var(--cobalt); padding-left: 6px; }
@@ -894,28 +907,28 @@
         .rail-kicker {
           display: flex; justify-content: space-between; align-items: baseline;
           font-family: var(--mono); font-size: 11px; font-weight: 700;
-          letter-spacing: 0.12em; text-transform: uppercase; color: var(--cobalt); margin: 0 0 16px;
+          letter-spacing: 0.08em; text-transform: uppercase; color: var(--cobalt); margin: 0 0 16px;
         }
-        .rail-kicker .rk-no { color: var(--muted); letter-spacing: 0.06em; }
+        .rail-kicker .rk-no { color: var(--muted); letter-spacing: 0.08em; }
         .rail-now { display: flex; gap: 14px; align-items: center; }
         .rail-now img {
           width: 62px; height: 62px; flex: none; object-fit: cover;
           border: 1px solid var(--line); border-radius: 10px; background: var(--tint);
         }
         .rail-now-title {
-          font-family: var(--display); font-weight: 800; font-size: 18px;
-          line-height: 1.3; letter-spacing: -0.01em; color: var(--ink); margin: 0;
+          font-family: var(--display-cn); font-weight: 400; font-size: 20px;
+          line-height: 1.35; letter-spacing: 0.01em; color: var(--ink); margin: 0;
         }
         .rail-now-sub { font-size: 13px; color: var(--muted); margin: 3px 0 0; line-height: 1.5; }
         .rail-big {
-          font-family: var(--display); font-weight: 800; font-size: 34px;
+          font-family: var(--display); font-weight: 700; font-size: 34px;
           letter-spacing: -0.02em; line-height: 1.1; color: var(--ink); margin: 0;
         }
         .rail-big .unit { font-size: 15px; font-weight: 700; color: var(--muted); margin-left: 4px; }
         .rail-text { font-size: 13.5px; line-height: 1.7; color: var(--muted); margin: 8px 0 0; }
         .rail-strong {
-          font-family: var(--display); font-weight: 800; font-size: 19px;
-          line-height: 1.4; letter-spacing: -0.01em; color: var(--ink); margin: 0;
+          font-family: var(--display-cn); font-weight: 400; font-size: 21px;
+          line-height: 1.45; letter-spacing: 0.01em; color: var(--ink); margin: 0;
         }
         .rail-link {
           display: inline-flex; align-items: center; gap: 6px;
