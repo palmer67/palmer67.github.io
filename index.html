@@ -642,6 +642,16 @@
       }
       .tute-card .tute-note { margin-bottom: 14px; }
       #tutorials .sec-head + .sub-head { margin-top: 0; }
+      /* 好网站：整卡链接，青色药丸（同福利代理色），底部「直达网站」 */
+      .tute-cat.cat-site { color: #0b5e66; background: #d9f0f2; }
+      a.tute-card { text-decoration: none; color: inherit; cursor: pointer; }
+      .tute-go {
+        margin-top: 10px; align-self: flex-start;
+        display: inline-flex; align-items: center; gap: 6px;
+        color: var(--cobalt); font-size: 14px; font-weight: 700;
+      }
+      .tute-go .icon { width: 15px; height: 15px; transition: transform 200ms var(--ease); }
+      a.tute-card:hover .tute-go .icon { transform: translate(2px, -2px); }
 
 
       /* about */
@@ -1299,7 +1309,7 @@
             <span class="sec-no">02</span>
             <h2>折腾手记</h2>
             <span class="rule" aria-hidden="true"></span>
-            <span class="note">平时折腾 AI 的记录，装了什么、怎么用、踩了什么坑。更新于 2026-12-16</span>
+            <span class="note">平时折腾 AI 的记录和好网站，装了什么、怎么用、踩了什么坑。更新于 2026-12-16</span>
           </div>
           <h3 class="sub-head reveal">Muse 心得 · 5 条</h3>
           <div class="cards">
@@ -1405,6 +1415,65 @@
               <p class="tute-note">Spotify/Apple 只有 30 秒试听，网易云版权缺口大，国内博客 QQ 外链最稳</p>
               <p class="tute-how"><b>怎么用</b>先查曲库覆盖再选源</p>
             </article>
+          </div>
+          <h3 class="sub-head reveal">好网站 · 8 条</h3>
+          <div class="cards">
+            <a class="card tute-card reveal" style="--d:0s" href="https://linux.do" target="_blank" rel="noopener" aria-label="直达网站：LINUX DO，中文 AI 圈前沿，福利和工具消息最快（新窗口）">
+              <span class="tute-cat cat-site">好网站</span>
+              <h3>LINUX DO</h3>
+              <p class="tute-note">中文 AI 圈前沿，福利和工具消息最快</p>
+              <p class="tute-how"><b>怎么用</b>每天刷福利区</p>
+              <span class="tute-go" aria-hidden="true">直达网站 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card tute-card reveal" style="--d:0.06s" href="https://www.v2ex.com" target="_blank" rel="noopener" aria-label="直达网站：V2EX，独立开发者社区，分享创造和好物（新窗口）">
+              <span class="tute-cat cat-site">好网站</span>
+              <h3>V2EX</h3>
+              <p class="tute-note">独立开发者社区，分享创造和好物</p>
+              <p class="tute-how"><b>怎么用</b>看 free 节点和分享创造</p>
+              <span class="tute-go" aria-hidden="true">直达网站 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card tute-card reveal" style="--d:0.12s" href="https://hellogithub.com" target="_blank" rel="noopener" aria-label="直达网站：HelloGitHub，每月精选开源项目，中文介绍（新窗口）">
+              <span class="tute-cat cat-site">好网站</span>
+              <h3>HelloGitHub</h3>
+              <p class="tute-note">每月精选开源项目，中文介绍</p>
+              <p class="tute-how"><b>怎么用</b>找新工具先翻月刊</p>
+              <span class="tute-go" aria-hidden="true">直达网站 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card tute-card reveal" style="--d:0s" href="https://www.ruanyifeng.com/blog/" target="_blank" rel="noopener" aria-label="直达网站：阮一峰科技爱好者周刊，老牌周刊，工具和文章精选（新窗口）">
+              <span class="tute-cat cat-site">好网站</span>
+              <h3>阮一峰科技爱好者周刊</h3>
+              <p class="tute-note">老牌周刊，工具和文章精选</p>
+              <p class="tute-how"><b>怎么用</b>每周五更新</p>
+              <span class="tute-go" aria-hidden="true">直达网站 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card tute-card reveal" style="--d:0.06s" href="https://news.ycombinator.com" target="_blank" rel="noopener" aria-label="直达网站：Hacker News，英文技术圈风向标（新窗口）">
+              <span class="tute-cat cat-site">好网站</span>
+              <h3>Hacker News</h3>
+              <p class="tute-note">英文技术圈风向标</p>
+              <p class="tute-how"><b>怎么用</b>看首页标题就够</p>
+              <span class="tute-go" aria-hidden="true">直达网站 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card tute-card reveal" style="--d:0.12s" href="https://github.com/trending" target="_blank" rel="noopener" aria-label="直达网站：GitHub Trending，开源项目热度榜（新窗口）">
+              <span class="tute-cat cat-site">好网站</span>
+              <h3>GitHub Trending</h3>
+              <p class="tute-note">开源项目热度榜</p>
+              <p class="tute-how"><b>怎么用</b>按语言筛看新项目</p>
+              <span class="tute-go" aria-hidden="true">直达网站 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card tute-card reveal" style="--d:0s" href="https://alternativeto.net" target="_blank" rel="noopener" aria-label="直达网站：AlternativeTo，找软件替代品，付费工具找免费平替（新窗口）">
+              <span class="tute-cat cat-site">好网站</span>
+              <h3>AlternativeTo</h3>
+              <p class="tute-note">找软件替代品，付费工具找免费平替</p>
+              <p class="tute-how"><b>怎么用</b>搜名字看替代列表</p>
+              <span class="tute-go" aria-hidden="true">直达网站 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card tute-card reveal" style="--d:0.06s" href="https://www.joshwcomeau.com" target="_blank" rel="noopener" aria-label="直达网站：Josh Comeau，前端博客天花板，交互式教程（新窗口）">
+              <span class="tute-cat cat-site">好网站</span>
+              <h3>Josh Comeau</h3>
+              <p class="tute-note">前端博客天花板，交互式教程</p>
+              <p class="tute-how"><b>怎么用</b>学 CSS/React 看他</p>
+              <span class="tute-go" aria-hidden="true">直达网站 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
           </div>
         </section>
 
