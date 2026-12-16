@@ -276,40 +276,59 @@
       /* ---------- music player (QQ 音乐官方外链嵌入) ---------- */
       .player {
         border: 1px solid var(--line); border-radius: 16px;
-        background: var(--bg);
+        background: var(--soft);
         color: var(--ink);
         padding: 32px;
         box-shadow: 0 1px 2px rgba(20, 20, 19, 0.04);
       }
-      .player-main { display: grid; grid-template-columns: 208px 1fr; gap: 32px; align-items: center; }
-      .vinyl-stage { position: relative; width: 208px; height: 208px; margin: 0 auto; }
-      .vinyl {
+      .player-main { display: grid; grid-template-columns: 256px 1fr; gap: 32px; align-items: center; }
+      /* 封面 + 黑胶：方形封面压在唱片上，唱片从右侧探出缓慢旋转 */
+      .cover-stage { position: relative; width: 256px; height: 208px; margin: 0 auto; }
+      .disc-wrap {
+        position: absolute; right: 0; top: 0; width: 208px; height: 208px;
+        transition: transform 480ms var(--ease);
+      }
+      .cover-stage:hover .disc-wrap { transform: translateX(10px); }
+      .disc {
         position: absolute; inset: 0; border-radius: 50%;
         background:
-          radial-gradient(circle at 50% 50%, transparent 0 30%, rgba(250,249,245,0.08) 30.5% 31%, transparent 31.5%),
-          repeating-radial-gradient(circle at 50% 50%, #181715 0 2px, #26231f 2px 4px);
-        animation: spin 14s linear infinite;
+          radial-gradient(circle at 50% 50%, var(--accent) 0 17%, #a04e2f 17.5% 18.5%, transparent 19%),
+          repeating-radial-gradient(circle at 50% 50%, #181715 0 2px, #2a2620 2px 4px);
+        box-shadow: 0 10px 24px rgba(20, 20, 19, 0.18);
+        animation: spin 12s linear infinite;
       }
-      .vinyl::before {
+      .disc::before {
         content: ""; position: absolute; inset: 0; border-radius: 50%;
-        background: conic-gradient(from 210deg, transparent 0deg, rgba(250,249,245,0.12) 24deg, transparent 58deg, transparent 180deg, rgba(250,249,245,0.08) 208deg, transparent 244deg);
+        background: conic-gradient(from 210deg, transparent 0deg, rgba(250,249,245,0.14) 24deg, transparent 58deg, transparent 180deg, rgba(250,249,245,0.09) 208deg, transparent 244deg);
+      }
+      .disc::after {
+        content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px;
+        border-radius: 50%; background: var(--soft); transform: translate(-50%, -50%);
       }
       @keyframes spin { to { transform: rotate(360deg); } }
-      .vinyl-label {
-        position: absolute; inset: 31%; border-radius: 50%;
+      .cover-wrap {
+        position: absolute; left: 0; top: 4px; width: 200px; height: 200px; z-index: 2;
+        border-radius: 16px; overflow: hidden;
+        border: 1px solid var(--line-strong);
         background: var(--accent);
-        display: flex; align-items: center; justify-content: center; text-align: center;
-        color: var(--on-dark); font-size: 12px; font-weight: 600; letter-spacing: 1px;
-        padding: 8px;
+        box-shadow: 0 12px 28px rgba(20, 20, 19, 0.14), 0 2px 6px rgba(20, 20, 19, 0.08);
+        display: flex; align-items: center; justify-content: center;
       }
-      .vinyl-hole { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); transform: translate(-50%, -50%); z-index: 2; }
-      .tonearm {
-        position: absolute; top: -8px; right: 2px; width: 96px; height: 96px; z-index: 3;
-        transform-origin: 82% 16%; transform: rotate(4deg); pointer-events: none;
+      .cover-wrap .cover-fallback { width: 44px; height: 44px; color: rgba(250, 249, 245, 0.75); }
+      .cover-img {
+        position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+        color: transparent; font-size: 0;
+        opacity: 1; transform: scale(1);
+        transition: opacity 240ms var(--ease), transform 240ms var(--ease);
       }
-      .tonearm .pivot { position: absolute; right: 4px; top: 2px; width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #efe6d6, #a89e8d 70%); }
-      .tonearm .arm { position: absolute; right: 17px; top: 16px; width: 5px; height: 92px; border-radius: 3px; background: linear-gradient(90deg, #cfc6b8, #8a8071); transform: rotate(38deg); transform-origin: 50% 0; }
-      .tonearm .head { position: absolute; left: 6px; bottom: -2px; width: 15px; height: 24px; border-radius: 4px; background: linear-gradient(160deg, #3d3d3a, #181715); transform: rotate(38deg); }
+      .cover-img.fading { opacity: 0; transform: scale(1.04); }
+      .cover-badge {
+        position: absolute; left: 12px; bottom: 12px; z-index: 3;
+        background: var(--accent); color: #ffffff;
+        font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+        padding: 4px 10px; border-radius: 9999px;
+        box-shadow: 0 2px 8px rgba(20, 20, 19, 0.22);
+      }
 
       .now-label { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
       .now-label .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
@@ -319,26 +338,30 @@
       }
       .track-title.swap { animation: track-swap 0.45s var(--ease); }
       @keyframes track-swap { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-      .track-sub { color: var(--ink-2); font-size: 14px; margin: 0; }
+      .track-sub { color: var(--ink-2); font-size: 16px; margin: 0; }
+      .track-meta { color: var(--ink-3); font-size: 13px; margin: 4px 0 0; letter-spacing: 0.02em; }
+      .track-meta .dot-sep { color: var(--accent); font-weight: 600; padding: 0 2px; }
 
-      /* QQ 音乐官方外链播放器嵌入 */
+      /* QQ 音乐官方外链播放器嵌入：暖色内衬托住白底播放器 */
       .qq-embed {
-        margin-top: 24px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #ffffff;
+        margin-top: 24px; border: 1px solid var(--line-strong); border-radius: 16px;
+        background: var(--card); padding: 8px;
+        box-shadow: inset 0 1px 3px rgba(20, 20, 19, 0.06);
       }
-      .qq-embed iframe { display: block; width: 100%; height: 92px; border: 0; background: #ffffff; }
+      .qq-embed iframe { display: block; width: 100%; height: 92px; border: 0; border-radius: 10px; background: #ffffff; }
       .embed-note { margin: 12px 0 0; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
       .embed-note b { color: var(--title); font-weight: 600; }
       .controls { display: flex; align-items: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
       .ctrl-btn {
-        min-height: 48px; padding: 12px 24px; border-radius: 8px;
-        border: 1px solid var(--line);
-        background: var(--soft); color: var(--title);
-        font-size: 14px; font-weight: 600;
-        display: inline-flex; align-items: center; gap: 8px;
-        transition: background-color 220ms var(--ease), border-color 220ms var(--ease);
+        width: 48px; height: 48px; padding: 0; border-radius: 50%;
+        border: 1px solid var(--line-strong);
+        background: var(--bg); color: var(--title);
+        display: inline-flex; align-items: center; justify-content: center; flex: none;
+        transition: background-color 220ms var(--ease), border-color 220ms var(--ease), color 220ms var(--ease), transform 220ms var(--ease);
       }
-      .ctrl-btn:hover { background: var(--card); border-color: var(--line-strong); }
-      .ctrl-btn:active { background: var(--card); }
+      .ctrl-btn .icon { width: 20px; height: 20px; }
+      .ctrl-btn:hover { background: var(--accent); border-color: var(--accent); color: #ffffff; transform: translateY(-1px); }
+      .ctrl-btn:active { background: var(--accent-deep); border-color: var(--accent-deep); color: #ffffff; transform: none; }
       .now-ext {
         margin-left: auto; min-height: 48px; padding: 12px 24px; border-radius: 8px;
         background: var(--accent); color: #ffffff; font-size: 14px; font-weight: 600;
@@ -371,17 +394,28 @@
         border-bottom: 1px solid var(--line);
         transition: background-color 180ms var(--ease);
       }
-      .track-row:hover { background: #f0e7d8; }
-      .track-row.active { background: #f0e7d8; }
+      .track-row:hover { background: #eadfc9; }
+      .track-row.active { background: #eadfc9; }
       .track-row.active::before {
         content: ""; position: absolute; left: 0; top: 12px; bottom: 12px;
         width: 2px; border-radius: 9999px; background: var(--accent);
       }
       .track-main {
-        display: grid; grid-template-columns: 32px 1fr auto; gap: 16px; align-items: center;
+        display: grid; grid-template-columns: 28px 40px minmax(0, 1fr) auto auto; gap: 14px; align-items: center;
         background: none; border: 0; color: var(--ink); text-align: left;
         padding: 12px 8px 12px 16px; min-height: 64px; min-width: 0; border-radius: 8px;
       }
+      .track-thumb {
+        position: relative; width: 40px; height: 40px; border-radius: 8px; overflow: hidden; flex: none;
+        background: var(--accent); border: 1px solid var(--line);
+        display: flex; align-items: center; justify-content: center;
+        transition: box-shadow 180ms var(--ease), transform 180ms var(--ease);
+      }
+      .track-thumb .icon { width: 18px; height: 18px; color: rgba(250, 249, 245, 0.8); }
+      .track-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+      .track-row.active .track-thumb { box-shadow: 0 0 0 2px var(--accent); transform: scale(1.06); }
+      .track-row .t-dur { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .track-row.active .t-dur { color: var(--accent-deep); font-weight: 600; }
       .track-row .idx { font-size: 14px; color: var(--ink-2); display: flex; align-items: center; justify-content: center; }
       .track-row.active .idx { color: var(--accent); }
       .track-row .idx .icon { width: 16px; height: 16px; }
@@ -457,6 +491,22 @@
       .waline-retry:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
       .waline-loading[hidden], .waline-fallback[hidden] { display: none !important; }
 
+      /* welfare */
+      .welfare-card { display: flex; flex-direction: column; }
+      .welfare-card h3 { margin-top: 0; }
+      .welfare-benefit { font-weight: 600; color: var(--title); }
+      .welfare-how { color: var(--ink-2); font-size: 13px; margin-top: 4px; }
+      .welfare-link {
+        margin-top: auto; padding-top: 14px;
+        display: inline-flex; align-items: center; gap: 6px;
+        color: var(--accent-deep); font-size: 14px; font-weight: 600; text-decoration: none;
+        min-height: 40px;
+        transition: color 220ms var(--ease);
+      }
+      .welfare-link .icon { width: 15px; height: 15px; transition: transform 220ms var(--ease); }
+      .welfare-link:hover { color: var(--accent); }
+      .welfare-link:hover .icon { transform: translate(2px, -2px); }
+
       /* about */
       .about-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 48px; align-items: start; }
       .about-grid p { color: var(--ink); margin: 0 0 16px; font-size: 16px; line-height: 1.7; }
@@ -488,7 +538,7 @@
         .hero { padding-top: 48px; }
         .hero-grid { grid-template-columns: 1fr; gap: 32px; }
         .player-main { grid-template-columns: 1fr; gap: 24px; }
-        .track-title, .track-sub, .now-label { text-align: center; }
+        .track-title, .track-sub, .track-meta, .now-label { text-align: center; }
         .now-label { justify-content: center; }
         .controls { justify-content: center; }
       }
@@ -496,7 +546,7 @@
         .wrap { padding: 0 16px; }
         nav { padding: 8px 8px 8px 16px; gap: 4px; }
         .nav-links { gap: 4px; }
-        .nav-links a { padding: 8px 4px; font-size: 14px; }
+        .nav-links a { padding: 8px 3px; font-size: 13.5px; }
         .nav-links a.gh { display: none; }
         .logo { font-size: 18px; }
         .logo .cursor { display: none; }
@@ -511,9 +561,11 @@
         .post-btn { grid-template-columns: 32px 1fr auto; gap: 12px; padding: 24px 8px; }
         .post-body { padding-left: 48px; padding-right: 8px; }
         .player { padding: 20px; }
-        .vinyl-stage { width: 192px; height: 192px; }
+        .cover-stage { width: 248px; height: 200px; }
+        .cover-wrap { width: 192px; height: 192px; }
+        .disc-wrap { width: 200px; height: 200px; }
         #playlistRows { max-height: 512px; }
-        .track-main { grid-template-columns: 28px 1fr; gap: 12px; padding-left: 16px; }
+        .track-main { grid-template-columns: 24px 40px minmax(0, 1fr) auto; gap: 12px; padding-left: 14px; }
         .qq-embed iframe { height: 96px; }
         .now-ext { margin-left: 0; }
         .track-row .t-mood { display: none; }
@@ -526,7 +578,8 @@
         .reveal, .reveal-l, .reveal-r { opacity: 1; transform: none; }
         h1 .line > span { transform: none; }
         .term .row { opacity: 1; transform: none; }
-        .vinyl { animation: none; }
+        .disc { animation: none; }
+        .cover-stage:hover .disc-wrap { transform: none; }
         #playlistRows { scroll-behavior: auto; }
         .marquee-track { animation: none; }
         .chip.hot:hover, .proj-more a:hover, .now-ext:hover { transform: none; }
@@ -554,6 +607,7 @@
             <a href="#writing" data-sec="writing">随笔</a>
             <a href="#music" data-sec="music">音乐</a>
             <a href="#life" data-sec="life">生活</a>
+            <a href="#welfare" data-sec="welfare">福利</a>
             <a href="#guestbook" data-sec="guestbook">留言板</a>
             <a class="gh" href="https://github.com/palmer67" target="_blank" rel="noopener">GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
           </div>
@@ -727,18 +781,20 @@
 
           <div class="player" id="player">
             <div class="player-main">
-              <div class="vinyl-stage" aria-hidden="true">
-                <div class="vinyl">
-                  <div class="vinyl-label"><span id="vinylLabel">No.01<br />mcwml</span></div>
+              <div class="cover-stage">
+                <div class="disc-wrap" aria-hidden="true"><div class="disc"></div></div>
+                <div class="cover-wrap">
+                  <svg class="cover-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                  <img class="cover-img" id="coverImg" src="https://y.gtimg.cn/music/photo_new/T002R300x300M000000VxGXz1nl6H9.jpg" alt="专辑《You're The Only One》封面" width="200" height="200" decoding="async" />
+                  <span class="cover-badge" id="coverBadge">No.01</span>
                 </div>
-                <div class="vinyl-hole"></div>
-                <div class="tonearm"><span class="pivot"></span><span class="arm"></span><span class="head"></span></div>
               </div>
 
               <div>
                 <div class="now-label"><span class="live-dot"></span><span id="nowState">QQ 音乐官方外链 · 点播放键听原曲</span></div>
                 <h3 class="track-title" id="trackTitle">多得他</h3>
                 <p class="track-sub" id="trackSub">王菲</p>
+                <p class="track-meta" id="trackMeta">专辑《You're The Only One》<span class="dot-sep">·</span>4:50</p>
 
                 <div class="qq-embed">
                   <iframe
@@ -755,8 +811,8 @@
                 <p class="embed-note">点播放器里的<b>播放键</b>，在站内听原曲。QQ 音乐官方外链播放 · 内地网络可播，会员曲目可能试听。</p>
 
                 <div class="controls">
-                  <button class="ctrl-btn" id="prevBtn" type="button" aria-label="上一首"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" x2="5" y1="19" y2="5"/></svg>上一首</button>
-                  <button class="ctrl-btn" id="nextBtn" type="button" aria-label="下一首">下一首<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg></button>
+                  <button class="ctrl-btn" id="prevBtn" type="button" aria-label="上一首" title="上一首"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" x2="5" y1="19" y2="5"/></svg></button>
+                  <button class="ctrl-btn" id="nextBtn" type="button" aria-label="下一首" title="下一首"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg></button>
                   <a class="now-ext" id="nowExt" href="https://y.qq.com/n/ryqq_v2/songDetail/003NwuKM17LpiI" target="_blank" rel="noopener">去 QQ 音乐听这首 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
                 </div>
               </div>
@@ -816,10 +872,94 @@
           </figure>
         </section>
 
+        <!-- 福利 -->
+        <section id="welfare">
+          <div class="sec-head reveal">
+            <span class="sec-no">06</span>
+            <h2>福利</h2>
+            <span class="rule" aria-hidden="true"></span>
+            <span class="note">平时巡到的免费福利，公开信息整理，领取前以官网为准，更新于 2026-12-16</span>
+          </div>
+          <div class="cards">
+            <article class="card welfare-card reveal" style="--d:0s">
+              <h3>贾维斯公益站 jarvisai.to</h3>
+              <p class="welfare-benefit">每日签到领免费额度，首日约 $300、连签递增</p>
+              <p class="welfare-how">领取：注册后每天到签到页点签到</p>
+              <a class="welfare-link" href="https://jarvisai.to/checkin" target="_blank" rel="noopener" aria-label="直达领取：贾维斯公益站 jarvisai.to（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            </article>
+            <article class="card welfare-card reveal" style="--d:0.06s">
+              <h3>key ruo 公益站</h3>
+              <p class="welfare-benefit">新用户兑换码活动、TG 机器人每日签到领额度</p>
+              <p class="welfare-how">领取：邮箱注册后在兑换页用活动兑换码，接口 api.keyruo.com</p>
+              <a class="welfare-link" href="https://keyruo.com/redeem" target="_blank" rel="noopener" aria-label="直达领取：key ruo 公益站（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            </article>
+            <article class="card welfare-card reveal" style="--d:0.12s">
+              <h3>星驰API公益站</h3>
+              <p class="welfare-benefit">加 TG 群送兑换码（第三方口径）</p>
+              <p class="welfare-how">领取：先到 t.me/xingchi66bot 领码，再邮箱注册兑换</p>
+              <a class="welfare-link" href="https://xingchiapi.com/register" target="_blank" rel="noopener" aria-label="直达领取：星驰API公益站（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            </article>
+            <article class="card welfare-card reveal" style="--d:0.18s">
+              <h3>OmniAI 公益站</h3>
+              <p class="welfare-benefit">每日签到领余额（第三方口径）</p>
+              <p class="welfare-how">领取：先到 t.me/OmniAI_cc_Assistant_Bot 领邀请码，再邮箱注册</p>
+              <a class="welfare-link" href="https://sub.omniai.cc/register" target="_blank" rel="noopener" aria-label="直达领取：OmniAI 公益站（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            </article>
+            <article class="card welfare-card reveal" style="--d:0s">
+              <h3>OpenMinds 公益站</h3>
+              <p class="welfare-benefit">每日额度池 200、0 点重置</p>
+              <p class="welfare-how">领取：邮箱注册后每日领取，TG 频道 t.me/openminds_one 发福利码</p>
+              <a class="welfare-link" href="https://openminds.one/register" target="_blank" rel="noopener" aria-label="直达领取：OpenMinds 公益站（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            </article>
+            <article class="card welfare-card reveal" style="--d:0.06s">
+              <h3>ChatflowsAI + 轻享AI</h3>
+              <p class="welfare-benefit">每日邀请码/签到额度，码在 LINUX DO 帖内</p>
+              <p class="welfare-how">领取：拿到码后分别注册签到</p>
+              <a class="welfare-link" href="https://ai.chatflowsai.com" target="_blank" rel="noopener" aria-label="直达领取：ChatflowsAI + 轻享AI（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            </article>
+            <article class="card welfare-card reveal" style="--d:0.12s">
+              <h3>淘淘AI aittbb.com</h3>
+              <p class="welfare-benefit">注册送测试额度（需回帖领）</p>
+              <p class="welfare-how">领取：邮箱注册，接口同站</p>
+              <a class="welfare-link" href="https://aittbb.com" target="_blank" rel="noopener" aria-label="直达领取：淘淘AI aittbb.com（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            </article>
+            <article class="card welfare-card reveal" style="--d:0.18s">
+              <h3>Enzonic 免费代理</h3>
+              <p class="welfare-benefit">50GB/月、3 设备、不绑卡，欧美节点</p>
+              <p class="welfare-how">领取：注册满 24 小时后在 Plan 页领 Free 档</p>
+              <a class="welfare-link" href="https://proxy.enzonic.com/app" target="_blank" rel="noopener" aria-label="直达领取：Enzonic 免费代理（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            </article>
+            <article class="card welfare-card reveal" style="--d:0s">
+              <h3>weeny.cloud 免费 VPS</h3>
+              <p class="welfare-benefit">1核1G10G 永久免费免绑卡，名额需排队</p>
+              <p class="welfare-how">领取：在 pricing 页选免费档注册排队</p>
+              <a class="welfare-link" href="https://weeny.cloud/pricing" target="_blank" rel="noopener" aria-label="直达领取：weeny.cloud 免费 VPS（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            </article>
+            <article class="card welfare-card reveal" style="--d:0.06s">
+              <h3>OpenCode DeepSeek Flash 免费（待核实）</h3>
+              <p class="welfare-benefit">客户端内限时免费、每日限额，可能需订阅</p>
+              <p class="welfare-how">领取：更新 OpenCode 客户端选对应模型，以官网说明为准</p>
+              <a class="welfare-link" href="https://opencode.ai/v2/docs/console/models/" target="_blank" rel="noopener" aria-label="直达领取：OpenCode DeepSeek Flash 免费（待核实）（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            </article>
+            <article class="card welfare-card reveal" style="--d:0.12s">
+              <h3>中国移动话费券</h3>
+              <p class="welfare-benefit">移动号领 7 张 0.39 元券、App 转盘抽会员</p>
+              <p class="welfare-how">领取：移动号打开活动页领取，中国移动 App 抽奖</p>
+              <a class="welfare-link" href="https://wx.10086.cn/qwhdhub/diy-client/1126123185" target="_blank" rel="noopener" aria-label="直达领取：中国移动话费券（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            </article>
+            <article class="card welfare-card reveal" style="--d:0.18s">
+              <h3>肯德基团购券</h3>
+              <p class="welfare-benefit">经典主食 2 份 17.5 元（付费买券）</p>
+              <p class="welfare-how">领取：美团/点评团购购买，比价后再买</p>
+              <a class="welfare-link" href="http://dpurl.cn/1vKrxdOz" target="_blank" rel="noopener" aria-label="直达领取：肯德基团购券（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            </article>
+          </div>
+        </section>
+
         <!-- 关于 -->
         <section id="about">
           <div class="sec-head reveal">
-            <span class="sec-no">06</span>
+            <span class="sec-no">07</span>
             <h2>关于我</h2>
             <span class="rule" aria-hidden="true"></span>
           </div>
@@ -857,7 +997,7 @@
         <!-- 留言板 -->
         <section id="guestbook">
           <div class="sec-head reveal">
-            <span class="sec-no">07</span>
+            <span class="sec-no">08</span>
             <h2>留言板</h2>
             <span class="rule" aria-hidden="true"></span>
             <span class="note">填个昵称就能留言，路过打个招呼吧</span>
@@ -1152,7 +1292,7 @@
               }
             });
           }, { rootMargin: "-38% 0px -52% 0px" });
-          ["tools", "work", "writing", "music", "life", "guestbook"].forEach(function (id) {
+          ["tools", "work", "writing", "music", "life", "welfare", "guestbook"].forEach(function (id) {
             var s = document.getElementById(id); if (s) secIO.observe(s);
           });
         }
@@ -1205,49 +1345,68 @@
            每首行尾 ↗ 跳 QQ 音乐歌曲页，完整歌单链接见音乐区。
            ============================================================ */
         var tracks = [
-          { title: "多得他", sub: "王菲", mood: "清冷", color: "#e8e3d5", songid: 1231417, songmid: "003NwuKM17LpiI" },
-          { title: "矜持", sub: "王菲", mood: "疏离", color: "#d9c7f2", songid: 1247536, songmid: "000QyH4N3O6NTn" },
-          { title: "NobodyLike", sub: "JelloRio李佳隆 / THOME", mood: "说唱", color: "#a3e635", songid: 707497080, songmid: "0007olL70ZAXy2" },
-          { title: "盖茨比A4", sub: "JelloRio李佳隆", mood: "说唱", color: "#facc15", songid: 374611862, songmid: "000za48I3A3eMm", vip: true },
-          { title: "绝", sub: "JelloRio李佳隆", mood: "说唱", color: "#fb923c", songid: 351255573, songmid: "001qSAWx4CQsI5" },
-          { title: "线", sub: "JelloRio李佳隆", mood: "说唱", color: "#38bdf8", songid: 403118976, songmid: "003ECkl81inrbt", vip: true },
-          { title: "赶路的蝴蝶", sub: "step.jad依加 / JelloRio李佳隆", mood: "旋律", color: "#f0abfc", songid: 550530319, songmid: "003RIL4h1Vvblo" },
-          { title: "说唱钱", sub: "艾志恒Asen / JelloRio李佳隆 / 付思遥", mood: "说唱", color: "#22d3ee", songid: 381922558, songmid: "00182ch01MCfFx" },
-          { title: "绵绵", sub: "陈奕迅", mood: "缱绻", color: "#f9a8d4", songid: 4829898, songmid: "0006tWxy0mUp7s" },
-          { title: "失忆蝴蝶", sub: "陈奕迅", mood: "迷离", color: "#a5b4fc", songid: 102419395, songmid: "004WhMrK1EXUNF" },
-          { title: "斯德哥尔摩情人", sub: "陈奕迅", mood: "暗涌", color: "#93c5fd", songid: 102419392, songmid: "003TgAeV2YzOCj" },
-          { title: "惧高症", sub: "徐佳莹", mood: "细腻", color: "#6ee7b7", songid: 715681, songmid: "002fr4ZE0kUwm1" },
-          { title: "绿洲", sub: "徐佳莹", mood: "清新", color: "#86efac", songid: 715684, songmid: "0043lY4P0Exn89" },
-          { title: "分生", sub: "张惠妹", mood: "暗涌", color: "#fda4af", songid: 612657, songmid: "000munCg3cBnCH" },
-          { title: "坏的好人", sub: "张惠妹", mood: "挣扎", color: "#fca5a5", songid: 212077144, songmid: "00111aiM1uenY1" },
-          { title: "当冬夜渐暖", sub: "孙燕姿", mood: "冬夜", color: "#bae6fd", songid: 101787311, songmid: "000Kdn4q23Pw6V" },
-          { title: "半句再见", sub: "孙燕姿", mood: "告别", color: "#fde68a", songid: 213446637, songmid: "0042ih853gboG4" },
-          { title: "只是不够爱", sub: "莫文蔚", mood: "遗憾", color: "#c7d2fe", songid: 237776200, songmid: "002HuN7H3QM73L" },
-          { title: "话题", sub: "莫文蔚", mood: "呢喃", color: "#ddd6fe", songid: 4933804, songmid: "002fvrYG2L7esf" },
-          { title: "细雨轻声", sub: "小霞", mood: "细雨", color: "#99f6e4", songid: 455863437, songmid: "0015DPCr2kQYHf" },
-          { title: "拆穿", sub: "小霞", mood: "坦白", color: "#a7f3d0", songid: 105419531, songmid: "001CGcEY4E6w3o" },
-          { title: "出城", sub: "李剑青", mood: "远行", color: "#fde68a", songid: 203377390, songmid: "001dKjLn2bxoTH" },
-          { title: "匆匆", sub: "李剑青", mood: "时光", color: "#fed7aa", songid: 5115315, songmid: "0025OUVC3rwwvn" },
-          { title: "树风", sub: "黄美珍", mood: "自然", color: "#bbf7d0", songid: 1535704, songmid: "0046JEtU2EOtyk" },
-          { title: "属于自己", sub: "张玉华", mood: "独立", color: "#fbcfe8", songid: 1426882, songmid: "0039C56a2qE7NG" },
-          { title: "握紧", sub: "何耀珊", mood: "坚定", color: "#bfdbfe", songid: 481642, songmid: "003DELST2yjQ0c" },
-          { title: "想你和我们的以后", sub: "苏运莹", mood: "憧憬", color: "#fde68a", songid: 222789437, songmid: "003TUgdg3KtTxY" },
-          { title: "浴室", sub: "deca joins", mood: "慵懒", color: "#a5f3fc", songid: 202712319, songmid: "000dgeAS3qwmjs" },
-          { title: "艳火", sub: "张悬", mood: "炽烈", color: "#fdba74", songid: 3582576, songmid: "0005GsgH4OeSLb" },
-          { title: "出现又离开 (Live)", sub: "梁博", mood: "现场", color: "#e7e5e4", songid: 231594573, songmid: "004DiVWg09UKQx", vip: true }
+          { title: "多得他", sub: "王菲", mood: "清冷", color: "#e8e3d5", songid: 1231417, songmid: "003NwuKM17LpiI", album: "You're The Only One", albummid: "000VxGXz1nl6H9", dur: 290 },
+          { title: "矜持", sub: "王菲", mood: "疏离", color: "#d9c7f2", songid: 1247536, songmid: "000QyH4N3O6NTn", album: "天空", albummid: "000FNu3x0z6JQr", dur: 277 },
+          { title: "NobodyLike", sub: "JelloRio李佳隆 / THOME", mood: "说唱", color: "#a3e635", songid: 707497080, songmid: "0007olL70ZAXy2", album: "也", albummid: "002ndOqx3jttI1", dur: 209 },
+          { title: "盖茨比A4", sub: "JelloRio李佳隆", mood: "说唱", color: "#facc15", songid: 374611862, songmid: "000za48I3A3eMm", vip: true, album: "传奇", albummid: "001sIVm52VpC5U", dur: 209 },
+          { title: "绝", sub: "JelloRio李佳隆", mood: "说唱", color: "#fb923c", songid: 351255573, songmid: "001qSAWx4CQsI5", album: "贰", albummid: "002VylUg2qztF1", dur: 222 },
+          { title: "线", sub: "JelloRio李佳隆", mood: "说唱", color: "#38bdf8", songid: 403118976, songmid: "003ECkl81inrbt", vip: true, album: "线", albummid: "000luHw70SUJ77", dur: 177 },
+          { title: "赶路的蝴蝶", sub: "step.jad依加 / JelloRio李佳隆", mood: "旋律", color: "#f0abfc", songid: 550530319, songmid: "003RIL4h1Vvblo", album: "赶路的蝴蝶", albummid: "001wHAZq1msYXk", dur: 228 },
+          { title: "说唱钱", sub: "艾志恒Asen / JelloRio李佳隆 / 付思遥", mood: "说唱", color: "#22d3ee", songid: 381922558, songmid: "00182ch01MCfFx", album: "NESA (Explicit)", albummid: "001HGWCR0WbTF6", dur: 269 },
+          { title: "绵绵", sub: "陈奕迅", mood: "缱绻", color: "#f9a8d4", songid: 4829898, songmid: "0006tWxy0mUp7s", album: "打得火热", albummid: "002X5NAN24f6TQ", dur: 244 },
+          { title: "失忆蝴蝶", sub: "陈奕迅", mood: "迷离", color: "#a5b4fc", songid: 102419395, songmid: "004WhMrK1EXUNF", album: "The Key", albummid: "004WkGkE30RCep", dur: 237 },
+          { title: "斯德哥尔摩情人", sub: "陈奕迅", mood: "暗涌", color: "#93c5fd", songid: 102419392, songmid: "003TgAeV2YzOCj", album: "The Key", albummid: "004WkGkE30RCep", dur: 252 },
+          { title: "惧高症", sub: "徐佳莹", mood: "细腻", color: "#6ee7b7", songid: 715681, songmid: "002fr4ZE0kUwm1", album: "极限", albummid: "000FW1am2resGN", dur: 267 },
+          { title: "绿洲", sub: "徐佳莹", mood: "清新", color: "#86efac", songid: 715684, songmid: "0043lY4P0Exn89", album: "极限", albummid: "000FW1am2resGN", dur: 251 },
+          { title: "分生", sub: "张惠妹", mood: "暗涌", color: "#fda4af", songid: 612657, songmid: "000munCg3cBnCH", album: "阿密特意识专辑", albummid: "002k3Ilg4BdWA7", dur: 238 },
+          { title: "坏的好人", sub: "张惠妹", mood: "挣扎", color: "#fca5a5", songid: 212077144, songmid: "00111aiM1uenY1", album: "偷故事的人", albummid: "001vt8C105tVY0", dur: 324 },
+          { title: "当冬夜渐暖", sub: "孙燕姿", mood: "冬夜", color: "#bae6fd", songid: 101787311, songmid: "000Kdn4q23Pw6V", album: "是时候", albummid: "0011TdfZ2J78KH", dur: 287 },
+          { title: "半句再见", sub: "孙燕姿", mood: "告别", color: "#fde68a", songid: 213446637, songmid: "0042ih853gboG4", album: "半句再见", albummid: "003c8Hsp0OrnXY", dur: 242 },
+          { title: "只是不够爱", sub: "莫文蔚", mood: "遗憾", color: "#c7d2fe", songid: 237776200, songmid: "002HuN7H3QM73L", album: "只是不够爱 (电影《飞虎之雷霆极战》主题曲)", albummid: "002CZpSv2pYRNz", dur: 192 },
+          { title: "话题", sub: "莫文蔚", mood: "呢喃", color: "#ddd6fe", songid: 4933804, songmid: "002fvrYG2L7esf", album: "You Can", albummid: "000hTTJN3oScZr", dur: 271 },
+          { title: "细雨轻声", sub: "小霞", mood: "细雨", color: "#99f6e4", songid: 455863437, songmid: "0015DPCr2kQYHf", album: "小霞3.0", albummid: "000FHCKE2WqyYQ", dur: 297 },
+          { title: "拆穿", sub: "小霞", mood: "坦白", color: "#a7f3d0", songid: 105419531, songmid: "001CGcEY4E6w3o", album: "小霞", albummid: "001Zk88l3MeuuZ", dur: 237 },
+          { title: "出城", sub: "李剑青", mood: "远行", color: "#fde68a", songid: 203377390, songmid: "001dKjLn2bxoTH", album: "仍是异乡人", albummid: "003vrZLh04DNC6", dur: 295 },
+          { title: "匆匆", sub: "李剑青", mood: "时光", color: "#fed7aa", songid: 5115315, songmid: "0025OUVC3rwwvn", album: "匆匆", albummid: "002Hrc5U0mPAUg", dur: 299 },
+          { title: "树风", sub: "黄美珍", mood: "自然", color: "#bbf7d0", songid: 1535704, songmid: "0046JEtU2EOtyk", album: "途中", albummid: "002BuYom0xxXtu", dur: 323 },
+          { title: "属于自己", sub: "张玉华", mood: "独立", color: "#fbcfe8", songid: 1426882, songmid: "0039C56a2qE7NG", album: "属于自己", albummid: "004XF3ps42PIpF", dur: 288 },
+          { title: "握紧", sub: "何耀珊", mood: "坚定", color: "#bfdbfe", songid: 481642, songmid: "003DELST2yjQ0c", album: "孤单旅行", albummid: "0039A7a636PVOK", dur: 271 },
+          { title: "想你和我们的以后", sub: "苏运莹", mood: "憧憬", color: "#fde68a", songid: 222789437, songmid: "003TUgdg3KtTxY", album: "幻", albummid: "004g7ltw29yWCG", dur: 272 },
+          { title: "浴室", sub: "deca joins", mood: "慵懒", color: "#a5f3fc", songid: 202712319, songmid: "000dgeAS3qwmjs", album: "浴室", albummid: "003c0yIw2mAiMQ", dur: 259 },
+          { title: "艳火", sub: "张悬", mood: "炽烈", color: "#fdba74", songid: 3582576, songmid: "0005GsgH4OeSLb", album: "艳火", albummid: "0039301N4MZYyR", dur: 288 },
+          { title: "出现又离开 (Live)", sub: "梁博", mood: "现场", color: "#e7e5e4", songid: 231594573, songmid: "004DiVWg09UKQx", vip: true, album: "我是唱作人 第2期", albummid: "000eQZ1q4g6AsF", dur: 403 }
         ];
 
         var player = document.getElementById("player");
         var titleEl = document.getElementById("trackTitle");
         var subEl = document.getElementById("trackSub");
+        var metaEl = document.getElementById("trackMeta");
         var nowState = document.getElementById("nowState");
         var frame = document.getElementById("qqFrame");
         var nowExt = document.getElementById("nowExt");
-        var vinylLabel = document.getElementById("vinylLabel");
+        var coverImg = document.getElementById("coverImg");
+        var coverBadge = document.getElementById("coverBadge");
         var rowsWrap = document.getElementById("playlistRows");
         var current = 0;
 
         function pad2(n) { return (n < 10 ? "0" : "") + n; }
+        function fmtDur(sec) { return Math.floor(sec / 60) + ":" + pad2(sec % 60); }
+        function coverUrl(t) {
+          return "https://y.gtimg.cn/music/photo_new/T002R300x300M000" + t.albummid + ".jpg";
+        }
+        /* 大封面加载失败时藏图，露出陶土橙占位块 */
+        coverImg.addEventListener("error", function () {
+          coverImg.style.display = "none";
+          coverImg.classList.remove("fading");
+        });
+        coverImg.addEventListener("load", function () {
+          coverImg.style.display = "";
+          coverImg.classList.remove("fading");
+        });
+        /* 首图可能在脚本执行前已失败，补查一次 */
+        if (coverImg.complete && coverImg.naturalWidth === 0) {
+          coverImg.style.display = "none";
+        }
         function embedUrl(t) {
           return "https://i.y.qq.com/n2/m/outchain/player/index.html?songid=" + t.songid + "&songtype=0";
         }
@@ -1266,13 +1425,19 @@
           main.setAttribute("aria-label", "载入 " + t.title + " — " + t.sub + " 到站内播放器");
           main.innerHTML =
             '<span class="idx">' + pad2(i + 1) + "</span>" +
+            '<span class="track-thumb"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><img alt="" width="40" height="40" loading="lazy" decoding="async" /></span>' +
             '<span><span class="t-name"><span class="t-title"></span>' +
             (t.vip ? '<span class="t-vip">会员</span>' : "") +
             '</span><span class="t-sub"></span></span>' +
+            '<span class="t-dur"></span>' +
             '<span class="t-mood"></span>';
           main.querySelector(".t-title").textContent = t.title;
           main.querySelector(".t-sub").textContent = t.sub;
+          main.querySelector(".t-dur").textContent = fmtDur(t.dur);
           main.querySelector(".t-mood").textContent = t.mood;
+          var thumbImg = main.querySelector(".track-thumb img");
+          thumbImg.addEventListener("error", function () { thumbImg.style.display = "none"; });
+          thumbImg.src = coverUrl(t);
           main.addEventListener("click", function () { load(i, false); });
 
           var ext = document.createElement("a");
@@ -1295,9 +1460,37 @@
           var t = tracks[current];
           titleEl.textContent = t.title;
           subEl.textContent = t.sub + (t.vip ? " · 会员曲目，可能试听" : "");
+          metaEl.innerHTML = "";
+          metaEl.appendChild(document.createTextNode("专辑《" + t.album + "》"));
+          var sep = document.createElement("span");
+          sep.className = "dot-sep"; sep.textContent = "·";
+          metaEl.appendChild(sep);
+          metaEl.appendChild(document.createTextNode(fmtDur(t.dur)));
           titleEl.classList.remove("swap"); void titleEl.offsetWidth; titleEl.classList.add("swap");
           nowState.textContent = "QQ 音乐官方外链 · 点播放键听原曲";
-          vinylLabel.innerHTML = "No." + pad2(current + 1) + "<br />mcwml";
+          coverBadge.textContent = "No." + pad2(current + 1);
+          coverImg.alt = "专辑《" + t.album + "》封面";
+          var nextCover = coverUrl(t);
+          var coverToken = ++load.coverToken;
+          if (coverImg.getAttribute("src") !== nextCover) {
+            if (reduced) {
+              coverImg.style.display = "";
+              coverImg.setAttribute("src", nextCover);
+            } else {
+              coverImg.classList.add("fading");
+              setTimeout(function () {
+                if (coverToken !== load.coverToken) return;
+                coverImg.style.display = "";
+                coverImg.setAttribute("src", nextCover);
+                /* 已缓存时 load 可能不触发，兜底淡回 */
+                setTimeout(function () {
+                  if (coverToken === load.coverToken) coverImg.classList.remove("fading");
+                }, 320);
+              }, 140);
+            }
+          } else {
+            coverImg.classList.remove("fading");
+          }
           nowExt.href = detailUrl(t);
           var url = embedUrl(t);
           if (frame.getAttribute("src") !== url) {
@@ -1320,6 +1513,7 @@
           }
         }
 
+        load.coverToken = 0;
         document.getElementById("nextBtn").addEventListener("click", function () { load(current + 1, true); });
         document.getElementById("prevBtn").addEventListener("click", function () { load(current - 1, true); });
 
