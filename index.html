@@ -32,7 +32,7 @@
         --title: #141413;
         --ink: #2b2b28;
         --ink-2: #57554e;
-        --ink-3: #706d64;
+        --ink-3: #625e55;
         --line: #d9d0c1;
         --line-strong: #c6bba6;
         --selection: #e3d7c3;
@@ -51,7 +51,7 @@
         font-family: var(--sans); font-size: 16px; font-weight: 400; line-height: 1.7;
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
         -webkit-font-smoothing: antialiased;
-        overflow-x: hidden;
+        overflow-x: clip;
       }
       a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
       p a, li a { transition: color 220ms var(--ease); }
@@ -189,7 +189,7 @@
       @keyframes marquee { to { transform: translateX(-50%); } }
 
       /* ---------- sections ---------- */
-      section { padding: 96px 0 0; scroll-margin-top: 0; }
+      section { padding: 96px 0 0; scroll-margin-top: 88px; }
       .sec-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 32px; flex-wrap: wrap; }
       .sec-no { font-size: 12px; font-weight: 600; color: var(--accent-deep); letter-spacing: 0.12em; text-transform: uppercase; }
       .sec-head h2 {
@@ -207,7 +207,7 @@
         box-shadow: 0 1px 2px rgba(20, 20, 19, 0.04);
         transition: background-color 220ms var(--ease), border-color 220ms var(--ease);
       }
-      .card:hover { background: var(--card); border-color: var(--line-strong); }
+      a.card:hover { background: var(--card); border-color: var(--line-strong); }
       .card .tag { font-size: 12px; color: var(--accent-deep); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
       .card h3 {
         font-family: var(--serif); font-weight: 400; color: var(--title);
@@ -324,7 +324,7 @@
       .cover-img.fading { opacity: 0; transform: scale(1.04); }
       .cover-badge {
         position: absolute; left: 12px; bottom: 12px; z-index: 3;
-        background: var(--accent); color: #ffffff;
+        background: var(--accent-deep); color: #ffffff;
         font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
         padding: 4px 10px; border-radius: 9999px;
         box-shadow: 0 2px 8px rgba(20, 20, 19, 0.22);
@@ -340,7 +340,7 @@
       @keyframes track-swap { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
       .track-sub { color: var(--ink-2); font-size: 16px; margin: 0; }
       .track-meta { color: var(--ink-3); font-size: 13px; margin: 4px 0 0; letter-spacing: 0.02em; }
-      .track-meta .dot-sep { color: var(--accent); font-weight: 600; padding: 0 2px; }
+      .track-meta .dot-sep { color: var(--accent); font-weight: 600; padding: 0 6px; }
 
       /* QQ 音乐官方外链播放器嵌入：暖色内衬托住白底播放器 */
       .qq-embed {
@@ -418,12 +418,13 @@
       .track-row.active .t-dur { color: var(--accent-deep); font-weight: 600; }
       .track-row .idx { font-size: 14px; color: var(--ink-2); display: flex; align-items: center; justify-content: center; }
       .track-row.active .idx { color: var(--accent); }
+      .track-row .idx .idx-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: block; }
       .track-row .idx .icon { width: 16px; height: 16px; }
       .track-row .t-name { font-weight: 500; font-size: 15px; color: var(--title); line-height: 1.4; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .track-row.active .t-name { color: var(--accent); }
       .track-row .t-vip {
         font-size: 12px; font-weight: 600;
-        color: #ffffff; background: var(--accent); padding: 0 8px; border-radius: 9999px; white-space: nowrap; line-height: 1.7;
+        color: #ffffff; background: var(--accent-deep); padding: 0 8px; border-radius: 9999px; white-space: nowrap; line-height: 1.7;
       }
       .track-row .t-sub { color: var(--ink-3); font-size: 13px; line-height: 1.4; display: block; }
       .track-row .t-mood { font-size: 12px; font-weight: 600; color: var(--ink-2); background: var(--bg); border: 1px solid var(--line); padding: 4px 12px; border-radius: 9999px; white-space: nowrap; }
@@ -468,12 +469,17 @@
         --waline-code-bg-color: #f3ecdf;
         --waline-info-bg-color: #efe6d6;
         --waline-info-color: #57554e;
+        --waline-info-font-size: 0.75em;
         --waline-bq-color: #c6bba6;
         --waline-dark-grey: #2b2b28;
         --waline-light-grey: #57554e;
         --waline-box-shadow: none;
       }
       .guestbook #waline .wl-editor { border-radius: 12px; }
+      .guestbook #waline .wl-card .wl-time,
+      .guestbook #waline .wl-card .wl-meta > span,
+      .guestbook #waline .wl-sort li { color: #57554e; font-size: 12px; }
+      .guestbook #waline .wl-header input { font-size: 14px; }
       .guestbook #waline .wl-btn { border-radius: 8px; }
       .guestbook #waline .wl-btn.primary { color: #ffffff; font-weight: 600; }
       .waline-loading { margin: 0; padding: 24px 0; text-align: center; color: var(--ink-2); font-size: 14px; line-height: 1.7; }
@@ -491,21 +497,22 @@
       .waline-retry:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
       .waline-loading[hidden], .waline-fallback[hidden] { display: none !important; }
 
-      /* welfare */
-      .welfare-card { display: flex; flex-direction: column; }
+      /* welfare：整卡是链接，「直达领取」是明确按钮样式 */
+      .welfare-card { display: flex; flex-direction: column; text-decoration: none; color: inherit; cursor: pointer; }
       .welfare-card h3 { margin-top: 0; }
       .welfare-benefit { font-weight: 600; color: var(--title); }
-      .welfare-how { color: var(--ink-2); font-size: 13px; margin-top: 4px; }
+      .welfare-how { color: var(--ink-2); font-size: 13px; margin-top: 4px; margin-bottom: 18px; }
       .welfare-link {
-        margin-top: auto; padding-top: 14px;
+        margin-top: auto; align-self: flex-start;
         display: inline-flex; align-items: center; gap: 6px;
-        color: var(--accent-deep); font-size: 14px; font-weight: 600; text-decoration: none;
-        min-height: 40px;
-        transition: color 220ms var(--ease);
+        background: var(--accent-deep); color: #ffffff;
+        font-size: 14px; font-weight: 600;
+        min-height: 44px; padding: 10px 18px; border-radius: 8px;
+        transition: background-color 220ms var(--ease);
       }
       .welfare-link .icon { width: 15px; height: 15px; transition: transform 220ms var(--ease); }
-      .welfare-link:hover { color: var(--accent); }
-      .welfare-link:hover .icon { transform: translate(2px, -2px); }
+      a.welfare-card:hover .welfare-link { background: #8c4326; }
+      a.welfare-card:hover .welfare-link .icon { transform: translate(2px, -2px); }
 
       /* about */
       .about-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 48px; align-items: start; }
@@ -516,7 +523,6 @@
         box-shadow: 0 1px 2px rgba(20, 20, 19, 0.04);
         transition: background-color 220ms var(--ease), border-color 220ms var(--ease);
       }
-      .about-card:hover { background: var(--card); border-color: var(--line-strong); }
       .about-card h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--ink-2); letter-spacing: 0.12em; text-transform: uppercase; }
       .about-card ul { list-style: none; margin: 0; padding: 0; }
       .about-card li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
@@ -581,7 +587,7 @@
         .logo { font-size: 18px; }
         .logo .cursor { display: none; }
         .guestbook { padding: 20px; }
-        section { padding-top: 56px; scroll-margin-top: 24px; }
+        section { padding-top: 56px; scroll-margin-top: 88px; }
         .sec-head { margin-bottom: 24px; gap: 8px 12px; }
         .card, .about-card, .term { padding: 20px; }
         .marquee { margin-top: 48px; }
@@ -602,6 +608,25 @@
         .about-grid { grid-template-columns: 1fr; gap: 24px; }
         .hero-ghost { font-size: 28vw; }
       }
+      /* 回到顶部：滚动超过一屏才出现 */
+      .back-top {
+        position: fixed; right: 20px; z-index: 55;
+        bottom: calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        display: none; align-items: center; gap: 6px;
+        min-height: 44px; padding: 10px 16px; border-radius: 9999px;
+        border: 1px solid var(--line-strong);
+        background: rgba(250, 249, 245, 0.9); color: var(--title);
+        font-size: 13px; font-weight: 600;
+        box-shadow: 0 4px 16px rgba(20, 20, 19, 0.12);
+        backdrop-filter: blur(12px) saturate(1.4);
+        -webkit-backdrop-filter: blur(12px) saturate(1.4);
+        transition: background-color 220ms var(--ease), color 220ms var(--ease);
+      }
+      .back-top.show { display: inline-flex; animation: back-top-in 220ms var(--ease); }
+      @keyframes back-top-in { from { opacity: 0; transform: translateY(8px); } }
+      .back-top:hover { background: var(--accent-deep); border-color: var(--accent-deep); color: #ffffff; }
+      .back-top .icon { width: 15px; height: 15px; }
+      @media (max-width: 640px) { .back-top { right: 16px; } }
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
         *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
@@ -669,6 +694,8 @@
               <a class="chip" href="#writing">随笔</a>
               <a class="chip hot" href="#music"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>放首歌听听</a>
               <a class="chip" href="#life">生活</a>
+              <a class="chip" href="#welfare">福利</a>
+              <a class="chip" href="#guestbook">留言板</a>
             </div>
           </div>
           <div class="reveal-r in" style="--d:0.12s">
@@ -677,7 +704,7 @@
               <div class="row" style="--td:0.5s"><span class="cmd">whoami</span><br />mcwml — 独立开发者</div>
               <div class="row" style="--td:0.85s"><span class="cmd">now --doing</span><br />写代码 · 做小工具</div>
               <div class="row" style="--td:1.2s"><span class="cmd">off-duty</span><br />看球 · 听歌 · 发呆</div>
-              <div class="row" style="--td:1.55s"><span class="cmd">writing</span><br /><span class="ok">●</span> 写字欲爆棚时，写点随笔</div>
+              <div class="row" style="--td:1.55s"><span class="cmd">writing</span><br /><span class="ok">●</span>&nbsp;写字欲爆棚时，写点随笔</div>
             </div>
           </div>
         </div>
@@ -821,10 +848,10 @@
               </div>
 
               <div>
-                <div class="now-label"><span class="live-dot"></span><span id="nowState">QQ 音乐官方外链 · 点播放键听原曲</span></div>
+                <div class="now-label"><span class="live-dot"></span><span id="nowState">已选这首 · 点播放器里的播放键开始</span></div>
                 <h3 class="track-title" id="trackTitle">多得他</h3>
                 <p class="track-sub" id="trackSub">王菲</p>
-                <p class="track-meta" id="trackMeta">专辑《You're The Only One》<span class="dot-sep">·</span>4:50</p>
+                <p class="track-meta" id="trackMeta">专辑《You're The Only One》 <span class="dot-sep">·</span> 4:50</p>
 
                 <div class="qq-embed">
                   <iframe
@@ -911,78 +938,78 @@
             <span class="note">平时巡到的免费福利，公开信息整理，领取前以官网为准，更新于 2026-12-16</span>
           </div>
           <div class="cards">
-            <article class="card welfare-card reveal" style="--d:0s">
+            <a class="card welfare-card reveal" style="--d:0s" href="https://jarvisai.to/checkin" target="_blank" rel="noopener" aria-label="直达领取：贾维斯公益站 jarvisai.to，每日签到领免费额度，首日约 $300、连签递增（新窗口）">
               <h3>贾维斯公益站 jarvisai.to</h3>
               <p class="welfare-benefit">每日签到领免费额度，首日约 $300、连签递增</p>
               <p class="welfare-how">领取：注册后每天到签到页点签到</p>
-              <a class="welfare-link" href="https://jarvisai.to/checkin" target="_blank" rel="noopener" aria-label="直达领取：贾维斯公益站 jarvisai.to（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
-            </article>
-            <article class="card welfare-card reveal" style="--d:0.06s">
+              <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card welfare-card reveal" style="--d:0.06s" href="https://keyruo.com/redeem" target="_blank" rel="noopener" aria-label="直达领取：key ruo 公益站，新用户兑换码活动、TG 机器人每日签到领额度（新窗口）">
               <h3>key ruo 公益站</h3>
               <p class="welfare-benefit">新用户兑换码活动、TG 机器人每日签到领额度</p>
               <p class="welfare-how">领取：邮箱注册后在兑换页用活动兑换码，接口 api.keyruo.com</p>
-              <a class="welfare-link" href="https://keyruo.com/redeem" target="_blank" rel="noopener" aria-label="直达领取：key ruo 公益站（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
-            </article>
-            <article class="card welfare-card reveal" style="--d:0.12s">
+              <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card welfare-card reveal" style="--d:0.12s" href="https://xingchiapi.com/register" target="_blank" rel="noopener" aria-label="直达领取：星驰API公益站，加 TG 群送兑换码（第三方口径）（新窗口）">
               <h3>星驰API公益站</h3>
               <p class="welfare-benefit">加 TG 群送兑换码（第三方口径）</p>
               <p class="welfare-how">领取：先到 t.me/xingchi66bot 领码，再邮箱注册兑换</p>
-              <a class="welfare-link" href="https://xingchiapi.com/register" target="_blank" rel="noopener" aria-label="直达领取：星驰API公益站（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
-            </article>
-            <article class="card welfare-card reveal" style="--d:0.18s">
+              <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card welfare-card reveal" style="--d:0.18s" href="https://sub.omniai.cc/register" target="_blank" rel="noopener" aria-label="直达领取：OmniAI 公益站，每日签到领余额（第三方口径）（新窗口）">
               <h3>OmniAI 公益站</h3>
               <p class="welfare-benefit">每日签到领余额（第三方口径）</p>
               <p class="welfare-how">领取：先到 t.me/OmniAI_cc_Assistant_Bot 领邀请码，再邮箱注册</p>
-              <a class="welfare-link" href="https://sub.omniai.cc/register" target="_blank" rel="noopener" aria-label="直达领取：OmniAI 公益站（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
-            </article>
-            <article class="card welfare-card reveal" style="--d:0s">
+              <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card welfare-card reveal" style="--d:0s" href="https://openminds.one/register" target="_blank" rel="noopener" aria-label="直达领取：OpenMinds 公益站，每日额度池 200、0 点重置（新窗口）">
               <h3>OpenMinds 公益站</h3>
               <p class="welfare-benefit">每日额度池 200、0 点重置</p>
               <p class="welfare-how">领取：邮箱注册后每日领取，TG 频道 t.me/openminds_one 发福利码</p>
-              <a class="welfare-link" href="https://openminds.one/register" target="_blank" rel="noopener" aria-label="直达领取：OpenMinds 公益站（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
-            </article>
-            <article class="card welfare-card reveal" style="--d:0.06s">
+              <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card welfare-card reveal" style="--d:0.06s" href="https://ai.chatflowsai.com" target="_blank" rel="noopener" aria-label="直达领取：ChatflowsAI + 轻享AI，每日邀请码/签到额度，码在 LINUX DO 帖内（新窗口）">
               <h3>ChatflowsAI + 轻享AI</h3>
               <p class="welfare-benefit">每日邀请码/签到额度，码在 LINUX DO 帖内</p>
               <p class="welfare-how">领取：拿到码后分别注册签到</p>
-              <a class="welfare-link" href="https://ai.chatflowsai.com" target="_blank" rel="noopener" aria-label="直达领取：ChatflowsAI + 轻享AI（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
-            </article>
-            <article class="card welfare-card reveal" style="--d:0.12s">
+              <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card welfare-card reveal" style="--d:0.12s" href="https://aittbb.com" target="_blank" rel="noopener" aria-label="直达领取：淘淘AI aittbb.com，注册送测试额度（需回帖领）（新窗口）">
               <h3>淘淘AI aittbb.com</h3>
               <p class="welfare-benefit">注册送测试额度（需回帖领）</p>
               <p class="welfare-how">领取：邮箱注册，接口同站</p>
-              <a class="welfare-link" href="https://aittbb.com" target="_blank" rel="noopener" aria-label="直达领取：淘淘AI aittbb.com（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
-            </article>
-            <article class="card welfare-card reveal" style="--d:0.18s">
+              <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card welfare-card reveal" style="--d:0.18s" href="https://proxy.enzonic.com/app" target="_blank" rel="noopener" aria-label="直达领取：Enzonic 免费代理，50GB/月、3 设备、不绑卡，欧美节点（新窗口）">
               <h3>Enzonic 免费代理</h3>
               <p class="welfare-benefit">50GB/月、3 设备、不绑卡，欧美节点</p>
               <p class="welfare-how">领取：注册满 24 小时后在 Plan 页领 Free 档</p>
-              <a class="welfare-link" href="https://proxy.enzonic.com/app" target="_blank" rel="noopener" aria-label="直达领取：Enzonic 免费代理（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
-            </article>
-            <article class="card welfare-card reveal" style="--d:0s">
+              <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card welfare-card reveal" style="--d:0s" href="https://weeny.cloud/pricing" target="_blank" rel="noopener" aria-label="直达领取：weeny.cloud 免费 VPS，1 核 1G 10G 永久免费免绑卡，名额需排队（新窗口）">
               <h3>weeny.cloud 免费 VPS</h3>
-              <p class="welfare-benefit">1核1G10G 永久免费免绑卡，名额需排队</p>
+              <p class="welfare-benefit">1 核 1G 10G 永久免费免绑卡，名额需排队</p>
               <p class="welfare-how">领取：在 pricing 页选免费档注册排队</p>
-              <a class="welfare-link" href="https://weeny.cloud/pricing" target="_blank" rel="noopener" aria-label="直达领取：weeny.cloud 免费 VPS（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
-            </article>
-            <article class="card welfare-card reveal" style="--d:0.06s">
+              <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card welfare-card reveal" style="--d:0.06s" href="https://opencode.ai/v2/docs/console/models/" target="_blank" rel="noopener" aria-label="直达领取：OpenCode DeepSeek Flash 免费（待核实），客户端内限时免费、每日限额，可能需订阅（新窗口）">
               <h3>OpenCode DeepSeek Flash 免费（待核实）</h3>
               <p class="welfare-benefit">客户端内限时免费、每日限额，可能需订阅</p>
               <p class="welfare-how">领取：更新 OpenCode 客户端选对应模型，以官网说明为准</p>
-              <a class="welfare-link" href="https://opencode.ai/v2/docs/console/models/" target="_blank" rel="noopener" aria-label="直达领取：OpenCode DeepSeek Flash 免费（待核实）（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
-            </article>
-            <article class="card welfare-card reveal" style="--d:0.12s">
+              <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card welfare-card reveal" style="--d:0.12s" href="https://wx.10086.cn/qwhdhub/diy-client/1126123185" target="_blank" rel="noopener" aria-label="直达领取：中国移动话费券，移动号领 7 张 0.39 元券、App 转盘抽会员（新窗口）">
               <h3>中国移动话费券</h3>
               <p class="welfare-benefit">移动号领 7 张 0.39 元券、App 转盘抽会员</p>
               <p class="welfare-how">领取：移动号打开活动页领取，中国移动 App 抽奖</p>
-              <a class="welfare-link" href="https://wx.10086.cn/qwhdhub/diy-client/1126123185" target="_blank" rel="noopener" aria-label="直达领取：中国移动话费券（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
-            </article>
-            <article class="card welfare-card reveal" style="--d:0.18s">
+              <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card welfare-card reveal" style="--d:0.18s" href="http://dpurl.cn/1vKrxdOz" target="_blank" rel="noopener" aria-label="直达领取：肯德基团购券，经典主食 2 份 17.5 元（付费买券）（新窗口）">
               <h3>肯德基团购券</h3>
               <p class="welfare-benefit">经典主食 2 份 17.5 元（付费买券）</p>
               <p class="welfare-how">领取：美团/点评团购购买，比价后再买</p>
-              <a class="welfare-link" href="http://dpurl.cn/1vKrxdOz" target="_blank" rel="noopener" aria-label="直达领取：肯德基团购券（新窗口）">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
-            </article>
+              <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
           </div>
         </section>
 
@@ -1033,7 +1060,7 @@
             <span class="note">填个昵称就能留言，路过打个招呼吧</span>
           </div>
           <div class="guestbook reveal" style="--d:0.06s">
-<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@3.17.0/dist/waline.css" />
             <div id="waline"></div>
             <p class="waline-loading" id="walineLoading" role="status" hidden>留言板加载中…</p>
             <div class="waline-fallback" id="walineFallback" hidden>
@@ -1060,7 +1087,7 @@
                   wordLimit: 500,
                   placeholder: '路过打个招呼吧'
                 };
-                var WALINE_SRC = 'https://unpkg.com/@waline/client@v3/dist/waline.umd.js';
+                var WALINE_SRC = 'https://unpkg.com/@waline/client@3.17.0/dist/waline.umd.js';
                 var RENDER_TIMEOUT = 8000;
 
                 var walineEl = document.getElementById('waline');
@@ -1278,6 +1305,10 @@
     </div>
 
 
+    <button class="back-top" id="backTop" type="button" aria-label="回到顶部">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>回到顶部
+    </button>
+
     <script>
       (function () {
         "use strict";
@@ -1300,6 +1331,12 @@
 
         /* ---------- scroll progress + nav highlight ---------- */
         var progressBar = document.getElementById("scrollProgress");
+        var backTopBtn = document.getElementById("backTop");
+        if (backTopBtn) {
+          backTopBtn.addEventListener("click", function () {
+            window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+          });
+        }
         var ticking = false;
         function onScroll() {
           if (ticking) return; ticking = true;
@@ -1307,6 +1344,7 @@
             var max = document.documentElement.scrollHeight - window.innerHeight;
             var ratio = max > 0 ? window.scrollY / max : 0;
             progressBar.style.transform = "scaleX(" + ratio + ")";
+            if (backTopBtn) backTopBtn.classList.toggle("show", window.scrollY > window.innerHeight);
             ticking = false;
           });
         }
@@ -1482,7 +1520,7 @@
           var thumbImg = main.querySelector(".track-thumb img");
           thumbImg.addEventListener("error", function () { thumbImg.style.display = "none"; });
           thumbImg.src = coverUrl(t);
-          main.addEventListener("click", function () { load(i, false); });
+          main.addEventListener("click", function () { load(i, false, true); });
 
           var ext = document.createElement("a");
           ext.className = "track-ext";
@@ -1499,19 +1537,21 @@
           return row;
         });
 
-        function load(i, scrollRow) {
+        function load(i, scrollRow, keepScroll) {
+          /* 切歌只更新播放器与高亮，不把整页跳回播放器：记住并恢复滚动位置 */
+          var pageY = window.scrollY;
           current = (i + tracks.length) % tracks.length;
           var t = tracks[current];
           titleEl.textContent = t.title;
           subEl.textContent = t.sub + (t.vip ? " · 会员曲目，可能试听" : "");
           metaEl.innerHTML = "";
-          metaEl.appendChild(document.createTextNode("专辑《" + t.album + "》"));
+          metaEl.appendChild(document.createTextNode("专辑《" + t.album + "》 "));
           var sep = document.createElement("span");
           sep.className = "dot-sep"; sep.textContent = "·";
           metaEl.appendChild(sep);
-          metaEl.appendChild(document.createTextNode(fmtDur(t.dur)));
+          metaEl.appendChild(document.createTextNode(" " + fmtDur(t.dur)));
           titleEl.classList.remove("swap"); void titleEl.offsetWidth; titleEl.classList.add("swap");
-          nowState.textContent = "QQ 音乐官方外链 · 点播放键听原曲";
+          nowState.textContent = "已选这首 · 点播放器里的播放键开始";
           coverBadge.textContent = "No." + pad2(current + 1);
           coverImg.alt = "专辑《" + t.album + "》封面";
           var nextCover = coverUrl(t);
@@ -1545,7 +1585,7 @@
             var active = j === current;
             r.classList.toggle("active", active);
             var idxEl = r.querySelector(".idx");
-            if (active) { idxEl.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>'; }
+            if (active) { idxEl.innerHTML = '<span class="idx-dot" aria-hidden="true"></span>'; }
             else { idxEl.textContent = pad2(j + 1); }
             if (active) { r.setAttribute("aria-current", "true"); }
             else { r.removeAttribute("aria-current"); }
@@ -1555,11 +1595,17 @@
             var target = row.offsetTop - (rowsWrap.clientHeight - row.offsetHeight) / 2;
             rowsWrap.scrollTop = Math.max(0, target);
           }
+          if (keepScroll) {
+            if (Math.abs(window.scrollY - pageY) > 1) window.scrollTo(0, pageY);
+            requestAnimationFrame(function () {
+              if (Math.abs(window.scrollY - pageY) > 1) window.scrollTo(0, pageY);
+            });
+          }
         }
 
         load.coverToken = 0;
-        document.getElementById("nextBtn").addEventListener("click", function () { load(current + 1, true); });
-        document.getElementById("prevBtn").addEventListener("click", function () { load(current - 1, true); });
+        document.getElementById("nextBtn").addEventListener("click", function () { load(current + 1, true, true); });
+        document.getElementById("prevBtn").addEventListener("click", function () { load(current - 1, true, true); });
 
         load(0, false);
       })();
