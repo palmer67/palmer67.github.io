@@ -21,6 +21,12 @@
     <meta name="twitter:description" content="mcwml 的个人博客：工具、工作、随笔、音乐和生活。做点小工具，记点日常。" />
     <meta name="twitter:image" content="https://mcwml.wwxx.uk/og.png" />
     <title>mcwml 的博客</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=IBM+Plex+Mono:wght@500;700&family=Noto+Serif+SC:wght@600;900&display=swap"
+    />
     <style>
       :root {
         color-scheme: light;
@@ -32,15 +38,18 @@
         --line: #e4e7ec;
         --card: #ffffff;
         --tint: #f4f6ff;
-        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-        --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        --band: #f4f6fb;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+        --serif: "Noto Serif SC", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif;
+        --display: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
         --ease: cubic-bezier(0.22, 1, 0.36, 1);
       }
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; overflow-x: clip; }
       body {
         margin: 0; background: var(--paper); color: var(--ink);
-        font-family: var(--sans); font-size: 16px; line-height: 1.7;
+        font-family: var(--sans); font-size: 16px; line-height: 1.75;
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
         -webkit-font-smoothing: antialiased;
         overflow-x: clip;
@@ -90,42 +99,67 @@
       }
       nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; }
       .logo {
+        font-family: var(--display);
         font-weight: 800; font-size: 20px; text-decoration: none; color: var(--ink);
         letter-spacing: -0.5px; min-height: 40px; display: inline-flex; align-items: center; white-space: nowrap;
       }
       .logo .dot { color: var(--cobalt); }
       .nav-links { display: flex; gap: 2px; align-items: center; }
       .nav-links a {
+        position: relative;
         text-decoration: none; font-size: 14px; font-weight: 600; color: var(--ink);
         padding: 8px 12px; border-radius: 99px; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
         transition: color 200ms var(--ease), background-color 200ms var(--ease), border-color 200ms var(--ease);
       }
       .nav-links a[data-sec="welfare"] { color: var(--cobalt); }
       .nav-links a:hover { color: var(--cobalt); background: var(--tint); }
-      .nav-links a.active { color: var(--cobalt); background: var(--tint); font-weight: 700; }
+      .nav-links a.active { color: var(--cobalt); font-weight: 700; }
+      /* 当前板块下划线：从左滑入，切换板块时跟随滑动感 */
+      .nav-links a[data-sec]::after {
+        content: ""; position: absolute; left: 12px; right: 12px; bottom: 5px; height: 2px;
+        border-radius: 2px; background: var(--cobalt);
+        transform: scaleX(0); transform-origin: 0 50%;
+        transition: transform 320ms var(--ease);
+      }
+      .nav-links a[data-sec]:hover::after { transform: scaleX(0.45); }
+      .nav-links a[data-sec].active::after { transform: scaleX(1); }
       .nav-links a.gh { border: 1px solid var(--line); background: var(--card); font-weight: 700; }
       .nav-links a.gh:hover { color: var(--cobalt); border-color: var(--cobalt); background: var(--card); }
 
       /* ---------- hero：小而具体，只有一个重点 ---------- */
-      .hero { position: relative; isolation: isolate; padding: 104px 0 72px; }
-      /* 顶部一层极淡钴蓝氛围洗，大范围、干净地淡出 */
+      .hero { position: relative; isolation: isolate; padding: 104px 0 68px; }
+      /* 顶部钴蓝氛围洗：加深一档，24s 缓慢呼吸漂移，只动 opacity/transform */
       .hero::before {
-        content: ""; position: absolute; top: -60px; bottom: 0; left: 50%;
+        content: ""; position: absolute; top: -80px; bottom: -40px; left: 50%;
         width: 100vw; transform: translateX(-50%); z-index: -1; pointer-events: none;
-        background: linear-gradient(180deg, rgba(43, 75, 255, 0.07) 0%, rgba(43, 75, 255, 0.025) 45%, rgba(43, 75, 255, 0) 82%);
+        background: linear-gradient(180deg, rgba(43, 75, 255, 0.13) 0%, rgba(43, 75, 255, 0.05) 42%, rgba(43, 75, 255, 0) 80%);
+        animation: hero-breathe 24s ease-in-out infinite alternate;
+        will-change: opacity, transform;
+      }
+      @keyframes hero-breathe {
+        from { opacity: 0.72; transform: translateX(-50%) translateY(0); }
+        to { opacity: 1; transform: translateX(-50%) translateY(22px); }
+      }
+      /* hero 底部一条钴蓝渐变细线，给首屏收尾 */
+      .hero::after {
+        content: ""; position: absolute; bottom: 0; left: 50%;
+        width: 100vw; height: 2px; transform: translateX(-50%); pointer-events: none;
+        background: linear-gradient(90deg, rgba(43, 75, 255, 0) 0%, rgba(43, 75, 255, 0.55) 50%, rgba(43, 75, 255, 0) 100%);
       }
       h1 {
+        font-family: var(--display);
         font-weight: 800; color: var(--ink);
         font-size: clamp(76px, 12vw, 124px); line-height: 1; margin: 0 0 28px; letter-spacing: -0.045em;
       }
       h1 .dot { color: var(--cobalt); }
       .tagline {
-        font-size: clamp(24px, 3.6vw, 34px); font-weight: 700; line-height: 1.4;
-        letter-spacing: -0.01em; margin: 0 0 18px; color: var(--ink);
+        font-family: var(--serif);
+        font-size: clamp(25px, 3.6vw, 35px); font-weight: 900; line-height: 1.35;
+        letter-spacing: 0.01em; margin: 0 0 18px; color: var(--ink);
       }
       .lede { font-size: 17px; line-height: 1.75; color: var(--muted); margin: 0 0 36px; max-width: 36em; }
       .lede strong { color: var(--ink); font-weight: 700; }
-      .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 56px; }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 48px; }
       .btn {
         display: inline-flex; align-items: center; gap: 9px;
         min-height: 50px; padding: 12px 28px; border-radius: 99px;
@@ -136,8 +170,16 @@
       .btn-primary:hover { background: var(--cobalt-deep); border-color: var(--cobalt-deep); transform: translateY(-1px); }
       .btn-ghost { background: transparent; border: 1px solid #c9d2e0; color: var(--ink); }
       .btn-ghost:hover { border-color: var(--cobalt); color: var(--cobalt); transform: translateY(-1px); }
+      /* hero 细线信息带：等宽小字横排，数字钴蓝 */
+      .hero-meta {
+        border-top: 1px solid var(--line); padding-top: 18px; margin: 0;
+        display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline;
+        font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.04em; color: var(--muted); line-height: 1.9;
+      }
+      .hero-meta b { color: var(--cobalt); font-weight: 700; }
+      .hero-meta .sep { color: #c3cad4; }
       .now-line {
-        border-top: 1px solid var(--line); padding-top: 20px; margin: 0;
+        padding-top: 12px; margin: 0;
         font-size: 14px; color: var(--muted); line-height: 1.8;
       }
       .now-line .now-key {
@@ -146,15 +188,33 @@
       }
 
       /* ---------- sections：大留白、细线、钴蓝编号 ---------- */
-      section { position: relative; padding: 88px 0 0; scroll-margin-top: 80px; }
-      .sec-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 36px; flex-wrap: wrap; }
+      section { position: relative; padding: 96px 0 0; scroll-margin-top: 80px; }
+      /* 板块背景交替：极淡蓝灰整段铺开（带同款点阵），与纸面形成节奏 */
+      section.band { padding-bottom: 88px; }
+      section.band::before {
+        content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+        width: 100vw; transform: translateX(-50%); z-index: -1; pointer-events: none;
+        background-color: var(--band);
+        background-image: radial-gradient(circle, rgba(43, 75, 255, 0.07) 1px, transparent 1.2px);
+        background-size: 26px 26px;
+        border-top: 1px solid #e7ebf4; border-bottom: 1px solid #e7ebf4;
+      }
+      /* 超大号等宽编号水印：钴蓝 4%，只作锚点不压正文 */
+      .sec-watermark {
+        position: absolute; top: 18px; right: -6px; z-index: 0; pointer-events: none;
+        font-family: var(--mono); font-weight: 700; line-height: 1; letter-spacing: -0.04em;
+        font-size: clamp(120px, 17vw, 176px); color: rgba(43, 75, 255, 0.045);
+        user-select: none;
+      }
+      .sec-head { position: relative; z-index: 1; display: flex; align-items: baseline; gap: 16px; margin-bottom: 40px; flex-wrap: wrap; }
       .sec-no {
         font-family: var(--mono); font-size: 14px; font-weight: 700; letter-spacing: 0.06em;
         color: var(--cobalt); flex: none;
       }
       .sec-head h2 {
-        font-weight: 800; color: var(--ink);
-        font-size: clamp(28px, 4vw, 36px); margin: 0; line-height: 1.15; letter-spacing: -0.02em;
+        font-family: var(--serif);
+        font-weight: 900; color: var(--ink);
+        font-size: clamp(33px, 4.6vw, 44px); margin: 0; line-height: 1.15; letter-spacing: 0.01em;
       }
       .sec-head .rule { flex: 1; min-width: 40px; height: 1px; background: var(--line); align-self: center; }
       .sec-head .note { color: var(--muted); font-size: 14px; line-height: 1.7; }
@@ -164,33 +224,37 @@
       }
 
       /* cards：白底细边，悬停边框变钴蓝 + 轻微上浮 */
-      .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .cards { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
       .card {
         background: var(--card);
         border: 1px solid var(--line); border-radius: 12px; padding: 26px;
         transition: transform 220ms var(--ease), border-color 220ms var(--ease), box-shadow 220ms var(--ease);
       }
       .card:hover {
-        transform: translateY(-2px);
+        transform: translateY(-3px);
         border-color: var(--cobalt);
-        box-shadow: 0 14px 30px -18px rgba(16, 24, 40, 0.25);
+        box-shadow: 0 18px 34px -18px rgba(43, 75, 255, 0.28);
       }
       .card .tag, .card .when {
         font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.12em;
         color: var(--cobalt);
       }
       .card h3 {
-        font-weight: 800; color: var(--ink);
-        font-size: 21px; margin: 12px 0 8px; line-height: 1.35; letter-spacing: -0.01em;
+        font-family: var(--serif);
+        font-weight: 900; color: var(--ink);
+        font-size: 22px; margin: 12px 0 8px; line-height: 1.3; letter-spacing: 0.01em;
       }
-      .card h3.mono { font-family: var(--mono); font-size: 19px; letter-spacing: -0.5px; }
+      .card h3.mono { font-family: var(--mono); font-weight: 700; font-size: 19px; letter-spacing: -0.5px; }
       .card p { color: var(--muted); margin: 0; font-size: 15px; line-height: 1.75; }
       .card.feature { grid-column: span 2; padding: 34px; }
-      .card.feature h3 { font-size: 27px; }
+      .card.feature h3 { font-size: 29px; }
+      /* 生活四卡标题放大衬线，显设计感 */
+      #life .card h3 { font-size: 26px; margin-top: 14px; }
+      #life .card .tag { font-size: 12.5px; }
       .card.feature p { font-size: 16px; max-width: 42em; color: var(--ink); }
 
       /* projects */
-      .proj-list { border-top: 1px solid var(--line); }
+      .proj-list { position: relative; z-index: 1; border-top: 1px solid var(--line); }
       .proj {
         display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; padding: 20px 12px;
         border-bottom: 1px solid var(--line); text-decoration: none; align-items: center; min-height: 56px;
@@ -221,7 +285,7 @@
       /* articles */
       .writing-empty {
         padding: 40px 20px; margin: 0; text-align: center;
-        font-weight: 700; font-size: 17px; line-height: 1.7; color: var(--muted);
+        font-family: var(--serif); font-weight: 600; font-size: 18px; line-height: 1.7; color: var(--muted);
         background: var(--card); border: 1px solid var(--line); border-radius: 12px;
       }
       .post { border-bottom: 1px solid var(--line); }
@@ -238,7 +302,7 @@
       .post-meta .tag { color: var(--cobalt); }
       .post-meta .kind { color: var(--ink); background: var(--tint); padding: 2px 10px; border-radius: 99px; }
       .post-title {
-        font-weight: 800; color: var(--ink);
+        font-family: var(--serif); font-weight: 900; color: var(--ink);
         font-size: 22px; line-height: 1.35; letter-spacing: -0.01em; margin: 0 0 8px; display: block;
         transition: color 200ms var(--ease);
       }
@@ -253,8 +317,27 @@
       .post-body.prose p { font-size: 16px; line-height: 1.8; text-indent: 2em; color: var(--ink); max-width: 38em; margin: 0 0 16px; }
       .post-body.prose .end-mark { text-align: center; color: var(--muted); letter-spacing: 0.4em; text-indent: 0; font-size: 14px; margin-top: 24px; }
 
-      /* ---------- music：白卡 + 极淡蓝灰底 ---------- */
+      /* 封面带：现有专辑封面拼一条横带，歌单自己的色彩；点封面切歌 */
+      .cover-strip {
+        position: relative; z-index: 1;
+        display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px;
+        margin: 0 0 20px;
+      }
+      .cover-strip button {
+        padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+        height: clamp(52px, 9vw, 84px); background: var(--tint); cursor: pointer;
+        transition: transform 220ms var(--ease), border-color 220ms var(--ease), box-shadow 220ms var(--ease);
+      }
+      .cover-strip button img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .cover-strip button:hover {
+        transform: translateY(-3px); border-color: var(--cobalt);
+        box-shadow: 0 14px 24px -14px rgba(43, 75, 255, 0.4);
+      }
+      .cover-strip button.active { border-color: var(--cobalt); box-shadow: 0 0 0 2px var(--cobalt); }
+
+      /* ---------- music：白卡浮在蓝灰段上 ---------- */
       .player {
+        position: relative; z-index: 1;
         border: 1px solid var(--line); border-radius: 16px;
         background: var(--card);
         color: var(--ink);
@@ -315,7 +398,7 @@
       }
       .now-label .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cobalt); flex: none; }
       .track-title {
-        font-weight: 800; color: var(--ink);
+        font-family: var(--serif); font-weight: 900; color: var(--ink);
         font-size: clamp(32px, 4.4vw, 42px); line-height: 1.15; margin: 12px 0 6px; letter-spacing: -0.02em;
       }
       .track-title.swap { animation: track-swap 0.4s var(--ease); }
@@ -425,18 +508,19 @@
       .track-row.active .track-ext { color: var(--cobalt); }
 
       /* life figure */
-      .life-figure { margin: 20px 0 0; }
+      .life-figure { position: relative; z-index: 1; margin: 20px 0 0; }
       .life-figure img {
         display: block; width: 100%; max-width: 880px; height: auto; margin: 0 auto;
         border: 1px solid var(--line); border-radius: 12px; background: var(--card);
       }
       .life-figure figcaption {
         padding-top: 16px; text-align: center;
-        font-weight: 700; font-size: 15px; line-height: 1.7; color: var(--ink);
+        font-family: var(--serif); font-weight: 600; font-size: 16px; line-height: 1.7; color: var(--ink);
       }
 
       /* ---------- guestbook (Waline) ---------- */
       .guestbook {
+        position: relative; z-index: 1;
         border: 1px solid var(--line); border-radius: 16px;
         background: var(--card);
         color: var(--ink);
@@ -486,7 +570,17 @@
 
       /* welfare：整卡是链接，「直达领取」钴蓝文字链 */
       .welfare-card { display: flex; flex-direction: column; text-decoration: none; color: inherit; cursor: pointer; }
-      .welfare-card h3 { margin-top: 0; font-size: 19px; }
+      .welfare-card h3 { margin-top: 0; font-size: 20px; }
+      /* 分类小标签：公益站钴蓝 / 代理青 / 服务器·工具紫 / 生活绿 */
+      .welfare-cat {
+        align-self: flex-start; margin-bottom: 14px;
+        font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em;
+        padding: 3px 11px; border-radius: 99px; line-height: 1.7;
+        color: var(--cobalt-deep); background: #e3e9ff;
+      }
+      .welfare-cat.cat-proxy { color: #0b5e66; background: #d9f0f2; }
+      .welfare-cat.cat-server { color: #4c348f; background: #e9e2fb; }
+      .welfare-cat.cat-life { color: #14532d; background: #dcf2e3; }
       .welfare-benefit { font-weight: 700; color: var(--ink) !important; }
       .welfare-how { color: var(--muted); font-size: 14px; margin-top: 5px; margin-bottom: 14px; }
       .welfare-link {
@@ -500,7 +594,7 @@
       a.welfare-card:hover .welfare-link .icon { transform: translate(2px, -2px); }
 
       /* about */
-      .about-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 48px; align-items: start; }
+      .about-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 48px; align-items: start; }
       .about-grid p { color: var(--ink); margin: 0 0 16px; font-size: 16px; line-height: 1.8; }
       .about-grid p strong { font-weight: 800; }
       .about-card {
@@ -509,8 +603,8 @@
         transition: transform 220ms var(--ease), border-color 220ms var(--ease), box-shadow 220ms var(--ease);
       }
       .about-card:hover {
-        transform: translateY(-2px); border-color: var(--cobalt);
-        box-shadow: 0 14px 30px -18px rgba(16, 24, 40, 0.25);
+        transform: translateY(-3px); border-color: var(--cobalt);
+        box-shadow: 0 18px 34px -18px rgba(43, 75, 255, 0.28);
       }
       .about-card h3 {
         margin: 0 0 10px;
@@ -524,9 +618,9 @@
       .about-card li span:last-child { font-weight: 700; color: var(--ink); text-align: right; }
 
       /* footer：细线简洁收尾 */
-      footer { margin-top: 104px; border-top: 1px solid var(--line); padding: 44px 0 52px; }
+      footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 44px 0 52px; }
       .foot-domain {
-        font-weight: 800; color: var(--ink);
+        font-family: var(--display); font-weight: 800; color: var(--ink);
         letter-spacing: -0.03em; font-size: clamp(26px, 4vw, 34px); line-height: 1.2; margin: 0 0 16px; word-break: break-all;
       }
       .foot-domain .dot { color: var(--cobalt); }
@@ -586,11 +680,16 @@
         .hero-actions { margin-bottom: 44px; }
         .btn { min-height: 48px; padding: 12px 24px; }
         .guestbook { padding: 22px; }
-        section { padding-top: 68px; scroll-margin-top: 76px; }
+        section { padding-top: 72px; scroll-margin-top: 76px; }
+        section.band { padding-bottom: 64px; }
+        .sec-watermark { top: 26px; right: -2px; font-size: 104px; }
+        .cover-strip { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .cover-strip button { border-radius: 8px; height: 64px; }
+        .hero-meta { gap: 4px 10px; font-size: 12px; }
         .sec-head { margin-bottom: 28px; gap: 8px 14px; }
         .sec-head .note { flex-basis: 100%; }
         .card, .about-card { padding: 21px; }
-        footer { margin-top: 72px; }
+        footer { margin-top: 56px; }
         .cards { grid-template-columns: 1fr; }
         .card.feature { grid-column: span 1; padding: 22px; }
         .card.feature h3 { font-size: 24px; }
@@ -630,9 +729,10 @@
         *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
         .reveal, .reveal-l, .reveal-r { opacity: 1; transform: none; }
         .disc { animation: none; }
+        .hero::before { animation: none; }
         .cover-stage:hover .disc-wrap { transform: none; }
         #playlistRows { scroll-behavior: auto; }
-        .btn:hover, .card:hover, .about-card:hover, .proj-more a:hover, .now-ext:hover, .ctrl-btn:hover, .waline-retry:hover { transform: none; }
+        .btn:hover, .card:hover, .about-card:hover, .cover-strip button:hover, .proj-more a:hover, .now-ext:hover, .ctrl-btn:hover, .waline-retry:hover { transform: none; }
       }
     </style>
     <script>
@@ -675,12 +775,14 @@
           <a class="btn btn-primary" href="#music"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>听歌</a>
           <a class="btn btn-ghost" href="#welfare">看福利</a>
         </div>
+        <p class="hero-meta"><span>上线 <b>2026-12-15</b></span><span class="sep">·</span><span><b>31</b> 首歌</span><span class="sep">·</span><span><b>12</b> 条福利</span><span class="sep">·</span><span>留言板开放</span></p>
         <p class="now-line"><span class="now-key">NOW</span>现在 — 写代码 · 听李佳隆 · 站 BLG · 偶尔更新，想到什么写什么</p>
       </header>
 
       <main>
         <!-- 工具箱 -->
         <section id="tools">
+          <span class="sec-watermark" aria-hidden="true">01</span>
           <div class="sec-head reveal">
             <span class="sec-no">01</span>
             <h2>工具箱</h2>
@@ -747,7 +849,8 @@
         </section>
 
         <!-- 工作记录 -->
-        <section id="work">
+        <section id="work" class="band">
+          <span class="sec-watermark" aria-hidden="true">02</span>
           <div class="sec-head reveal">
             <span class="sec-no">02</span>
             <h2>工作记录</h2>
@@ -778,6 +881,7 @@
 
         <!-- 随笔 -->
         <section id="writing">
+          <span class="sec-watermark" aria-hidden="true">03</span>
           <div class="sec-head reveal">
             <span class="sec-no">03</span>
             <h2>随笔</h2>
@@ -789,12 +893,24 @@
         </section>
 
         <!-- 音乐 -->
-        <section id="music">
+        <section id="music" class="band">
+          <span class="sec-watermark" aria-hidden="true">04</span>
           <div class="sec-head reveal">
             <span class="sec-no">04</span>
             <h2>音乐</h2>
             <span class="rule" aria-hidden="true"></span>
             <span class="note">听到好听的，就分享到这里 · 点歌单选一首，站内直接播</span>
+          </div>
+
+          <div class="cover-strip" id="coverStrip" role="group" aria-label="歌单封面，点选切歌">
+            <button type="button" data-track="0" aria-label="载入《多得他 — 王菲》到站内播放器" title="多得他 — 王菲"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000000VxGXz1nl6H9.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
+            <button type="button" data-track="2" aria-label="载入《NobodyLike — JelloRio李佳隆》到站内播放器" title="NobodyLike — JelloRio李佳隆"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000002ndOqx3jttI1.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
+            <button type="button" data-track="3" aria-label="载入《盖茨比A4 — JelloRio李佳隆》到站内播放器" title="盖茨比A4 — JelloRio李佳隆"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000001sIVm52VpC5U.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
+            <button type="button" data-track="9" aria-label="载入《绵绵 — 陈奕迅》到站内播放器" title="绵绵 — 陈奕迅"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000002X5NAN24f6TQ.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
+            <button type="button" data-track="12" aria-label="载入《惧高症 — 徐佳莹》到站内播放器" title="惧高症 — 徐佳莹"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000000FW1am2resGN.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
+            <button type="button" data-track="16" aria-label="载入《当冬夜渐暖 — 孙燕姿》到站内播放器" title="当冬夜渐暖 — 孙燕姿"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M0000011TdfZ2J78KH.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
+            <button type="button" data-track="20" aria-label="载入《细雨轻声 — 小霞》到站内播放器" title="细雨轻声 — 小霞"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000000FHCKE2WqyYQ.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
+            <button type="button" data-track="28" aria-label="载入《浴室 — deca joins》到站内播放器" title="浴室 — deca joins"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000003c0yIw2mAiMQ.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
           </div>
 
           <div class="player" id="player">
@@ -849,6 +965,7 @@
 
         <!-- 生活 -->
         <section id="life">
+          <span class="sec-watermark" aria-hidden="true">05</span>
           <div class="sec-head reveal">
             <span class="sec-no">05</span>
             <h2>生活</h2>
@@ -891,7 +1008,8 @@
         </section>
 
         <!-- 福利 -->
-        <section id="welfare">
+        <section id="welfare" class="band">
+          <span class="sec-watermark" aria-hidden="true">06</span>
           <div class="sec-head reveal">
             <span class="sec-no">06</span>
             <h2>福利</h2>
@@ -900,72 +1018,84 @@
           </div>
           <div class="cards">
             <a class="card welfare-card reveal" style="--d:0s" href="https://jarvisai.to/checkin" target="_blank" rel="noopener" aria-label="直达领取：贾维斯公益站 jarvisai.to，每日签到领免费额度，首日约 $300、连签递增（新窗口）">
+              <span class="welfare-cat">公益站</span>
               <h3>贾维斯公益站 jarvisai.to</h3>
               <p class="welfare-benefit">每日签到领免费额度，首日约 $300、连签递增</p>
               <p class="welfare-how">领取：注册后每天到签到页点签到</p>
               <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
             </a>
             <a class="card welfare-card reveal" style="--d:0.06s" href="https://keyruo.com/redeem" target="_blank" rel="noopener" aria-label="直达领取：key ruo 公益站，新用户兑换码活动、TG 机器人每日签到领额度（新窗口）">
+              <span class="welfare-cat">公益站</span>
               <h3>key ruo 公益站</h3>
               <p class="welfare-benefit">新用户兑换码活动、TG 机器人每日签到领额度</p>
               <p class="welfare-how">领取：邮箱注册后在兑换页用活动兑换码，接口 api.keyruo.com</p>
               <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
             </a>
             <a class="card welfare-card reveal" style="--d:0.12s" href="https://xingchiapi.com/register" target="_blank" rel="noopener" aria-label="直达领取：星驰API公益站，加 TG 群送兑换码（第三方口径）（新窗口）">
+              <span class="welfare-cat">公益站</span>
               <h3>星驰API公益站</h3>
               <p class="welfare-benefit">加 TG 群送兑换码（第三方口径）</p>
               <p class="welfare-how">领取：先到 t.me/xingchi66bot 领码，再邮箱注册兑换</p>
               <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
             </a>
             <a class="card welfare-card reveal" style="--d:0.18s" href="https://sub.omniai.cc/register" target="_blank" rel="noopener" aria-label="直达领取：OmniAI 公益站，每日签到领余额（第三方口径）（新窗口）">
+              <span class="welfare-cat">公益站</span>
               <h3>OmniAI 公益站</h3>
               <p class="welfare-benefit">每日签到领余额（第三方口径）</p>
               <p class="welfare-how">领取：先到 t.me/OmniAI_cc_Assistant_Bot 领邀请码，再邮箱注册</p>
               <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
             </a>
             <a class="card welfare-card reveal" style="--d:0s" href="https://openminds.one/register" target="_blank" rel="noopener" aria-label="直达领取：OpenMinds 公益站，每日额度池 200、0 点重置（新窗口）">
+              <span class="welfare-cat">公益站</span>
               <h3>OpenMinds 公益站</h3>
               <p class="welfare-benefit">每日额度池 200、0 点重置</p>
               <p class="welfare-how">领取：邮箱注册后每日领取，TG 频道 t.me/openminds_one 发福利码</p>
               <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
             </a>
             <a class="card welfare-card reveal" style="--d:0.06s" href="https://ai.chatflowsai.com" target="_blank" rel="noopener" aria-label="直达领取：ChatflowsAI + 轻享AI，每日邀请码/签到额度，码在 LINUX DO 帖内（新窗口）">
+              <span class="welfare-cat">公益站</span>
               <h3>ChatflowsAI + 轻享AI</h3>
               <p class="welfare-benefit">每日邀请码/签到额度，码在 LINUX DO 帖内</p>
               <p class="welfare-how">领取：拿到码后分别注册签到</p>
               <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
             </a>
             <a class="card welfare-card reveal" style="--d:0.12s" href="https://aittbb.com" target="_blank" rel="noopener" aria-label="直达领取：淘淘AI aittbb.com，注册送测试额度（需回帖领）（新窗口）">
+              <span class="welfare-cat">公益站</span>
               <h3>淘淘AI aittbb.com</h3>
               <p class="welfare-benefit">注册送测试额度（需回帖领）</p>
               <p class="welfare-how">领取：邮箱注册，接口同站</p>
               <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
             </a>
             <a class="card welfare-card reveal" style="--d:0.18s" href="https://proxy.enzonic.com/app" target="_blank" rel="noopener" aria-label="直达领取：Enzonic 免费代理，50GB/月、3 设备、不绑卡，欧美节点（新窗口）">
+              <span class="welfare-cat cat-proxy">代理</span>
               <h3>Enzonic 免费代理</h3>
               <p class="welfare-benefit">50GB/月、3 设备、不绑卡，欧美节点</p>
               <p class="welfare-how">领取：注册满 24 小时后在 Plan 页领 Free 档</p>
               <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
             </a>
             <a class="card welfare-card reveal" style="--d:0s" href="https://weeny.cloud/pricing" target="_blank" rel="noopener" aria-label="直达领取：weeny.cloud 免费 VPS，1 核 1G 10G 永久免费免绑卡，名额需排队（新窗口）">
+              <span class="welfare-cat cat-server">服务器</span>
               <h3>weeny.cloud 免费 VPS</h3>
               <p class="welfare-benefit">1 核 1G 10G 永久免费免绑卡，名额需排队</p>
               <p class="welfare-how">领取：在 pricing 页选免费档注册排队</p>
               <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
             </a>
             <a class="card welfare-card reveal" style="--d:0.06s" href="https://opencode.ai/v2/docs/console/models/" target="_blank" rel="noopener" aria-label="直达领取：OpenCode DeepSeek Flash 免费（待核实），客户端内限时免费、每日限额，可能需订阅（新窗口）">
+              <span class="welfare-cat cat-server">工具</span>
               <h3>OpenCode DeepSeek Flash 免费（待核实）</h3>
               <p class="welfare-benefit">客户端内限时免费、每日限额，可能需订阅</p>
               <p class="welfare-how">领取：更新 OpenCode 客户端选对应模型，以官网说明为准</p>
               <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
             </a>
             <a class="card welfare-card reveal" style="--d:0.12s" href="https://wx.10086.cn/qwhdhub/diy-client/1126123185" target="_blank" rel="noopener" aria-label="直达领取：中国移动话费券，移动号领 7 张 0.39 元券、App 转盘抽会员（新窗口）">
+              <span class="welfare-cat cat-life">生活</span>
               <h3>中国移动话费券</h3>
               <p class="welfare-benefit">移动号领 7 张 0.39 元券、App 转盘抽会员</p>
               <p class="welfare-how">领取：移动号打开活动页领取，中国移动 App 抽奖</p>
               <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
             </a>
             <a class="card welfare-card reveal" style="--d:0.18s" href="http://dpurl.cn/1vKrxdOz" target="_blank" rel="noopener" aria-label="直达领取：肯德基团购券，经典主食 2 份 17.5 元（付费买券）（新窗口）">
+              <span class="welfare-cat cat-life">生活</span>
               <h3>肯德基团购券</h3>
               <p class="welfare-benefit">经典主食 2 份 17.5 元（付费买券）</p>
               <p class="welfare-how">领取：美团/点评团购购买，比价后再买</p>
@@ -976,6 +1106,7 @@
 
         <!-- 关于 -->
         <section id="about">
+          <span class="sec-watermark" aria-hidden="true">07</span>
           <div class="sec-head reveal">
             <span class="sec-no">07</span>
             <h2>关于我</h2>
@@ -1013,7 +1144,8 @@
         </section>
 
         <!-- 留言板 -->
-        <section id="guestbook">
+        <section id="guestbook" class="band">
+          <span class="sec-watermark" aria-hidden="true">08</span>
           <div class="sec-head reveal">
             <span class="sec-no">08</span>
             <h2>留言板</h2>
@@ -1533,6 +1665,9 @@
             if (active) { r.setAttribute("aria-current", "true"); }
             else { r.removeAttribute("aria-current"); }
           });
+          document.querySelectorAll("#coverStrip button[data-track]").forEach(function (btn) {
+            btn.classList.toggle("active", parseInt(btn.dataset.track, 10) === current);
+          });
           if (scrollRow) {
             var row = rowEls[current];
             var target = row.offsetTop - (rowsWrap.clientHeight - row.offsetHeight) / 2;
@@ -1545,6 +1680,14 @@
             });
           }
         }
+
+        /* 封面带：点封面切歌，当前封面钴蓝描边（load 里同步） */
+        var stripBtns = document.querySelectorAll("#coverStrip button[data-track]");
+        stripBtns.forEach(function (btn) {
+          var img = btn.querySelector("img");
+          if (img) img.addEventListener("error", function () { btn.style.background = "var(--tint)"; img.style.display = "none"; });
+          btn.addEventListener("click", function () { load(parseInt(btn.dataset.track, 10), true, true); });
+        });
 
         load.coverToken = 0;
         document.getElementById("nextBtn").addEventListener("click", function () { load(current + 1, true, true); });
