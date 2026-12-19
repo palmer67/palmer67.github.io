@@ -27,7 +27,9 @@
          思源黑体正文，Archivo 英文/数字，IBM Plex Mono 标签编号。 -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/smiley-sans@5.2.2/index.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css" />
+    <!-- 霞鹜文楷只用在下半页的「漫长的生活」，异步加载不阻塞首屏 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css" /></noscript>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo@5.2.5/400.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo@5.2.5/500.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo@5.2.5/700.css" />
@@ -437,6 +439,18 @@
         background: #ffffff; padding: 8px;
       }
       .qq-embed iframe { display: block; width: 100%; height: 92px; border: 0; border-radius: 8px; background: #ffffff; }
+      .qq-embed iframe[hidden] { display: none; }
+      /* 播放器懒加载占位：与 iframe 同高，滚动到音乐区或点它才真正载入 */
+      .qq-placeholder {
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        width: 100%; height: 92px; padding: 0; border: 0; border-radius: 8px;
+        background: var(--tint); color: var(--muted);
+        font-size: 14px; font-weight: 500; line-height: 1.4;
+        transition: color 200ms var(--ease), background-color 200ms var(--ease);
+      }
+      .qq-placeholder:hover { color: var(--cobalt); background: #e9eeff; }
+      .qq-placeholder .icon { width: 20px; height: 20px; color: var(--cobalt); flex: none; }
+      .qq-placeholder[hidden] { display: none; }
       .controls { display: flex; align-items: center; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
       .ctrl-btn {
         width: 48px; height: 48px; padding: 0; border-radius: 50%;
@@ -766,6 +780,9 @@
         transition: grid-template-rows 450ms var(--ease), visibility 0s linear 450ms;
       }
       .js .ll-group:not(.is-open) .ll-panel-inner { padding-top: 0; padding-bottom: 0; }
+      /* 折叠分组跳过渲染（JS 在收起动画结束后挂 .ll-skipped，展开时摘掉）：
+         几十张卡片不参与布局绘制，首屏和滚动都轻。无 JS 时不生效，内容全可见。 */
+      .js .ll-panel.ll-skipped { content-visibility: hidden; }
       .ll-panel-inner { transition: padding 450ms var(--ease); }
 
       /* 条目卡片紧凑化（所有长列表板块） */
@@ -923,7 +940,7 @@
         .track-row .t-dur { display: none; }
         .track-ext { min-height: 34px; padding: 6px 10px; margin-right: 6px; font-size: 12px; }
         .track-ext .icon { width: 12px; height: 12px; }
-        .qq-embed iframe { height: 96px; }
+        .qq-embed iframe, .qq-placeholder { height: 96px; }
         .now-ext { margin-left: 0; }
         .track-row .t-mood { display: none; }
         .about-grid { grid-template-columns: 1fr; gap: 24px; }
@@ -1476,15 +1493,27 @@
             <span class="sec-no">02</span>
             <h2>折腾手记</h2>
             <span class="rule" aria-hidden="true"></span>
-            <span class="note">平时折腾 AI 的记录和好网站，装了什么、怎么用、踩了什么坑。更新于 2026-12-18</span>
+            <span class="note">平时折腾 AI 的记录和好网站，装了什么、怎么用、踩了什么坑。更新于 2026-12-19</span>
           </div>
           <div data-ll-toolbar></div>
           <div class="ll-group is-open" data-ll-group="muse" data-ll-label="Muse 心得" id="tute-muse">
-            <h3 class="ll-group-head"><button class="ll-toggle" id="tute-toggle-muse" type="button" aria-expanded="true" aria-controls="tute-panel-muse"><span class="ll-group-no" aria-hidden="true">01</span><span class="ll-group-name">Muse 心得</span><span class="ll-count">6 条</span><span class="ll-chevron" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button></h3>
+            <h3 class="ll-group-head"><button class="ll-toggle" id="tute-toggle-muse" type="button" aria-expanded="true" aria-controls="tute-panel-muse"><span class="ll-group-no" aria-hidden="true">01</span><span class="ll-group-name">Muse 心得</span><span class="ll-count">8 条</span><span class="ll-chevron" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button></h3>
             <div class="ll-panel" id="tute-panel-muse" role="region" aria-labelledby="tute-toggle-muse">
               <div class="ll-panel-inner">
           <div class="cards">
             <article class="card tute-card reveal" data-ll-item style="--d:0s">
+              <span class="tute-cat">Muse 心得</span>
+              <h3>免费出口满编 10 条</h3>
+              <p class="tute-note">巡逻升级后空槽轮换补齐，免费出口满编 10 条</p>
+              <p class="tute-how"><b>怎么用</b>信誉门宁缺毋滥，深夜重筛、国家轮换，慢线测速淘汰</p>
+            </article>
+            <article class="card tute-card reveal" data-ll-item style="--d:0.06s">
+              <span class="tute-cat">Muse 心得</span>
+              <h3>看板 11 并 7：资料去耦合</h3>
+              <p class="tute-note">看板从 11 个并到 7 个，合并后打开更快、找东西不迷路</p>
+              <p class="tute-how"><b>怎么用</b>每类资料只有一个主存放处：情报只记情报、领到转账号记录、汇总只读不双写</p>
+            </article>
+            <article class="card tute-card reveal" data-ll-item style="--d:0.12s">
               <span class="tute-cat">Muse 心得</span>
               <h3>免费出口巡逻升级三招</h3>
               <p class="tute-note">加密巡逻频率补线更快；某国连续筛不到就轮换未覆盖国家；重筛挑目标国当地深夜，命中率更高</p>
@@ -1526,7 +1555,7 @@
           </div>
           <div class="ll-group" data-ll-group="skills" data-ll-label="技能推荐" id="tute-skills">
             <h3 class="ll-group-head"><button class="ll-toggle" id="tute-toggle-skills" type="button" aria-expanded="true" aria-controls="tute-panel-skills"><span class="ll-group-no" aria-hidden="true">02</span><span class="ll-group-name">技能推荐</span><span class="ll-count">7 条</span><span class="ll-chevron" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button></h3>
-            <div class="ll-panel" id="tute-panel-skills" role="region" aria-labelledby="tute-toggle-skills">
+            <div class="ll-panel ll-skipped" id="tute-panel-skills" role="region" aria-labelledby="tute-toggle-skills">
               <div class="ll-panel-inner">
           <div class="cards">
             <article class="card tute-card reveal" data-ll-item style="--d:0s">
@@ -1576,11 +1605,17 @@
             </div>
           </div>
           <div class="ll-group" data-ll-group="build" data-ll-label="建站教程" id="tute-build">
-            <h3 class="ll-group-head"><button class="ll-toggle" id="tute-toggle-build" type="button" aria-expanded="true" aria-controls="tute-panel-build"><span class="ll-group-no" aria-hidden="true">03</span><span class="ll-group-name">建站教程</span><span class="ll-count">7 条</span><span class="ll-chevron" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button></h3>
-            <div class="ll-panel" id="tute-panel-build" role="region" aria-labelledby="tute-toggle-build">
+            <h3 class="ll-group-head"><button class="ll-toggle" id="tute-toggle-build" type="button" aria-expanded="true" aria-controls="tute-panel-build"><span class="ll-group-no" aria-hidden="true">03</span><span class="ll-group-name">建站教程</span><span class="ll-count">8 条</span><span class="ll-chevron" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button></h3>
+            <div class="ll-panel ll-skipped" id="tute-panel-build" role="region" aria-labelledby="tute-toggle-build">
               <div class="ll-panel-inner">
           <div class="cards">
             <article class="card tute-card reveal" data-ll-item style="--d:0s">
+              <span class="tute-cat cat-build">建站教程</span>
+              <h3>免费域名粮仓盘点</h3>
+              <p class="tute-note">12 个免费域名收仓后按续期规则分档管理：免费续期、签到攒币续、无续费无 SLA</p>
+              <p class="tute-how"><b>怎么用</b>到期提醒统一台账，囤粮也要记保质期</p>
+            </article>
+            <article class="card tute-card reveal" data-ll-item style="--d:0.06s">
               <span class="tute-cat cat-build">建站教程</span>
               <h3>免费域名一批到手：12 个</h3>
               <p class="tute-note">DNSHE 领满 7 个（到期前 180 天内免费续期）、FreeDNS.my 3 个、FurryDNS 1 个（每日签到攒 Boxes 兑换、续期更便宜）、KataBump 1 个（.kdns.fr，官网称无续费、无 SLA）；没领到的：Northwest 风控、Ola.cv 收费、DigitalPlat 要法定姓名电话</p>
@@ -1628,7 +1663,7 @@
           </div>
           <div class="ll-group" data-ll-group="sites" data-ll-label="好网站" id="tute-sites">
             <h3 class="ll-group-head"><button class="ll-toggle" id="tute-toggle-sites" type="button" aria-expanded="true" aria-controls="tute-panel-sites"><span class="ll-group-no" aria-hidden="true">04</span><span class="ll-group-name">好网站</span><span class="ll-count">20 条</span><span class="ll-chevron" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button></h3>
-            <div class="ll-panel" id="tute-panel-sites" role="region" aria-labelledby="tute-toggle-sites">
+            <div class="ll-panel ll-skipped" id="tute-panel-sites" role="region" aria-labelledby="tute-toggle-sites">
               <div class="ll-panel-inner">
           <div class="cards">
             <a class="card tute-card reveal" data-ll-item style="--d:0s" href="https://linux.do" target="_blank" rel="noopener" aria-label="直达网站：LINUX DO，中文 AI 圈前沿，福利和工具消息最快（新窗口）">
@@ -1904,7 +1939,7 @@
                 <div class="disc-wrap" aria-hidden="true"><div class="disc"></div></div>
                 <div class="cover-wrap">
                   <svg class="cover-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                  <img class="cover-img" id="coverImg" src="https://y.gtimg.cn/music/photo_new/T002R300x300M000000VxGXz1nl6H9.jpg" alt="专辑《You're The Only One》封面" width="200" height="200" decoding="async" />
+                  <img class="cover-img" id="coverImg" src="https://y.gtimg.cn/music/photo_new/T002R300x300M000000VxGXz1nl6H9.jpg" alt="专辑《You're The Only One》封面" width="200" height="200" loading="lazy" decoding="async" />
                   <span class="cover-badge" id="coverBadge">No.01</span>
                 </div>
               </div>
@@ -1916,16 +1951,26 @@
                 <p class="track-meta" id="trackMeta">专辑《You're The Only One》 <span class="dot-sep">·</span> 4:50</p>
 
                 <div class="qq-embed">
+                  <!-- QQ 播放器懒加载：先不给 iframe src，滚动到音乐区或点占位/切歌时由 JS 载入 -->
+                  <button class="qq-placeholder" id="qqPlaceholder" type="button" aria-label="载入 QQ 音乐播放器">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                    点此载入 QQ 音乐播放器
+                  </button>
                   <iframe
                     id="qqFrame"
                     title="QQ 音乐官方播放器：多得他 — 王菲"
-                    src="https://i.y.qq.com/n2/m/outchain/player/index.html?songid=1231417&amp;songtype=0"
                     width="100%"
                     height="92"
                     frameborder="0"
                     allow="autoplay; encrypted-media"
                     allowfullscreen
+                    loading="lazy"
+                    hidden
                   ></iframe>
+                  <noscript>
+                    <style>.qq-placeholder { display: none; }</style>
+                    <iframe title="QQ 音乐官方播放器：多得他 — 王菲" src="https://i.y.qq.com/n2/m/outchain/player/index.html?songid=1231417&amp;songtype=0" width="100%" height="92" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                  </noscript>
                 </div>
 
                 <div class="controls">
@@ -1954,7 +1999,7 @@
             <span class="sec-no">06</span>
             <h2>福利</h2>
             <span class="rule" aria-hidden="true"></span>
-            <span class="note">平时巡到的免费福利，公开信息整理，领取前以官网为准，更新于 2026-12-18</span>
+            <span class="note">平时巡到的免费福利，公开信息整理，领取前以官网为准，更新于 2026-12-19</span>
           </div>
           <div data-ll-toolbar></div>
           <div class="ll-group is-open" data-ll-group="welfare-all" data-ll-label="全部福利" id="welfare-all">
@@ -1962,11 +2007,11 @@
             <div class="ll-panel" id="ll-panel-welfare" role="region" aria-labelledby="ll-toggle-welfare">
               <div class="ll-panel-inner">
           <div class="cards">
-            <a class="card welfare-card reveal" data-ll-item data-ll-cat="工具" style="--d:0s" href="https://linux.do/t/topic/3382891" target="_blank" rel="noopener" aria-label="直达领取：智谱 GLM Coding Plan 7天体验卡（12-18 当天），7天 AI 编程体验卡，支持 GLM-5.4，分享链接可能已被领（2026-12-18 发现，当天领最稳）（新窗口）">
-              <span class="welfare-cat cat-server">工具</span>
-              <h3>智谱 GLM Coding Plan 7天体验卡（12-18 当天）</h3>
-              <p class="welfare-benefit">7天 AI 编程体验卡，支持 GLM-5.4，分享链接可能已被领（2026-12-18 发现，当天领最稳）</p>
-              <p class="welfare-how">领取：到原帖获取体验卡链接，登录智谱账号领取后在控制台确认生效，是否已被领以领取页为准</p>
+            <a class="card welfare-card reveal" data-ll-item data-ll-cat="云服务" style="--d:0s" href="https://modelscope.cn" target="_blank" rel="noopener" aria-label="直达领取：魔搭×AMD 开发者激励，AMD 100 积分 + 免费 GPU 约 36 小时（2026-12-19 发现）（新窗口）">
+              <span class="welfare-cat cat-server">云服务</span>
+              <h3>魔搭×AMD 开发者激励</h3>
+              <p class="welfare-benefit">AMD 100 积分 + 免费 GPU 约 36 小时（2026-12-19 发现）</p>
+              <p class="welfare-how">领取：注册魔搭 → Notebook 点 AMD 激励计划横幅 → AMD 开发者网站授权完善资料 → 回魔搭选 AMD 实例</p>
               <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
             </a>
             <a class="card welfare-card reveal" data-ll-item data-ll-cat="工具" style="--d:0.06s" href="https://maas.antdigital.com/" target="_blank" rel="noopener" aria-label="直达领取：蚂蚁数科 DTMaaS，注册领 1000 Credits，邀请每人另得 2000、上限 20000；模型含 DeepSeek V4.1 Flash、Kimi、GLM 等（帖内口径，2026-12-18 发现）（新窗口）">
@@ -2180,7 +2225,7 @@
             <span class="note">填个昵称就能留言，路过打个招呼吧</span>
           </div>
           <div class="guestbook reveal" style="--d:0.06s">
-<link rel="stylesheet" href="https://unpkg.com/@waline/client@3.17.0/dist/waline.css" />
+            <!-- Waline 懒加载：CSS+JS 滚动到留言板附近才下载，打开页面不拉 -->
             <div id="waline"></div>
             <p class="waline-loading" id="walineLoading" role="status" hidden>留言板加载中…</p>
             <div class="waline-fallback" id="walineFallback" hidden>
@@ -2208,6 +2253,7 @@
                   placeholder: '路过打个招呼吧'
                 };
                 var WALINE_SRC = 'https://unpkg.com/@waline/client@3.17.0/dist/waline.umd.js';
+                var WALINE_CSS = 'https://unpkg.com/@waline/client@3.17.0/dist/waline.css';
                 var RENDER_TIMEOUT = 8000;
 
                 var walineEl = document.getElementById('waline');
@@ -2218,6 +2264,11 @@
                 var renderTimer = null;
                 var renderObserver = null;
                 var attemptStartedAt = 0;
+                /* 懒加载状态：CSS/JS 都到位才 init；guestbookInView 控制轮询 */
+                var cssState = 'idle'; /* idle | loading | done | failed */
+                var jsReady = false;
+                var pendingInit = false;
+                var guestbookInView = false;
 
                 function isRendered() {
                   return !!(walineEl && walineEl.querySelector('[class*="wl-"]'));
@@ -2277,22 +2328,48 @@
                   return true;
                 }
 
+                /* CSS 与 JS 并行下载，都到位（CSS 失败不阻塞）才 init，避免无样式闪烁 */
+                function maybeInit() {
+                  if (pendingInit && jsReady && cssState !== 'loading') {
+                    pendingInit = false;
+                    showLoading();
+                    initWaline();
+                  }
+                }
+
+                function loadWalineCss(isRetry) {
+                  if (cssState === 'done' || cssState === 'loading') return;
+                  cssState = 'loading';
+                  var link = document.createElement('link');
+                  link.rel = 'stylesheet';
+                  link.href = WALINE_CSS + (isRetry ? ('?retry=' + Date.now()) : '');
+                  link.onload = function () { cssState = 'done'; maybeInit(); };
+                  link.onerror = function () { cssState = 'failed'; maybeInit(); };
+                  document.head.appendChild(link);
+                  /* CSS 请求挂住时不无限等：4 秒后先 init，样式到了会自动套上 */
+                  setTimeout(function () {
+                    if (cssState === 'loading') { cssState = 'failed'; maybeInit(); }
+                  }, 4000);
+                }
+
                 function loadWalineScript(isRetry) {
-                  showLoading();
-                  watchRender();
                   var script = document.createElement('script');
                   script.src = WALINE_SRC + (isRetry ? ('?retry=' + Date.now()) : '');
                   script.async = true;
-                  script.onload = function () { showLoading(); initWaline(); };
-                  script.onerror = function () { showFallback(); };
+                  script.onload = function () { jsReady = true; maybeInit(); };
+                  script.onerror = function () { pendingInit = false; showFallback(); };
                   document.body.appendChild(script);
                 }
 
                 function startAttempt(isRetry) {
                   attemptStartedAt = Date.now();
                   showLoading();
+                  watchRender();
+                  pendingInit = true;
+                  loadWalineCss(isRetry);
                   if (typeof Waline !== 'undefined' && Waline && typeof Waline.init === 'function') {
-                    initWaline();
+                    jsReady = true;
+                    maybeInit();
                   } else {
                     loadWalineScript(isRetry);
                   }
@@ -2376,6 +2453,8 @@
 
                 function poll() {
                   if (polling) return;
+                  /* 留言板不在可视区附近时不轮询，滚回来立刻补一轮 */
+                  if (!guestbookInView) return;
                   if (document.visibilityState !== 'visible') return;
                   polling = true;
                   fetchCount()
@@ -2404,7 +2483,33 @@
                   setInterval(poll, 8000);
                 }
 
-                startAttempt(false);
+                /* 懒加载触发：滚动到留言板附近（提前 800px）才下载 Waline；
+                   点导航/侧栏「去留言」跳过来同样触发。无 IO 时直接加载。 */
+                var started = false;
+                function startOnce() {
+                  if (started) return;
+                  started = true;
+                  startAttempt(false);
+                }
+                var guestbookSection = document.getElementById('guestbook');
+                if ('IntersectionObserver' in window && guestbookSection) {
+                  var loadIO = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (e) {
+                      if (e.isIntersecting) { loadIO.disconnect(); startOnce(); }
+                    });
+                  }, { rootMargin: '800px 0px' });
+                  loadIO.observe(guestbookSection);
+                  var viewIO = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (e) {
+                      guestbookInView = e.isIntersecting;
+                      if (guestbookInView && pollingStarted) poll();
+                    });
+                  }, { rootMargin: '200px 0px' });
+                  viewIO.observe(guestbookSection);
+                } else {
+                  guestbookInView = true;
+                  startOnce();
+                }
               })();
             </script>
           </div>
@@ -2479,7 +2584,11 @@
               if (e.isIntersecting) { e.target.classList.add("in"); revealIO.unobserve(e.target); }
             });
           }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-          revealEls.forEach(function (el) { if (!el.classList.contains("in")) revealIO.observe(el); });
+          revealEls.forEach(function (el) {
+            /* 长列表折叠组里的卡片不挂观察器：展开即见，少几十个观察目标 */
+            if (el.closest && el.closest(".ll-panel")) { el.classList.add("in"); return; }
+            if (!el.classList.contains("in")) revealIO.observe(el);
+          });
         } else {
           revealEls.forEach(function (el) { el.classList.add("in"); });
         }
@@ -2624,6 +2733,17 @@
                 g.el.classList.toggle("is-open", open);
                 if (g.btn) g.btn.setAttribute("aria-expanded", open ? "true" : "false");
                 if (g.panel && "inert" in g.panel) g.panel.inert = !open;
+                /* 折叠组跳过渲染：展开立刻摘掉，收起等动画结束再挂 */
+                if (g.panel) {
+                  if (g.skipTimer) { clearTimeout(g.skipTimer); g.skipTimer = null; }
+                  if (open) {
+                    g.panel.classList.remove("ll-skipped");
+                  } else if (!g.panel.classList.contains("ll-skipped")) {
+                    g.skipTimer = setTimeout(function () {
+                      if (!openSet[g.key]) g.panel.classList.add("ll-skipped");
+                    }, 480);
+                  }
+                }
               });
               chips.forEach(function (chip) {
                 var active = chip.dataset.filter === filter;
@@ -2822,6 +2942,8 @@
         var metaEl = document.getElementById("trackMeta");
         var nowState = document.getElementById("nowState");
         var frame = document.getElementById("qqFrame");
+        var qqPlaceholder = document.getElementById("qqPlaceholder");
+        var playerActivated = false;
         var nowExt = document.getElementById("nowExt");
         var coverImg = document.getElementById("coverImg");
         var coverBadge = document.getElementById("coverBadge");
@@ -2856,6 +2978,29 @@
         function detailUrl(t) {
           return "https://y.qq.com/n/ryqq_v2/songDetail/" + t.songmid;
         }
+        /* QQ 播放器懒加载：滚动到音乐区附近、点占位或切歌时才给 iframe src，
+           打开页面不拉 QQ 的播放器。激活前切歌只更新界面，激活时载当前曲。 */
+        function activatePlayer() {
+          if (playerActivated) return;
+          playerActivated = true;
+          if (qqPlaceholder) qqPlaceholder.hidden = true;
+          frame.hidden = false;
+          frame.setAttribute("src", embedUrl(tracks[current]));
+        }
+
+        /* 歌单封面图按需加载：行滚进歌单可视区附近才给 src，不一次拉 31 张 */
+        var thumbIO = null;
+        if ("IntersectionObserver" in window && rowsWrap) {
+          thumbIO = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) {
+                var img = e.target;
+                thumbIO.unobserve(img);
+                if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
+              }
+            });
+          }, { root: rowsWrap, rootMargin: "240px 0px" });
+        }
 
         /* playlist rows: 主按钮载入官方播放器，行尾「QQ 全曲」按钮去 QQ 音乐歌曲页 */
         var rowEls = tracks.map(function (t, i) {
@@ -2880,8 +3025,9 @@
           main.querySelector(".t-mood").textContent = t.mood;
           var thumbImg = main.querySelector(".track-thumb img");
           thumbImg.addEventListener("error", function () { thumbImg.style.display = "none"; });
-          thumbImg.src = coverUrl(t);
-          main.addEventListener("click", function () { load(i, false, true); });
+          if (thumbIO) { thumbImg.dataset.src = coverUrl(t); thumbIO.observe(thumbImg); }
+          else { thumbImg.src = coverUrl(t); }
+          main.addEventListener("click", function () { load(i, false, true); activatePlayer(); });
 
           var ext = document.createElement("a");
           ext.className = "track-ext";
@@ -2941,9 +3087,11 @@
             coverImg.classList.remove("fading");
           }
           nowExt.href = detailUrl(t);
-          var url = embedUrl(t);
-          if (frame.getAttribute("src") !== url) {
-            frame.setAttribute("src", url);
+          if (playerActivated) {
+            var url = embedUrl(t);
+            if (frame.getAttribute("src") !== url) {
+              frame.setAttribute("src", url);
+            }
           }
           frame.title = "QQ 音乐官方播放器：" + t.title + " — " + t.sub;
           rowEls.forEach(function (r, j) {
@@ -2976,14 +3124,29 @@
         stripBtns.forEach(function (btn) {
           var img = btn.querySelector("img");
           if (img) img.addEventListener("error", function () { btn.style.background = "var(--tint)"; img.style.display = "none"; });
-          btn.addEventListener("click", function () { load(parseInt(btn.dataset.track, 10), true, true); });
+          btn.addEventListener("click", function () { load(parseInt(btn.dataset.track, 10), true, true); activatePlayer(); });
         });
 
         load.coverToken = 0;
-        document.getElementById("nextBtn").addEventListener("click", function () { load(current + 1, true, true); });
-        document.getElementById("prevBtn").addEventListener("click", function () { load(current - 1, true, true); });
+        document.getElementById("nextBtn").addEventListener("click", function () { load(current + 1, true, true); activatePlayer(); });
+        document.getElementById("prevBtn").addEventListener("click", function () { load(current - 1, true, true); activatePlayer(); });
+        if (qqPlaceholder) qqPlaceholder.addEventListener("click", activatePlayer);
 
         load(0, false);
+
+        /* 滚动到音乐区附近（提前 600px）自动载入播放器；无 IO 时空闲再载 */
+        if ("IntersectionObserver" in window && player) {
+          var playerIO = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) { playerIO.disconnect(); activatePlayer(); }
+            });
+          }, { rootMargin: "600px 0px" });
+          playerIO.observe(player);
+        } else if ("requestIdleCallback" in window) {
+          requestIdleCallback(activatePlayer, { timeout: 3000 });
+        } else {
+          setTimeout(activatePlayer, 1500);
+        }
       })();
     </script>
   </body>
