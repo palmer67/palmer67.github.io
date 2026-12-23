@@ -21,23 +21,37 @@
     <meta name="twitter:description" content="HAMSTER.EXE — 仓鼠囤粮作战本部。工具、折腾手记、工作、随笔、音乐和生活。独立开发者，做小工具，记点日常。" />
     <meta name="twitter:image" content="https://mcwml.wwxx.uk/og.png" />
     <title>HAMSTER.EXE</title>
-    <!-- 字体走 jsdelivr（大陆可达，构建时逐条实测 200），每份 CSS 自带
+    <!-- 字体走 jsdelivr（大陆可达，逐条实测 200），每份 CSS 自带
          font-display: swap；加载不到时回退苹方/雅黑/楷体，版式不塌。
-         得意黑 Smiley Sans 做中文标题，霞鹜文楷只点缀生活记录，
-         思源黑体正文，Archivo 英文/数字，IBM Plex Mono 标签编号。 -->
+         首屏关键字体只留小子集同步加载：得意黑（中文标题，CSS 约 0.3KB）、
+         Archivo / IBM Plex Mono 只取 latin 子集（英文/数字/标签，每份约 0.3KB）。
+         思源黑体每字重 CSS 约 105KB（unicode-range 切片表）、霞鹜文楷只点缀
+         下半页生活记录，两者都异步加载不阻塞首屏——正文先用系统字体绘制，
+         字体到达后再 swap 替换。 -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <!-- 封面图域名提前建连；QQ 播放器/Waline 滚动到附近才加载，只预解析 DNS -->
+    <link rel="preconnect" href="https://y.gtimg.cn" crossorigin />
+    <link rel="dns-prefetch" href="https://i.y.qq.com" />
+    <link rel="dns-prefetch" href="https://unpkg.com" />
+    <link rel="dns-prefetch" href="https://waline.cmd413596255.workers.dev" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/smiley-sans@5.2.2/index.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo@5.2.5/latin-400.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo@5.2.5/latin-500.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo@5.2.5/latin-700.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.2.5/latin-500.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.2.5/latin-700.css" />
+    <!-- 思源黑体正文：异步加载，系统字体（苹方/雅黑）先绘 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/400.css" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/500.css" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/700.css" media="print" onload="this.media='all'" />
+    <noscript>
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/400.css" />
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/500.css" />
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/700.css" />
+    </noscript>
     <!-- 霞鹜文楷只用在下半页的「漫长的生活」，异步加载不阻塞首屏 -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css" media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css" /></noscript>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo@5.2.5/400.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo@5.2.5/500.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo@5.2.5/700.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/400.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/500.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/700.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.2.5/500.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.2.5/700.css" />
     <style>
       :root {
         color-scheme: light;
@@ -1366,6 +1380,94 @@
         #work::after { background-size: 200px 200px; }
         #guestbook::after { background-size: 230px 230px; }
       }
+
+      /* ============================================================
+         全量优化层：软件级层级统一（圆角/阴影/悬停上浮/按压反馈）、
+         骨架与加载态、歌单高度预留防跳动、超宽屏继续铺满。
+         品牌色/浮雕水印/内容不变，只收口交互与占位。
+         ============================================================ */
+      :root {
+        --r-card: 14px;
+        --r-panel: 16px;
+        --shadow-card: inset 0 1px 0 #ffffff, 0 1px 3px rgba(16, 24, 40, 0.05);
+        --shadow-lift: inset 0 1px 0 #ffffff, 0 18px 34px -18px rgba(43, 75, 255, 0.28);
+        --shadow-panel: inset 0 1px 0 #ffffff, 0 24px 48px -32px rgba(16, 24, 40, 0.28);
+      }
+      .card, .about-card { border-radius: var(--r-card); box-shadow: var(--shadow-card); }
+      .card:hover, .about-card:hover { box-shadow: var(--shadow-lift); }
+      .player, .guestbook { border-radius: var(--r-panel); box-shadow: var(--shadow-panel); }
+      .ll-toggle { border-radius: var(--r-card); box-shadow: var(--shadow-card);
+        transition: border-color 200ms var(--ease), background-color 200ms var(--ease), transform 220ms var(--ease), box-shadow 220ms var(--ease); }
+      .ll-toggle:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+      .ll-chip { transition: background-color 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease), transform 200ms var(--ease), box-shadow 200ms var(--ease); }
+      .ll-chip:hover { transform: translateY(-1px); box-shadow: 0 10px 20px -14px rgba(43, 75, 255, 0.45); }
+      .copy-btn { transition: border-color 200ms var(--ease), color 200ms var(--ease), transform 200ms var(--ease); }
+      .copy-btn:hover { transform: translateY(-1px); }
+      .back-top { transition: background-color 200ms var(--ease), color 200ms var(--ease), border-color 200ms var(--ease), transform 200ms var(--ease); }
+      .back-top:hover { transform: translateY(-2px); }
+      .ll-empty-clear { transition: background-color 200ms var(--ease), color 200ms var(--ease), transform 200ms var(--ease); }
+      .ll-empty-clear:hover { transform: translateY(-1px); }
+      /* 按压反馈：可点元素统一回落 */
+      .btn:active, .ll-chip:active, .ll-toggle:active, .copy-btn:active,
+      .ll-empty-clear:active, .waline-retry:active, a.welfare-card:active,
+      a.tute-card:active, .cover-strip button:active { transform: translateY(0) scale(0.99); }
+      .card:active { transform: translateY(-1px); }
+
+      /* 骨架屏：钴蓝淡洗微光，形状贴合真实条目（歌单行/留言行） */
+      .skel {
+        display: block; border-radius: 8px;
+        background: linear-gradient(100deg, #eef1f8 40%, #e2e9ff 50%, #eef1f8 60%);
+        background-size: 200% 100%;
+        animation: skel-shimmer 1.6s ease-in-out infinite;
+      }
+      @keyframes skel-shimmer { from { background-position: 120% 0; } to { background-position: -80% 0; } }
+      .skel-row {
+        display: flex; align-items: center; gap: 14px;
+        min-height: 64px; padding: 12px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .skel-thumb { width: 40px; height: 40px; flex: none; border-radius: 8px; }
+      .skel-lines { display: grid; gap: 8px; flex: 1; min-width: 0; }
+      .skel-line { height: 13px; border-radius: 99px; }
+      .skel-line.w35 { width: 35%; } .skel-line.w40 { width: 40%; }
+      .skel-line.w60 { width: 60%; } .skel-line.w65 { width: 65%; } .skel-line.w85 { width: 85%; }
+      .playlist-noscript { margin: 0; padding: 20px 4px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+      /* 歌单高度预留：骨架→真实行同高，下方板块不跳动 */
+      #playlistRows { min-height: 576px; }
+      @media (max-width: 640px) { #playlistRows { min-height: 512px; } }
+      @media (min-width: 1024px) { #playlistRows { min-height: 652px; } }
+
+      /* Waline 加载骨架：头像+三行，文案在下 */
+      .waline-loading {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 16px;
+        padding: 28px 4px; text-align: left;
+      }
+      .skel-avatar { width: 44px; height: 44px; flex: none; border-radius: 50%; }
+      .waline-skel-lines { display: grid; gap: 9px; flex: 1; min-width: 180px; }
+      .waline-loading-text { flex-basis: 100%; text-align: center; }
+
+      /* QQ 播放器加载态：占位禁用+转圈，iframe load 后切换 */
+      .qq-placeholder.is-loading { cursor: progress; color: var(--cobalt); background: #e9eeff; }
+      .qq-placeholder.is-loading .icon { animation: qq-spin 0.9s linear infinite; }
+      @keyframes qq-spin { to { transform: rotate(360deg); } }
+
+      /* 封面未到时容器微光占位，图到即覆盖（不改布局） */
+      .cover-wrap, .cover-strip button {
+        background: linear-gradient(100deg, var(--tint) 40%, #e2e9ff 50%, var(--tint) 60%);
+        background-size: 200% 100%;
+        animation: skel-shimmer 1.8s ease-in-out infinite;
+      }
+
+      /* 超宽屏继续铺满：内容列与左右栏同步加宽，不留大片空白 */
+      @media (min-width: 1800px) {
+        .wrap { max-width: 1720px; padding: 0 56px; }
+        .layout { grid-template-columns: 212px minmax(0, 1fr) 300px; gap: 64px; }
+        .cards { gap: 22px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .skel, .cover-wrap, .cover-strip button, .qq-placeholder.is-loading .icon { animation: none; }
+        .ll-toggle:hover, .ll-chip:hover, .copy-btn:hover, .back-top:hover, .ll-empty-clear:hover { transform: none; }
+      }
     </style>
     <script>
       /* reveal 兜底：先标记 js 以启用滚动动画；若主脚本 3 秒内没接管
@@ -1439,13 +1541,13 @@
         </div>
           </div>
           <a class="hero-visual" href="#music" aria-label="去音乐区听歌单精选">
-            <img class="hv-1" src="https://y.gtimg.cn/music/photo_new/T002R300x300M000000VxGXz1nl6H9.jpg" alt="" width="188" height="188" decoding="async" />
+            <img class="hv-1" src="https://y.gtimg.cn/music/photo_new/T002R300x300M000000VxGXz1nl6H9.jpg" alt="" width="188" height="188" loading="lazy" decoding="async" />
             <img class="hv-2" src="https://y.gtimg.cn/music/photo_new/T002R300x300M000002ndOqx3jttI1.jpg" alt="" width="142" height="142" loading="lazy" decoding="async" />
             <img class="hv-3" src="https://y.gtimg.cn/music/photo_new/T002R300x300M000003c0yIw2mAiMQ.jpg" alt="" width="118" height="118" loading="lazy" decoding="async" />
             <span class="hv-cap">歌单精选 · 31 首 ↓</span>
           </a>
         </div>
-        <p class="hero-meta"><span>上线 <b>2026-12-15</b></span><span class="sep">·</span><span><b>31</b> 首歌</span><span class="sep">·</span><span><b>21</b> 条福利</span><span class="sep">·</span><span>留言板开放</span></p>
+        <p class="hero-meta"><span>上线 <b>2026-12-15</b></span><span class="sep">·</span><span><b>31</b> 首歌</span><span class="sep">·</span><span><b>39</b> 条福利</span><span class="sep">·</span><span>留言板开放</span></p>
         <p class="now-line"><span class="now-key">NOW</span>现在 — 写代码 · 听李佳隆 · 偶尔更新，想到什么写什么</p>
       </header>
 
@@ -2009,7 +2111,7 @@
                   <!-- QQ 播放器懒加载：先不给 iframe src，滚动到音乐区或点占位/切歌时由 JS 载入 -->
                   <button class="qq-placeholder" id="qqPlaceholder" type="button" aria-label="载入 QQ 音乐播放器">
                     <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
-                    点此载入 QQ 音乐播放器
+                    <span id="qqPlaceholderText">点此载入 QQ 音乐播放器</span>
                   </button>
                   <iframe
                     id="qqFrame"
@@ -2042,7 +2144,7 @@
                 <a class="replace-note" href="https://y.qq.com/n/ryqq_v2/playlist/7884376306" target="_blank" rel="noopener">完整歌单（320 首）<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
               </div>
               <p class="playlist-note">31 首 · 点歌切歌</p>
-              <div id="playlistRows"></div>
+              <div id="playlistRows" aria-busy="true"><div class="skel-row" aria-hidden="true"><span class="skel skel-thumb"></span><span class="skel-lines"><span class="skel skel-line w60"></span><span class="skel skel-line w35"></span></span></div><div class="skel-row" aria-hidden="true"><span class="skel skel-thumb"></span><span class="skel-lines"><span class="skel skel-line w60"></span><span class="skel skel-line w35"></span></span></div><div class="skel-row" aria-hidden="true"><span class="skel skel-thumb"></span><span class="skel-lines"><span class="skel skel-line w60"></span><span class="skel skel-line w35"></span></span></div><div class="skel-row" aria-hidden="true"><span class="skel skel-thumb"></span><span class="skel-lines"><span class="skel skel-line w60"></span><span class="skel skel-line w35"></span></span></div><div class="skel-row" aria-hidden="true"><span class="skel skel-thumb"></span><span class="skel-lines"><span class="skel skel-line w60"></span><span class="skel skel-line w35"></span></span></div><div class="skel-row" aria-hidden="true"><span class="skel skel-thumb"></span><span class="skel-lines"><span class="skel skel-line w60"></span><span class="skel skel-line w35"></span></span></div><noscript><style>#playlistRows{min-height:0}.skel-row{display:none}</style><p class="playlist-noscript">歌单需要启用 JavaScript 才能显示，也可以点上方「完整歌单」去 QQ 音乐听。</p></noscript></div>
             </div>
           </div>
         </section>
@@ -2054,14 +2156,42 @@
             <span class="sec-no">06</span>
             <h2>福利</h2>
             <span class="rule" aria-hidden="true"></span>
-            <span class="note">平时巡到的免费福利，公开信息整理，领取前以官网为准，更新于 2026-12-22</span>
+            <span class="note">平时巡到的免费福利，公开信息整理，领取前以官网为准，更新于 2026-12-23</span>
           </div>
           <div data-ll-toolbar></div>
           <div class="ll-group is-open" data-ll-group="welfare-all" data-ll-label="全部福利" id="welfare-all">
-            <h3 class="ll-group-head"><button class="ll-toggle" id="ll-toggle-welfare" type="button" aria-expanded="true" aria-controls="ll-panel-welfare"><span class="ll-group-name">全部福利</span><span class="ll-count">35 条</span><span class="ll-chevron" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button></h3>
+            <h3 class="ll-group-head"><button class="ll-toggle" id="ll-toggle-welfare" type="button" aria-expanded="true" aria-controls="ll-panel-welfare"><span class="ll-group-name">全部福利</span><span class="ll-count">39 条</span><span class="ll-chevron" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button></h3>
             <div class="ll-panel" id="ll-panel-welfare" role="region" aria-labelledby="ll-toggle-welfare">
               <div class="ll-panel-inner">
           <div class="cards">
+            <a class="card welfare-card reveal" data-ll-item data-ll-cat="生活" style="--d:0s" href="https://store.epicgames.com/en-US/free-games" target="_blank" rel="noopener" aria-label="直达领取：Epic 喜加一《抓抓地牢 Dungeon Clawler》免费入库（12月24日0点截止），节日神秘游戏第七款，0 元入库永久保留，北京时间 2026-12-24 00:00 截止换下一款（2026-12-23 发现）（新窗口）">
+              <span class="welfare-cat cat-life">生活</span>
+              <h3>Epic 喜加一《抓抓地牢 Dungeon Clawler》免费入库（12月24日0点截止）</h3>
+              <p class="welfare-benefit">节日神秘游戏第七款，0 元入库永久保留，北京时间 2026-12-24 00:00 截止换下一款（2026-12-23 发现）</p>
+              <p class="welfare-how">领取：打开 Epic 免费游戏页登录账号（领免费游戏需账号开启双重验证），找到 Dungeon Clawler 点 Get 获取 → 0 元下单确认，入库永久保留不用马上下载，今晚睡前领最稳。</p>
+              <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card welfare-card reveal" data-ll-item data-ll-cat="公益站" style="--d:0.06s" href="https://hollow.kz.ci/sign-up" target="_blank" rel="noopener" aria-label="直达领取：Hollow API 公益站：每日 $500 免费重置，注册给 500 额度、每日 $500 免费重置（00:00 UTC）；gpt-6.3-astra 在 Free 组走 /v1/responses，$90/24h 上限、3 RPM；另有 gpt-6.2/6.1-sol、6-luna 低价扣免费额（2026-12-23 发现，官网核实）（新窗口）">
+              <span class="welfare-cat">公益站</span>
+              <h3>Hollow API 公益站：每日 $500 免费重置</h3>
+              <p class="welfare-benefit">注册给 500 额度、每日 $500 免费重置（00:00 UTC）；gpt-6.3-astra 在 Free 组走 /v1/responses，$90/24h 上限、3 RPM；另有 gpt-6.2/6.1-sol、6-luna 低价扣免费额（2026-12-23 发现，官网核实）</p>
+              <p class="welfare-how">领取：打开 hollow.kz.ci/sign-up 用邮箱+密码注册（不绑卡不充值），登录后 Console → API Keys 建 Key，接口 hollow.kz.ci/v1（OpenAI 兼容）；Gold/Premium 模型要付费余额别碰。</p>
+              <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card welfare-card reveal" data-ll-item data-ll-cat="工具" style="--d:0.12s" href="https://luobi.18283745.xyz" target="_blank" rel="noopener" aria-label="直达领取：落笔：中文去 AI 味改写网页+API 免费开放，网页端和 API 免费、单次最多五万字；自研改写模型非通用聊天，API 每账号/Key 每分钟限次（帖内口径 5 次/分钟）（2026-12-23 发现）（新窗口）">
+              <span class="welfare-cat cat-server">工具</span>
+              <h3>落笔：中文去 AI 味改写网页+API 免费开放</h3>
+              <p class="welfare-benefit">网页端和 API 免费、单次最多五万字；自研改写模型非通用聊天，API 每账号/Key 每分钟限次（帖内口径 5 次/分钟）（2026-12-23 发现）</p>
+              <p class="welfare-how">领取：打开 luobi.18283745.xyz 免费注册/登录（支持邮箱与 LINUX DO 登录），网页直接粘贴改写；API 登录后在 API 页生成 Key，POST /v1/rewrite，Authorization Bearer Key。</p>
+              <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
+            <a class="card welfare-card reveal" data-ll-item data-ll-cat="AI 额度" style="--d:0.18s" href="https://megaseek.dev/pricing" target="_blank" rel="noopener" aria-label="直达领取：MegaSeek 每日 1 亿 token DeepSeek V4.1 Flash，每账号每日 100M tokens，00:00 UTC（北京时间早 8 点）重置，不绑卡，OpenAI 兼容（2026-12-23 发现）（新窗口）">
+              <span class="welfare-cat cat-server">AI 额度</span>
+              <h3>MegaSeek 每日 1 亿 token DeepSeek V4.1 Flash</h3>
+              <p class="welfare-benefit">每账号每日 100M tokens，00:00 UTC（北京时间早 8 点）重置，不绑卡，OpenAI 兼容（2026-12-23 发现）</p>
+              <p class="welfare-how">领取：打开 megaseek.dev/pricing 注册邮箱账号，控制台建 API key，OpenAI 客户端改 base URL（以官网文档为准），模型 deepseek-v4.1-flash，超限 429 不扣费。</p>
+              <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+            </a>
             <a class="card welfare-card reveal" data-ll-item data-ll-cat="工具" style="--d:0s" href="https://keenable.ai/pricing" target="_blank" rel="noopener" aria-label="直达领取：Keenable 搜索 API：每月 10 万次免费，注册建 Key 每月 100,000 次免费（官方称值 $400），10 RPS，不绑卡、每月重置；不想注册可免 Key 试公共池 1000 次/小时/IP。搜索/抓页 API，非聊天模型（2026-12-22 发现）（新窗口）">
               <span class="welfare-cat cat-server">工具</span>
               <h3>Keenable 搜索 API：每月 10 万次免费</h3>
@@ -2090,11 +2220,11 @@
               <p class="welfare-how">领取：打开 me.solare.cc/register 邮箱注册，每日签到赚 Sun（连签 7 天加成至 +60%），创建服务器时选 KVM VPS、按节点剩余内存/磁盘自选规格，开机与续命都扣 Sun；新平台无长期承诺、漏签可能丢服务器，只适合练手小工具，别放重要数据。</p>
               <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
             </a>
-            <a class="card welfare-card reveal" data-ll-item data-ll-cat="工具" style="--d:0.18s" href="https://1024proxy.com/" target="_blank" rel="noopener" aria-label="直达领取：1024proxy 新一波免费试用码（12-22，先到先得），动态住宅代理试用流量，量未公布；邮箱注册不实名不绑卡不需手机号。12-22 新一波码帖内反馈已基本兑完（2026-12-22 发现）（新窗口）">
+            <a class="card welfare-card reveal" data-ll-item data-ll-cat="工具" style="--d:0.18s" href="https://1024proxy.com/" target="_blank" rel="noopener" aria-label="直达领取：1024proxy 新一波免费试用码（12-23，先到先得），动态住宅代理试用流量，量未公布；邮箱注册不实名不绑卡不需手机号。12-23 官方新发一波码，一号限兑一次、码有有效期（2026-12-23 更新）（新窗口）">
               <span class="welfare-cat cat-server">工具</span>
-              <h3>1024proxy 新一波免费试用码（12-22，先到先得）</h3>
-              <p class="welfare-benefit">动态住宅代理试用流量，量未公布；邮箱注册不实名不绑卡不需手机号。12-22 新一波码帖内反馈已基本兑完（2026-12-22 发现）</p>
-              <p class="welfare-how">领取：邮箱注册后在后台活动/兑换入口试新码，一号一份；码失效就到公开原帖评论留使用场景，官方称按顺序私信发码。兑换后尽快用，免费池 IP 质量波动先测速。</p>
+              <h3>1024proxy 新一波免费试用码（12-23，先到先得）</h3>
+              <p class="welfare-benefit">动态住宅代理试用流量，量未公布；邮箱注册不实名不绑卡不需手机号。12-23 官方新发一波码，一号限兑一次、码有有效期（2026-12-23 更新）</p>
+              <p class="welfare-how">领取：邮箱注册后在后台兑换入口试新码（码见公开原帖 nodeloc.com/t/123756），一号一份；码全失效就到原帖回复/私信官方说使用场景领码。兑换后尽快用别囤码，试用用完自动停不扣费。</p>
               <span class="welfare-link" aria-hidden="true">直达领取 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
             </a>
             <a class="card welfare-card reveal" data-ll-item data-ll-cat="AI 额度" style="--d:0s" href="https://dashboard.voyageai.com" target="_blank" rel="noopener" aria-label="直达领取：Voyage AI 每模型 2 亿免费 Token，voyage-4 系列、rerank-3 等每模型 200M 免费额度，3 RPM / 10K TPM 限速；向量检索/重排专用（2026-12-21 发现）（新窗口）">
@@ -2524,7 +2654,7 @@
           <div class="guestbook reveal" style="--d:0.06s">
             <!-- Waline 懒加载：CSS+JS 滚动到留言板附近才下载，打开页面不拉 -->
             <div id="waline"></div>
-            <p class="waline-loading" id="walineLoading" role="status" hidden>留言板加载中…</p>
+            <div class="waline-loading" id="walineLoading" role="status" hidden><span class="skel skel-avatar" aria-hidden="true"></span><span class="waline-skel-lines" aria-hidden="true"><span class="skel skel-line w40"></span><span class="skel skel-line w85"></span><span class="skel skel-line w65"></span></span><span class="waline-loading-text">留言板加载中…</span></div>
             <div class="waline-fallback" id="walineFallback" hidden>
               <p>留言板加载失败，点这里重试</p>
               <button class="waline-retry" id="walineRetry" type="button">重试</button>
@@ -2822,7 +2952,7 @@
           <button class="copy-btn" type="button" id="copyDomain">复制域名</button>
         </div>
         <div class="foot-row" style="margin-top:12px">
-          <span>博客上线于 2026-12-15 · 最近更新 2026-12-16</span>
+          <span>博客上线于 2026-12-15 · 最近更新 2026-12-23</span>
         </div>
       </footer>
 
@@ -2832,7 +2962,7 @@
           <div class="rail-block">
             <p class="rail-kicker"><span>正在听</span><span class="rk-no" id="railNo">No.01 / 31</span></p>
             <div class="rail-now">
-              <img id="railCover" src="https://y.gtimg.cn/music/photo_new/T002R300x300M000000VxGXz1nl6H9.jpg" alt="" width="62" height="62" decoding="async" />
+              <img id="railCover" src="https://y.gtimg.cn/music/photo_new/T002R300x300M000000VxGXz1nl6H9.jpg" alt="" width="62" height="62" loading="lazy" decoding="async" />
               <div>
                 <p class="rail-now-title" id="railTitle">多得他</p>
                 <p class="rail-now-sub" id="railSub">王菲</p>
@@ -2841,8 +2971,8 @@
             <a class="rail-link" href="#music">去音乐区听 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
           </div>
           <div class="rail-block">
-            <p class="rail-kicker"><span>福利更新</span><span class="rk-no">2026-12-17</span></p>
-            <p class="rail-big">21<span class="unit">条在领</span></p>
+            <p class="rail-kicker"><span>福利更新</span><span class="rk-no">2026-12-23</span></p>
+            <p class="rail-big">39<span class="unit">条在领</span></p>
             <p class="rail-text">公益站 · 代理 · 服务器 · 生活，巡到的免费福利都整理在这儿。</p>
             <a class="rail-link" href="#welfare">直达福利区 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
           </div>
@@ -3277,12 +3407,31 @@
         }
         /* QQ 播放器懒加载：滚动到音乐区附近、点占位或切歌时才给 iframe src，
            打开页面不拉 QQ 的播放器。激活前切歌只更新界面，激活时载当前曲。 */
+        var qqPlaceholderText = document.getElementById("qqPlaceholderText");
+        var frameLoaded = false;
+        function showFrame() {
+          if (qqPlaceholder) qqPlaceholder.hidden = true;
+          frame.hidden = false;
+        }
+        frame.addEventListener("load", function () {
+          if (!playerActivated) return;
+          frameLoaded = true;
+          showFrame();
+        });
         function activatePlayer() {
           if (playerActivated) return;
           playerActivated = true;
-          if (qqPlaceholder) qqPlaceholder.hidden = true;
-          frame.hidden = false;
+          /* 先给加载态：占位转圈+文案，iframe 真正 load 后再露出，
+             不留一块白板；6 秒没 load 也兜底露出。 */
+          if (qqPlaceholder) {
+            qqPlaceholder.disabled = true;
+            qqPlaceholder.classList.add("is-loading");
+            if (qqPlaceholderText) qqPlaceholderText.textContent = "QQ 音乐播放器加载中…";
+          } else {
+            frame.hidden = false;
+          }
           frame.setAttribute("src", embedUrl(tracks[current]));
+          setTimeout(function () { if (!frameLoaded) showFrame(); }, 6000);
         }
 
         /* 歌单封面图按需加载：行滚进歌单可视区附近才给 src，不一次拉 31 张 */
@@ -3300,6 +3449,8 @@
         }
 
         /* playlist rows: 主按钮载入官方播放器，行尾「QQ 全曲」按钮去 QQ 音乐歌曲页 */
+        rowsWrap.innerHTML = ""; /* 清掉骨架占位 */
+        rowsWrap.removeAttribute("aria-busy");
         var rowEls = tracks.map(function (t, i) {
           var row = document.createElement("div");
           row.className = "track-row";
