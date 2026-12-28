@@ -34,6 +34,10 @@
     <link rel="dns-prefetch" href="https://i.y.qq.com" />
     <link rel="dns-prefetch" href="https://unpkg.com" />
     <link rel="dns-prefetch" href="https://waline.cmd413596255.workers.dev" />
+    <!-- 顶栏播放器音频/封面/歌词走 Meting 公共 API，提前建连 -->
+    <link rel="preconnect" href="https://api.injahow.cn" crossorigin />
+    <!-- APlayer 1.10.1 样式：jsdelivr 主源，失败切 unpkg -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css" onerror="this.onerror=null;this.href='https://unpkg.com/aplayer@1.10.1/dist/APlayer.min.css'" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/smiley-sans@5.2.2/index.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo@5.2.5/latin-400.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo@5.2.5/latin-500.css" />
@@ -1493,13 +1497,17 @@
       }
 
       /* ============================================================
-         导航吸顶修复 + 播放状态芯片（2026-12-28）：
-         body 不再设 overflow-x: clip（见 body 规则注释），横向裁切只留
-         html，.nav-shell sticky 才能真正吸顶；吸顶后 JS 加 .is-stuck，
-         一道细阴影与滚动内容区分（阴影层只动 opacity，背景实色不透明，
-         不用毛玻璃）。芯片在刷新按钮左侧，默认隐藏，用户切歌/载入
-         QQ 播放器后由 JS 显示：5 根钴蓝律动条（scaleY 错相）+ 截断
-         歌名，点芯片平滑回音乐区。
+         导航吸顶 + 顶栏播放器（2026-12-28）：
+         body 不设 overflow-x（见 body 规则注释），横向裁切只留 html，
+         .nav-shell sticky 才能真正吸顶；吸顶后 JS 加 .is-stuck，
+         一道细阴影与滚动内容区分（只动 opacity，背景实色，不用毛玻璃）。
+         顶栏中间是 APlayer 迷你播放器（非 fixed，嵌在 nav 里）：
+         封面点按播放/暂停、歌名歌手、单行歌词同步、进度条，
+         两侧自有上一首/下一首按钮（APlayer 非 fixed 模式不显示
+         切歌键）和 5 根钴蓝律动条。宽屏（>=1150）居中一行，
+         链接收紧、1150-1279 藏 GitHub 给播放器让宽（>=1280 链接
+         本就交给左栏目录）；窄屏播放器换到导航第二行整宽。
+         动画只动 transform/opacity，无 backdrop-filter、无 fixed 全屏层。
          ============================================================ */
       .nav-shell { background: var(--paper); }
       .nav-shell::after {
@@ -1512,59 +1520,161 @@
       .nav-shell.is-stuck::after { opacity: 1; }
       .nav-shell.is-stuck::before { border-bottom-color: #d3dae6; }
 
-      .now-chip {
-        flex: 0 1 auto; min-width: 0; max-width: 200px;
-        display: inline-flex; align-items: center; gap: 9px;
-        min-height: 40px; padding: 8px 14px; border-radius: 99px;
-        border: 1px solid var(--line); background: var(--tint); color: var(--ink);
-        font-size: 13.5px; font-weight: 700; line-height: 1.4; text-decoration: none;
-        transition: border-color 200ms var(--ease), background-color 200ms var(--ease), color 200ms var(--ease);
-        animation: now-chip-in 260ms var(--ease);
+      nav { flex-wrap: wrap; row-gap: 8px; }
+      .logo { order: 1; }
+      nav .nav-links { order: 3; margin-left: 0; }
+      .refresh-btn { order: 4; }
+      .top-player {
+        order: 2; flex: 1 1 340px; max-width: 580px; min-width: 0;
+        margin: 0 auto;
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
       }
-      .now-chip[hidden] { display: none; }
-      .now-chip:hover { border-color: var(--cobalt); color: var(--cobalt); }
-      @keyframes now-chip-in { from { opacity: 0; transform: translateY(3px); } }
-      .now-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       /* 律动条：3px 宽钴蓝，scaleY 底部锚定；暂停落平，播放时五根
-         不同周期（720–1480ms）+ 负延迟错相，偶数根峰值略低更像均衡器 */
-      .now-chip .eq { display: inline-flex; align-items: center; gap: 2px; height: 16px; flex: none; }
-      .now-chip .eq span {
+         不同周期（720-1480ms）+ 负延迟错相，偶数根峰值略低更像均衡器 */
+      .top-eq { display: inline-flex; align-items: center; gap: 2px; height: 16px; flex: none; }
+      .top-eq[hidden] { display: none; }
+      .top-eq span {
         width: 3px; height: 16px; border-radius: 99px; background: var(--cobalt);
         transform: scaleY(0.15); transform-origin: 50% 100%;
         transition: transform 240ms var(--ease);
       }
-      .now-chip.is-playing .eq span { animation: eq-bounce 900ms ease-in-out infinite alternate; }
-      .now-chip.is-playing .eq span:nth-child(1) { animation-duration: 720ms; animation-delay: -180ms; }
-      .now-chip.is-playing .eq span:nth-child(2) { animation-name: eq-bounce-soft; animation-duration: 980ms; animation-delay: -560ms; }
-      .now-chip.is-playing .eq span:nth-child(3) { animation-duration: 1240ms; animation-delay: -910ms; }
-      .now-chip.is-playing .eq span:nth-child(4) { animation-name: eq-bounce-soft; animation-duration: 860ms; animation-delay: -350ms; }
-      .now-chip.is-playing .eq span:nth-child(5) { animation-duration: 1480ms; animation-delay: -1210ms; }
+      .top-player.is-playing .top-eq span { animation: eq-bounce 900ms ease-in-out infinite alternate; }
+      .top-player.is-playing .top-eq span:nth-child(1) { animation-duration: 720ms; animation-delay: -180ms; }
+      .top-player.is-playing .top-eq span:nth-child(2) { animation-name: eq-bounce-soft; animation-duration: 980ms; animation-delay: -560ms; }
+      .top-player.is-playing .top-eq span:nth-child(3) { animation-duration: 1240ms; animation-delay: -910ms; }
+      .top-player.is-playing .top-eq span:nth-child(4) { animation-name: eq-bounce-soft; animation-duration: 860ms; animation-delay: -350ms; }
+      .top-player.is-playing .top-eq span:nth-child(5) { animation-duration: 1480ms; animation-delay: -1210ms; }
       @keyframes eq-bounce { from { transform: scaleY(0.22); } to { transform: scaleY(1); } }
       @keyframes eq-bounce-soft { from { transform: scaleY(0.3); } to { transform: scaleY(0.72); } }
+      .top-skip {
+        flex: none; width: 36px; height: 36px; padding: 0; border-radius: 50%;
+        border: 1px solid var(--line); background: var(--card); color: var(--ink);
+        display: inline-flex; align-items: center; justify-content: center;
+        transition: background-color 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease), opacity 200ms var(--ease);
+      }
+      .top-skip .icon { width: 16px; height: 16px; }
+      .top-skip:hover:not(:disabled) { background: var(--cobalt); border-color: var(--cobalt); color: #ffffff; }
+      .top-skip:disabled { opacity: 0.4; cursor: default; }
+      .top-skip[hidden] { display: none; }
+      #topAplayer { flex: 1 1 auto; min-width: 0; }
+      .top-player-loading, .top-player-fallback {
+        display: flex; align-items: center; justify-content: center;
+        height: 58px; padding: 0 18px; border-radius: 99px;
+        border: 1px solid var(--line); background: var(--tint); color: var(--muted);
+        font-size: 13.5px; font-weight: 500; line-height: 1.4; text-align: center;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .top-player-fallback { color: var(--cobalt); font-weight: 700; text-decoration: none; }
+      .top-player-fallback:hover { border-color: var(--cobalt); }
+      /* 源站抽风时的降级提示：播放器下方一行，保留 QQ 路径 */
+      .top-player-status {
+        flex: 1 1 100%; margin: 0; padding: 0 6px;
+        font-size: 12.5px; line-height: 1.6; color: var(--muted);
+      }
+      .top-player-status[hidden] { display: none; }
+      .top-player-status a { color: var(--cobalt); font-weight: 700; }
 
-      /* 窄桌面：芯片先收窄，歌名截断，不挤链接 */
-      @media (max-width: 1100px) and (min-width: 769px) {
-        .now-chip { max-width: 168px; padding: 8px 11px; }
+      /* APlayer 迷你化：胶囊外壳、圆形封面、单行歌词。
+         原生 90px 封面/双行歌词压到 58px 高塞进导航；
+         歌单/音量/循环等图标藏掉（歌单在音乐区，顶栏只管播放）。 */
+      .top-player .aplayer {
+        margin: 0; background: var(--card);
+        border: 1px solid var(--line); border-radius: 99px;
+        box-shadow: none; font-family: var(--sans); overflow: hidden;
       }
-      /* 手机：芯片定宽只留律动条+截断歌名，链接区照常横滑；
-         右侧渐隐提示随芯片出现左移（nav.has-now-chip 由 JS 同步） */
+      .top-player .aplayer.aplayer-withlist .aplayer-info { border-bottom: 0; }
+      .top-player .aplayer .aplayer-pic {
+        width: 48px; height: 48px; margin: 5px 0 5px 6px; border-radius: 50%;
+      }
+      .top-player .aplayer .aplayer-pic .aplayer-play { width: 22px; height: 22px; margin: 0 -13px -13px 0; }
+      .top-player .aplayer .aplayer-pic .aplayer-play svg { height: 16px; width: 16px; top: 3px; left: 4px; }
+      .top-player .aplayer.aplayer-withlrc .aplayer-info,
+      .top-player .aplayer .aplayer-info {
+        margin-left: 58px; height: 58px; padding: 5px 16px 4px 6px;
+      }
+      .top-player .aplayer .aplayer-info .aplayer-music {
+        margin: 0 0 1px; height: 18px; line-height: 18px; padding-bottom: 0;
+      }
+      .top-player .aplayer .aplayer-info .aplayer-music .aplayer-title {
+        font-size: 13.5px; font-weight: 700; color: var(--ink);
+      }
+      .top-player .aplayer .aplayer-info .aplayer-music .aplayer-author {
+        font-size: 12px; color: var(--muted);
+      }
+      /* 单行歌词：APlayer 按 16px/行 translateY 滚动，16px 高正好露当前行 */
+      .top-player .aplayer .aplayer-lrc {
+        height: 16px; margin: 0; text-align: left;
+      }
+      .top-player .aplayer .aplayer-lrc::before,
+      .top-player .aplayer .aplayer-lrc::after { display: none; }
+      .top-player .aplayer .aplayer-lrc p { color: var(--cobalt); opacity: 0.5; }
+      .top-player .aplayer .aplayer-lrc p.aplayer-lrc-current { opacity: 1; font-weight: 500; }
+      .top-player .aplayer .aplayer-info .aplayer-controller .aplayer-bar-wrap {
+        margin: 0; padding: 4px 0; min-width: 24px;
+      }
+      .top-player .aplayer .aplayer-info .aplayer-controller .aplayer-time {
+        flex: none; font-size: 11px; color: var(--muted);
+        padding-left: 8px; bottom: 2px; font-variant-numeric: tabular-nums;
+      }
+      .top-player .aplayer .aplayer-icon-loop,
+      .top-player .aplayer .aplayer-icon-order,
+      .top-player .aplayer .aplayer-icon-menu,
+      .top-player .aplayer .aplayer-icon-lrc,
+      .top-player .aplayer .aplayer-volume-wrap,
+      .top-player .aplayer .aplayer-list,
+      .top-player .aplayer .aplayer-notice { display: none !important; }
+
+      /* 音乐区无网易云映射的两首：行内标明走 QQ */
+      .track-row .t-qq {
+        font-size: 12px; font-weight: 700;
+        color: var(--muted); border: 1px solid var(--line);
+        padding: 0 9px; border-radius: 99px; white-space: nowrap; line-height: 1.7;
+      }
+
+      /* 导航变高后的补偿：锚点避开吸顶栏，hero 顶部留白收一点 */
+      section { scroll-margin-top: 136px; }
+      .ll-group { scroll-margin-top: 140px; }
+      .hero { padding-top: 84px; }
+      @media (min-width: 1150px) {
+        section { scroll-margin-top: 92px; }
+        .ll-group { scroll-margin-top: 96px; }
+      }
+      @media (min-width: 1280px) { .hero { padding-top: 60px; } }
+      /* 1150-1279 一行放下：链接收紧、藏 GitHub（项目区/页脚还有入口） */
+      @media (max-width: 1279px) and (min-width: 1150px) {
+        nav .nav-links a.gh { display: none; }
+        nav .nav-links a { padding: 8px 7px; font-size: 13.5px; }
+        .top-player { flex-basis: 300px; }
+      }
+      /* 窄屏：播放器换到导航第二行整宽，链接区照常横滑。
+         链接区 flex-basis 归零：nav 开了 wrap 后若按内容宽占行，
+         会把 logo/刷新挤到单独一行。 */
+      @media (max-width: 1149px) {
+        .top-player { order: 10; flex: 1 1 100%; max-width: none; margin: 0; }
+        nav .nav-links {
+          flex: 1 1 0; min-width: 0;
+          overflow-x: auto; overflow-y: hidden;
+          scrollbar-width: none; -ms-overflow-style: none;
+        }
+        nav .nav-links::-webkit-scrollbar { display: none; width: 0; height: 0; }
+      }
+      @media (max-width: 820px) { .hero { padding-top: 56px; } }
+      /* 手机：链接横滑渐隐只盖第一行，不压第二行播放器 */
       @media (max-width: 768px) {
-        .refresh-btn { padding: 8px 10px; }
-        .now-chip { flex: none; width: 100px; max-width: 100px; padding: 8px 10px; gap: 7px; font-size: 13px; }
-        nav.has-now-chip::after { right: 190px; }
+        nav::after { top: 8px; bottom: auto; height: 40px; }
       }
-      /* 小屏再紧：芯片出现时刷新只留图标（aria-label 不变），给链接区让位 */
-      @media (max-width: 480px) {
-        .now-chip { width: 92px; max-width: 92px; }
-        nav.has-now-chip .refresh-btn { padding: 8px; }
-        nav.has-now-chip .refresh-btn span { display: none; }
-        nav.has-now-chip::after { right: 140px; }
+      @media (max-width: 640px) {
+        .hero { padding-top: 40px; }
+        .top-player { gap: 6px; }
+        .top-skip { width: 34px; height: 34px; }
+        .top-player .aplayer .aplayer-info { padding-right: 12px; }
       }
-      /* 减少动态：律动条冻结（播放中高、暂停落低），状态靠 aria-label 区分 */
+      /* 减少动态：律动条冻结（播放中高、暂停落低） */
       @media (prefers-reduced-motion: reduce) {
-        .now-chip { animation: none; }
-        .now-chip .eq span, .now-chip.is-playing .eq span { animation: none; transition: none; transform: scaleY(0.18); }
-        .now-chip.is-playing .eq span { transform: scaleY(0.6); }
+        .top-eq span, .top-player.is-playing .top-eq span {
+          animation: none; transition: none; transform: scaleY(0.18);
+        }
+        .top-player.is-playing .top-eq span { transform: scaleY(0.6); }
         .nav-shell::after { transition: none; }
       }
     </style>
@@ -1586,6 +1696,15 @@
       <div class="nav-shell">
         <nav>
           <a class="logo" href="#">HAMSTER<span class="dot">.</span>EXE</a>
+          <!-- 顶栏播放器：APlayer 迷你版居中（窄屏第二行整宽），29 首网易云源带歌词；
+               CDN 由 JS 载入后初始化，载入失败显示降级入口去音乐区 QQ 听 -->
+          <div class="top-player" id="topPlayer">
+            <span class="top-eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+            <button class="top-skip" id="topPrev" type="button" aria-label="上一首" title="上一首" disabled><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" x2="5" y1="19" y2="5"/></svg></button>
+            <div id="topAplayer"><div class="top-player-loading">顶栏播放器载入中…</div></div>
+            <button class="top-skip" id="topNext" type="button" aria-label="下一首" title="下一首" disabled><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg></button>
+            <p class="top-player-status" id="topPlayerStatus" hidden></p>
+          </div>
           <div class="nav-links" id="navLinks">
             <a href="#tools" data-sec="tools">工具</a>
             <a href="#tutorials" data-sec="tutorials">折腾手记</a>
@@ -1597,11 +1716,6 @@
             <a href="#guestbook" data-sec="guestbook">留言板</a>
             <a class="gh" href="https://github.com/palmer67" target="_blank" rel="noopener">GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
           </div>
-          <!-- 播放状态芯片：默认隐藏，切歌/载入 QQ 播放器后 JS 显示，点它回音乐区 -->
-          <a class="now-chip" id="nowChip" href="#music" hidden aria-label="正在播放，去音乐区">
-            <span class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
-            <span class="now-chip-name" id="nowChipName"></span>
-          </a>
           <button class="refresh-btn" id="hardRefresh" type="button" aria-label="刷新，重新加载最新内容" title="重新加载最新内容（绕过缓存）">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span id="hardRefreshLabel">刷新</span>
           </button>
@@ -2189,14 +2303,14 @@
           </div>
 
           <div class="cover-strip" id="coverStrip" role="group" aria-label="歌单封面，点选切歌">
-            <button type="button" data-track="0" aria-label="载入《多得他 — 王菲》到站内播放器" title="多得他 — 王菲"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000000VxGXz1nl6H9.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
-            <button type="button" data-track="2" aria-label="载入《NobodyLike — JelloRio李佳隆》到站内播放器" title="NobodyLike — JelloRio李佳隆"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000002ndOqx3jttI1.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
-            <button type="button" data-track="3" aria-label="载入《盖茨比A4 — JelloRio李佳隆》到站内播放器" title="盖茨比A4 — JelloRio李佳隆"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000001sIVm52VpC5U.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
-            <button type="button" data-track="9" aria-label="载入《绵绵 — 陈奕迅》到站内播放器" title="绵绵 — 陈奕迅"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000002X5NAN24f6TQ.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
-            <button type="button" data-track="12" aria-label="载入《惧高症 — 徐佳莹》到站内播放器" title="惧高症 — 徐佳莹"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000000FW1am2resGN.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
-            <button type="button" data-track="16" aria-label="载入《当冬夜渐暖 — 孙燕姿》到站内播放器" title="当冬夜渐暖 — 孙燕姿"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M0000011TdfZ2J78KH.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
-            <button type="button" data-track="20" aria-label="载入《细雨轻声 — 小霞》到站内播放器" title="细雨轻声 — 小霞"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000000FHCKE2WqyYQ.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
-            <button type="button" data-track="28" aria-label="载入《浴室 — deca joins》到站内播放器" title="浴室 — deca joins"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000003c0yIw2mAiMQ.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
+            <button type="button" data-track="0" aria-label="播放《多得他 — 王菲》，在顶栏播放" title="多得他 — 王菲"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000000VxGXz1nl6H9.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
+            <button type="button" data-track="2" aria-label="播放《NobodyLike — JelloRio李佳隆》，在顶栏播放" title="NobodyLike — JelloRio李佳隆"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000002ndOqx3jttI1.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
+            <button type="button" data-track="3" aria-label="播放《盖茨比A4 — JelloRio李佳隆》，在顶栏播放" title="盖茨比A4 — JelloRio李佳隆"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000001sIVm52VpC5U.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
+            <button type="button" data-track="9" aria-label="播放《绵绵 — 陈奕迅》，在顶栏播放" title="绵绵 — 陈奕迅"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000002X5NAN24f6TQ.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
+            <button type="button" data-track="12" aria-label="播放《惧高症 — 徐佳莹》，在顶栏播放" title="惧高症 — 徐佳莹"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000000FW1am2resGN.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
+            <button type="button" data-track="16" aria-label="播放《当冬夜渐暖 — 孙燕姿》，在顶栏播放" title="当冬夜渐暖 — 孙燕姿"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M0000011TdfZ2J78KH.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
+            <button type="button" data-track="20" aria-label="播放《细雨轻声 — 小霞》，在顶栏播放" title="细雨轻声 — 小霞"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000000FHCKE2WqyYQ.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
+            <button type="button" data-track="28" aria-label="播放《浴室 — deca joins》，在顶栏播放" title="浴室 — deca joins"><img src="https://y.gtimg.cn/music/photo_new/T002R300x300M000003c0yIw2mAiMQ.jpg" alt="" width="120" height="84" loading="lazy" decoding="async" /></button>
           </div>
 
           <div class="player" id="player">
@@ -2211,7 +2325,7 @@
               </div>
 
               <div>
-                <div class="now-label"><span class="live-dot"></span><span id="nowState">QQ 外链试听，点右侧去 QQ 听全曲</span></div>
+                <div class="now-label"><span class="live-dot"></span><span id="nowState">点歌在顶栏播放，歌词在顶栏同步</span></div>
                 <h3 class="track-title" id="trackTitle">多得他</h3>
                 <p class="track-sub" id="trackSub">王菲</p>
                 <p class="track-meta" id="trackMeta">专辑《You're The Only One》 <span class="dot-sep">·</span> 4:50</p>
@@ -2252,7 +2366,7 @@
                 <h3><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>歌单精选 · 更新于 2026-12-16</h3>
                 <a class="replace-note" href="https://y.qq.com/n/ryqq_v2/playlist/7884376306" target="_blank" rel="noopener">完整歌单（320 首）<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
               </div>
-              <p class="playlist-note">31 首 · 点歌切歌</p>
+              <p class="playlist-note">31 首 · 点歌在顶栏播放（29 首网易云源，带歌词同步）·《绝》《坏的好人》网易云无原唱可播，在下方 QQ 播放</p>
               <div id="playlistRows" aria-busy="true"><div class="skel-row" aria-hidden="true"><span class="skel skel-thumb"></span><span class="skel-lines"><span class="skel skel-line w60"></span><span class="skel skel-line w35"></span></span></div><div class="skel-row" aria-hidden="true"><span class="skel skel-thumb"></span><span class="skel-lines"><span class="skel skel-line w60"></span><span class="skel skel-line w35"></span></span></div><div class="skel-row" aria-hidden="true"><span class="skel skel-thumb"></span><span class="skel-lines"><span class="skel skel-line w60"></span><span class="skel skel-line w35"></span></span></div><div class="skel-row" aria-hidden="true"><span class="skel skel-thumb"></span><span class="skel-lines"><span class="skel skel-line w60"></span><span class="skel skel-line w35"></span></span></div><div class="skel-row" aria-hidden="true"><span class="skel skel-thumb"></span><span class="skel-lines"><span class="skel skel-line w60"></span><span class="skel skel-line w35"></span></span></div><div class="skel-row" aria-hidden="true"><span class="skel skel-thumb"></span><span class="skel-lines"><span class="skel skel-line w60"></span><span class="skel skel-line w35"></span></span></div><noscript><style>#playlistRows{min-height:0}.skel-row{display:none}</style><p class="playlist-noscript">歌单需要启用 JavaScript 才能显示，也可以点上方「完整歌单」去 QQ 音乐听。</p></noscript></div>
             </div>
           </div>
@@ -4021,42 +4135,43 @@
 
         /* ============================================================
            Music player — 精选自 QQ 音乐歌单「我喜欢」（320 首）中的 31 首。
-           站内播放走 QQ 音乐官方外链播放器嵌入（i.y.qq.com outchain），
-           点歌单切换 iframe 的 songid，用户点官方播放键听原曲；
+           顶栏 APlayer 播放其中 29 首（netease 字段为逐首映射验播的网易云 id，
+           音频/封面/歌词走 Meting 公共 API）；《绝》《坏的好人》网易云无原唱
+           可播版，不进顶栏，走下方 QQ 音乐官方外链播放器（i.y.qq.com outchain）。
            每首行尾「QQ 全曲」按钮跳 QQ 音乐歌曲页，完整歌单链接见音乐区。
            ============================================================ */
         var tracks = [
-          { title: "多得他", sub: "王菲", mood: "清冷", color: "#e8e3d5", songid: 1231417, songmid: "003NwuKM17LpiI", album: "You're The Only One", albummid: "000VxGXz1nl6H9", dur: 290 },
-          { title: "矜持", sub: "王菲", mood: "疏离", color: "#d9c7f2", songid: 1247536, songmid: "000QyH4N3O6NTn", album: "天空", albummid: "000FNu3x0z6JQr", dur: 277 },
-          { title: "NobodyLike", sub: "JelloRio李佳隆 / THOME", mood: "说唱", color: "#a3e635", songid: 707497080, songmid: "0007olL70ZAXy2", album: "也", albummid: "002ndOqx3jttI1", dur: 209 },
-          { title: "盖茨比A4", sub: "JelloRio李佳隆", mood: "说唱", color: "#facc15", songid: 374611862, songmid: "000za48I3A3eMm", vip: true, album: "传奇", albummid: "001sIVm52VpC5U", dur: 209 },
+          { title: "多得他", sub: "王菲", mood: "清冷", color: "#e8e3d5", songid: 1231417, songmid: "003NwuKM17LpiI", album: "You're The Only One", albummid: "000VxGXz1nl6H9", dur: 290, netease: 299036 },
+          { title: "矜持", sub: "王菲", mood: "疏离", color: "#d9c7f2", songid: 1247536, songmid: "000QyH4N3O6NTn", album: "天空", albummid: "000FNu3x0z6JQr", dur: 277, netease: 300129 },
+          { title: "NobodyLike", sub: "JelloRio李佳隆 / THOME", mood: "说唱", color: "#a3e635", songid: 707497080, songmid: "0007olL70ZAXy2", album: "也", albummid: "002ndOqx3jttI1", dur: 209, netease: 3406222381 },
+          { title: "盖茨比A4", sub: "JelloRio李佳隆", mood: "说唱", color: "#facc15", songid: 374611862, songmid: "000za48I3A3eMm", vip: true, album: "传奇", albummid: "001sIVm52VpC5U", dur: 209, netease: 1979684122 },
           { title: "绝", sub: "JelloRio李佳隆", mood: "说唱", color: "#fb923c", songid: 351255573, songmid: "001qSAWx4CQsI5", album: "贰", albummid: "002VylUg2qztF1", dur: 222 },
-          { title: "线", sub: "JelloRio李佳隆", mood: "说唱", color: "#38bdf8", songid: 403118976, songmid: "003ECkl81inrbt", vip: true, album: "线", albummid: "000luHw70SUJ77", dur: 177 },
-          { title: "赶路的蝴蝶", sub: "step.jad依加 / JelloRio李佳隆", mood: "旋律", color: "#f0abfc", songid: 550530319, songmid: "003RIL4h1Vvblo", album: "赶路的蝴蝶", albummid: "001wHAZq1msYXk", dur: 228 },
-          { title: "说唱钱", sub: "艾志恒Asen / JelloRio李佳隆 / 付思遥", mood: "说唱", color: "#22d3ee", songid: 381922558, songmid: "00182ch01MCfFx", album: "NESA (Explicit)", albummid: "001HGWCR0WbTF6", dur: 269 },
-          { title: "Room", sub: "JelloRio李佳隆", mood: "说唱", color: "#c084fc", songid: 327015361, songmid: "001rJPKl0Pu9xY", album: "Room", albummid: "002vx15M4SW7Cr", dur: 160 },
-          { title: "绵绵", sub: "陈奕迅", mood: "缱绻", color: "#f9a8d4", songid: 4829898, songmid: "0006tWxy0mUp7s", album: "打得火热", albummid: "002X5NAN24f6TQ", dur: 244 },
-          { title: "失忆蝴蝶", sub: "陈奕迅", mood: "迷离", color: "#a5b4fc", songid: 102419395, songmid: "004WhMrK1EXUNF", album: "The Key", albummid: "004WkGkE30RCep", dur: 237 },
-          { title: "斯德哥尔摩情人", sub: "陈奕迅", mood: "暗涌", color: "#93c5fd", songid: 102419392, songmid: "003TgAeV2YzOCj", album: "The Key", albummid: "004WkGkE30RCep", dur: 252 },
-          { title: "惧高症", sub: "徐佳莹", mood: "细腻", color: "#6ee7b7", songid: 715681, songmid: "002fr4ZE0kUwm1", album: "极限", albummid: "000FW1am2resGN", dur: 267 },
-          { title: "绿洲", sub: "徐佳莹", mood: "清新", color: "#86efac", songid: 715684, songmid: "0043lY4P0Exn89", album: "极限", albummid: "000FW1am2resGN", dur: 251 },
-          { title: "分生", sub: "张惠妹", mood: "暗涌", color: "#fda4af", songid: 612657, songmid: "000munCg3cBnCH", album: "阿密特意识专辑", albummid: "002k3Ilg4BdWA7", dur: 238 },
+          { title: "线", sub: "JelloRio李佳隆", mood: "说唱", color: "#38bdf8", songid: 403118976, songmid: "003ECkl81inrbt", vip: true, album: "线", albummid: "000luHw70SUJ77", dur: 177, netease: 2034554735 },
+          { title: "赶路的蝴蝶", sub: "step.jad依加 / JelloRio李佳隆", mood: "旋律", color: "#f0abfc", songid: 550530319, songmid: "003RIL4h1Vvblo", album: "赶路的蝴蝶", albummid: "001wHAZq1msYXk", dur: 228, netease: 2656534424 },
+          { title: "说唱钱", sub: "艾志恒Asen / JelloRio李佳隆 / 付思遥", mood: "说唱", color: "#22d3ee", songid: 381922558, songmid: "00182ch01MCfFx", album: "NESA (Explicit)", albummid: "001HGWCR0WbTF6", dur: 269, netease: 1995339511 },
+          { title: "Room", sub: "JelloRio李佳隆", mood: "说唱", color: "#c084fc", songid: 327015361, songmid: "001rJPKl0Pu9xY", album: "Room", albummid: "002vx15M4SW7Cr", dur: 160, netease: 1882029821 },
+          { title: "绵绵", sub: "陈奕迅", mood: "缱绻", color: "#f9a8d4", songid: 4829898, songmid: "0006tWxy0mUp7s", album: "打得火热", albummid: "002X5NAN24f6TQ", dur: 244, netease: 65622 },
+          { title: "失忆蝴蝶", sub: "陈奕迅", mood: "迷离", color: "#a5b4fc", songid: 102419395, songmid: "004WhMrK1EXUNF", album: "The Key", albummid: "004WkGkE30RCep", dur: 237, netease: 27483203 },
+          { title: "斯德哥尔摩情人", sub: "陈奕迅", mood: "暗涌", color: "#93c5fd", songid: 102419392, songmid: "003TgAeV2YzOCj", album: "The Key", albummid: "004WkGkE30RCep", dur: 252, netease: 27483204 },
+          { title: "惧高症", sub: "徐佳莹", mood: "细腻", color: "#6ee7b7", songid: 715681, songmid: "002fr4ZE0kUwm1", album: "极限", albummid: "000FW1am2resGN", dur: 267, netease: 306651 },
+          { title: "绿洲", sub: "徐佳莹", mood: "清新", color: "#86efac", songid: 715684, songmid: "0043lY4P0Exn89", album: "极限", albummid: "000FW1am2resGN", dur: 251, netease: 306654 },
+          { title: "分生", sub: "张惠妹", mood: "暗涌", color: "#fda4af", songid: 612657, songmid: "000munCg3cBnCH", album: "阿密特意识专辑", albummid: "002k3Ilg4BdWA7", dur: 238, netease: 326822 },
           { title: "坏的好人", sub: "张惠妹", mood: "挣扎", color: "#fca5a5", songid: 212077144, songmid: "00111aiM1uenY1", album: "偷故事的人", albummid: "001vt8C105tVY0", dur: 324 },
-          { title: "当冬夜渐暖", sub: "孙燕姿", mood: "冬夜", color: "#bae6fd", songid: 101787311, songmid: "000Kdn4q23Pw6V", album: "是时候", albummid: "0011TdfZ2J78KH", dur: 287 },
-          { title: "半句再见", sub: "孙燕姿", mood: "告别", color: "#fde68a", songid: 213446637, songmid: "0042ih853gboG4", album: "半句再见", albummid: "003c8Hsp0OrnXY", dur: 242 },
-          { title: "只是不够爱", sub: "莫文蔚", mood: "遗憾", color: "#c7d2fe", songid: 237776200, songmid: "002HuN7H3QM73L", album: "只是不够爱 (电影《飞虎之雷霆极战》主题曲)", albummid: "002CZpSv2pYRNz", dur: 192 },
-          { title: "话题", sub: "莫文蔚", mood: "呢喃", color: "#ddd6fe", songid: 4933804, songmid: "002fvrYG2L7esf", album: "You Can", albummid: "000hTTJN3oScZr", dur: 271 },
-          { title: "细雨轻声", sub: "小霞", mood: "细雨", color: "#99f6e4", songid: 455863437, songmid: "0015DPCr2kQYHf", album: "小霞3.0", albummid: "000FHCKE2WqyYQ", dur: 297 },
-          { title: "拆穿", sub: "小霞", mood: "坦白", color: "#a7f3d0", songid: 105419531, songmid: "001CGcEY4E6w3o", album: "小霞", albummid: "001Zk88l3MeuuZ", dur: 237 },
-          { title: "出城", sub: "李剑青", mood: "远行", color: "#fde68a", songid: 203377390, songmid: "001dKjLn2bxoTH", album: "仍是异乡人", albummid: "003vrZLh04DNC6", dur: 295 },
-          { title: "匆匆", sub: "李剑青", mood: "时光", color: "#fed7aa", songid: 5115315, songmid: "0025OUVC3rwwvn", album: "匆匆", albummid: "002Hrc5U0mPAUg", dur: 299 },
-          { title: "树风", sub: "黄美珍", mood: "自然", color: "#bbf7d0", songid: 1535704, songmid: "0046JEtU2EOtyk", album: "途中", albummid: "002BuYom0xxXtu", dur: 323 },
-          { title: "属于自己", sub: "张玉华", mood: "独立", color: "#fbcfe8", songid: 1426882, songmid: "0039C56a2qE7NG", album: "属于自己", albummid: "004XF3ps42PIpF", dur: 288 },
-          { title: "握紧", sub: "何耀珊", mood: "坚定", color: "#bfdbfe", songid: 481642, songmid: "003DELST2yjQ0c", album: "孤单旅行", albummid: "0039A7a636PVOK", dur: 271 },
-          { title: "想你和我们的以后", sub: "苏运莹", mood: "憧憬", color: "#fde68a", songid: 222789437, songmid: "003TUgdg3KtTxY", album: "幻", albummid: "004g7ltw29yWCG", dur: 272 },
-          { title: "浴室", sub: "deca joins", mood: "慵懒", color: "#a5f3fc", songid: 202712319, songmid: "000dgeAS3qwmjs", album: "浴室", albummid: "003c0yIw2mAiMQ", dur: 259 },
-          { title: "艳火", sub: "张悬", mood: "炽烈", color: "#fdba74", songid: 3582576, songmid: "0005GsgH4OeSLb", album: "艳火", albummid: "0039301N4MZYyR", dur: 288 },
-          { title: "出现又离开 (Live)", sub: "梁博", mood: "现场", color: "#e7e5e4", songid: 231594573, songmid: "004DiVWg09UKQx", vip: true, album: "我是唱作人 第2期", albummid: "000eQZ1q4g6AsF", dur: 403 }
+          { title: "当冬夜渐暖", sub: "孙燕姿", mood: "冬夜", color: "#bae6fd", songid: 101787311, songmid: "000Kdn4q23Pw6V", album: "是时候", albummid: "0011TdfZ2J78KH", dur: 287, netease: 286959 },
+          { title: "半句再见", sub: "孙燕姿", mood: "告别", color: "#fde68a", songid: 213446637, songmid: "0042ih853gboG4", album: "半句再见", albummid: "003c8Hsp0OrnXY", dur: 242, netease: 548556869 },
+          { title: "只是不够爱", sub: "莫文蔚", mood: "遗憾", color: "#c7d2fe", songid: 237776200, songmid: "002HuN7H3QM73L", album: "只是不够爱 (电影《飞虎之雷霆极战》主题曲)", albummid: "002CZpSv2pYRNz", dur: 192, netease: 1390026519 },
+          { title: "话题", sub: "莫文蔚", mood: "呢喃", color: "#ddd6fe", songid: 4933804, songmid: "002fvrYG2L7esf", album: "You Can", albummid: "000hTTJN3oScZr", dur: 271, netease: 277789 },
+          { title: "细雨轻声", sub: "小霞", mood: "细雨", color: "#99f6e4", songid: 455863437, songmid: "0015DPCr2kQYHf", album: "小霞3.0", albummid: "000FHCKE2WqyYQ", dur: 297, netease: 2106374692 },
+          { title: "拆穿", sub: "小霞", mood: "坦白", color: "#a7f3d0", songid: 105419531, songmid: "001CGcEY4E6w3o", album: "小霞", albummid: "001Zk88l3MeuuZ", dur: 237, netease: 399343373 },
+          { title: "出城", sub: "李剑青", mood: "远行", color: "#fde68a", songid: 203377390, songmid: "001dKjLn2bxoTH", album: "仍是异乡人", albummid: "003vrZLh04DNC6", dur: 295, netease: 479029087 },
+          { title: "匆匆", sub: "李剑青", mood: "时光", color: "#fed7aa", songid: 5115315, songmid: "0025OUVC3rwwvn", album: "匆匆", albummid: "002Hrc5U0mPAUg", dur: 299, netease: 28138585 },
+          { title: "树风", sub: "黄美珍", mood: "自然", color: "#bbf7d0", songid: 1535704, songmid: "0046JEtU2EOtyk", album: "途中", albummid: "002BuYom0xxXtu", dur: 323, netease: 247206 },
+          { title: "属于自己", sub: "张玉华", mood: "独立", color: "#fbcfe8", songid: 1426882, songmid: "0039C56a2qE7NG", album: "属于自己", albummid: "004XF3ps42PIpF", dur: 288, netease: 329418 },
+          { title: "握紧", sub: "何耀珊", mood: "坚定", color: "#bfdbfe", songid: 481642, songmid: "003DELST2yjQ0c", album: "孤单旅行", albummid: "0039A7a636PVOK", dur: 271, netease: 240486 },
+          { title: "想你和我们的以后", sub: "苏运莹", mood: "憧憬", color: "#fde68a", songid: 222789437, songmid: "003TUgdg3KtTxY", album: "幻", albummid: "004g7ltw29yWCG", dur: 272, netease: 1329840961 },
+          { title: "浴室", sub: "deca joins", mood: "慵懒", color: "#a5f3fc", songid: 202712319, songmid: "000dgeAS3qwmjs", album: "浴室", albummid: "003c0yIw2mAiMQ", dur: 259, netease: 483378334 },
+          { title: "艳火", sub: "张悬", mood: "炽烈", color: "#fdba74", songid: 3582576, songmid: "0005GsgH4OeSLb", album: "艳火", albummid: "0039301N4MZYyR", dur: 288, netease: 326703 },
+          { title: "出现又离开 (Live)", sub: "梁博", mood: "现场", color: "#e7e5e4", songid: 231594573, songmid: "004DiVWg09UKQx", vip: true, album: "我是唱作人 第2期", albummid: "000eQZ1q4g6AsF", dur: 403, netease: 1363553440 }
         ];
 
         var player = document.getElementById("player");
@@ -4077,39 +4192,173 @@
         var rowsWrap = document.getElementById("playlistRows");
         var current = 0;
 
-        /* ---------- 导航播放状态芯片 ----------
-           默认隐藏；用户点歌单/封面带/上一首下一首切歌、或点播放器
-           占位载入 QQ 播放器后显示，律动条启动、歌名同步当前曲。
-           滚动到音乐区自动载入播放器不算播放意图，不显示芯片。
-           QQ iframe 跨域读不到真实播放状态：用户在播放器内点击会让
-           焦点进 iframe、父窗口 blur 且 activeElement 为该 iframe，
-           以此切换律动启停近似同步播放/暂停（芯片还没显示时，说明
-           是在自动载入的播放器里按了播放，直接显示并律动）。
-           切歌时歌名与律动状态一律重置为播放中。 */
-        var nowChip = document.getElementById("nowChip");
-        var nowChipName = document.getElementById("nowChipName");
-        var chipPlaying = false;
-        function syncNowChip() {
-          if (!nowChip) return;
-          var t = tracks[current];
-          nowChip.classList.toggle("is-playing", chipPlaying);
-          if (nowChipName) nowChipName.textContent = t.title;
-          nowChip.title = t.title + " — " + t.sub;
-          nowChip.setAttribute("aria-label",
-            (chipPlaying ? "正在播放：" : "已暂停：") + t.title + " — " + t.sub + "，去音乐区");
+        /* ---------- 顶栏播放器（APlayer + Meting API）----------
+           29 首有 netease 映射的歌进顶栏：音频/封面/歌词走
+           api.injahow.cn 的 Meting 端点（type=url|pic|lrc），
+           lrcType 3 异步拉 LRC 同步滚动。《绝》《坏的好人》无映射，
+           只走下方 QQ 播放器。联动：音乐区点有映射的歌同步顶栏
+           切歌播放、点无映射的歌暂停顶栏；顶栏切歌（按钮/自动下一首）
+           同步音乐区当前曲高亮；顶栏播放时停掉 QQ iframe 防双声。
+           CDN 或源站挂掉时顶栏显示降级提示，QQ 路径保留，不假播放。 */
+        var topPlayerEl = document.getElementById("topPlayer");
+        var topAplayerEl = document.getElementById("topAplayer");
+        var topStatus = document.getElementById("topPlayerStatus");
+        var topPrevBtn = document.getElementById("topPrev");
+        var topNextBtn = document.getElementById("topNext");
+        var ap = null;
+        var apReady = false;
+        var topUserIntent = false;
+        var apIndexByTrack = {};
+        var trackByApIndex = [];
+        tracks.forEach(function (t, i) {
+          if (t.netease) { apIndexByTrack[i] = trackByApIndex.length; trackByApIndex.push(i); }
+        });
+        function metingUrl(type, id) {
+          return "https://api.injahow.cn/meting/?server=netease&type=" + type + "&id=" + id;
         }
-        function showNowChip(playing) {
-          if (!nowChip) return;
-          chipPlaying = !!playing;
-          nowChip.hidden = false;
-          if (navEl) navEl.classList.add("has-now-chip");
-          syncNowChip();
+        function showTopStatus(html) {
+          if (!topStatus) return;
+          topStatus.innerHTML = html;
+          topStatus.hidden = false;
         }
-        window.addEventListener("blur", function () {
-          if (!frame || document.activeElement !== frame) return;
-          if (!nowChip || nowChip.hidden) { showNowChip(true); return; }
-          chipPlaying = !chipPlaying;
-          syncNowChip();
+        function clearTopStatus() {
+          if (topStatus) { topStatus.hidden = true; topStatus.innerHTML = ""; }
+        }
+        function topFallback() {
+          if (topAplayerEl) {
+            topAplayerEl.innerHTML = '<a class="top-player-fallback" href="#music">顶栏播放器没载入，去音乐区用 QQ 听 ↓</a>';
+          }
+          if (topPrevBtn) topPrevBtn.hidden = true;
+          if (topNextBtn) topNextBtn.hidden = true;
+          var eq = topPlayerEl ? topPlayerEl.querySelector(".top-eq") : null;
+          if (eq) eq.hidden = true;
+        }
+        /* 顶栏开播时停掉 QQ iframe（跨域暂停不了，只能卸载），防双声；
+           占位恢复，用户想用 QQ 再点一次载入。 */
+        function stopQQ() {
+          if (!playerActivated) return;
+          playerActivated = false;
+          frameLoaded = false;
+          frame.removeAttribute("src");
+          frame.hidden = true;
+          if (qqPlaceholder) {
+            qqPlaceholder.hidden = false;
+            qqPlaceholder.disabled = false;
+            qqPlaceholder.classList.remove("is-loading");
+          }
+          if (qqPlaceholderText) qqPlaceholderText.textContent = "点此载入 QQ 音乐播放器";
+        }
+        function initTopPlayer() {
+          if (!topAplayerEl || typeof window.APlayer !== "function") { topFallback(); return; }
+          try {
+            ap = new window.APlayer({
+              container: topAplayerEl,
+              mini: false,
+              autoplay: false,
+              theme: "#2b4bff",
+              loop: "all",
+              order: "list",
+              preload: "metadata",
+              volume: 0.8,
+              mutex: true,
+              lrcType: 3,
+              listFolded: true,
+              listMaxHeight: "0px",
+              audio: trackByApIndex.map(function (trackIdx) {
+                var t = tracks[trackIdx];
+                return {
+                  /* 分生网易云只有 Live 版，标题标注清楚不冒充录音室版 */
+                  name: t.title === "分生" ? "分生 (Live)" : t.title,
+                  artist: t.sub,
+                  url: metingUrl("url", t.netease),
+                  cover: metingUrl("pic", t.netease),
+                  lrc: metingUrl("lrc", t.netease)
+                };
+              })
+            });
+          } catch (e) {
+            ap = null;
+            topFallback();
+            return;
+          }
+          /* 不让 APlayer 把音量写进 localStorage；英文 notice 也关掉，
+             错误提示走自己的降级行。 */
+          ap.storage = { get: function () { return null; }, set: function () {} };
+          ap.notice = function () {};
+          apReady = true;
+          if (topPrevBtn) topPrevBtn.disabled = false;
+          if (topNextBtn) topNextBtn.disabled = false;
+          ap.on("play", function () {
+            topUserIntent = true;
+            if (topPlayerEl) topPlayerEl.classList.add("is-playing");
+            clearTopStatus();
+            stopQQ();
+          });
+          ap.on("pause", function () {
+            if (topPlayerEl) topPlayerEl.classList.remove("is-playing");
+          });
+          ap.on("canplay", clearTopStatus);
+          ap.on("error", function () {
+            if (topPlayerEl) topPlayerEl.classList.remove("is-playing");
+            var code = ap.audio && ap.audio.error ? ap.audio.error.code : 0;
+            if (code === 1) return; /* 切歌中断不算失败 */
+            showTopStatus('这首没播出来，源站可能抽风。<a href="#music">去音乐区用 QQ 听</a>');
+            /* 用户已经点了播放才预载 QQ 兜底；页面刚打开的预载失败不拉 QQ */
+            if (topUserIntent) activatePlayer();
+          });
+          /* 顶栏切歌同步音乐区高亮；与当前曲相同（音乐区点歌触发的
+             switch）直接跳过，避免重复 load。 */
+          ap.on("listswitch", function (e) {
+            var trackIdx = trackByApIndex[e.index];
+            if (typeof trackIdx !== "number" || trackIdx === current) return;
+            load(trackIdx, true, true, false, true);
+          });
+          /* CDN 载入前用户已在音乐区切过歌：顶栏对齐当前曲（不自动播） */
+          if (tracks[current].netease && ap.list.index !== apIndexByTrack[current]) {
+            ap.list.switch(apIndexByTrack[current]);
+          }
+        }
+        if (topPrevBtn) topPrevBtn.addEventListener("click", function () {
+          if (!ap) return;
+          topUserIntent = true;
+          ap.skipBack();
+          ap.play();
+        });
+        if (topNextBtn) topNextBtn.addEventListener("click", function () {
+          if (!ap) return;
+          topUserIntent = true;
+          ap.skipForward();
+          ap.play();
+        });
+        /* CDN 载入：jsdelivr 主源，失败/8 秒超时切 unpkg。MetingJS 随
+           路线载入；歌单是逐首手映射、没有现成歌单 id，所以直接用
+           APlayer 的 audio 数组接 Meting API 端点，不用 <meting-js>。 */
+        function loadScriptChain(urls, done) {
+          if (!urls.length) { done(false); return; }
+          var script = document.createElement("script");
+          var settled = false;
+          var timer = setTimeout(function () { finish(false); }, 8000);
+          function finish(ok) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            if (ok) done(true);
+            else loadScriptChain(urls.slice(1), done);
+          }
+          script.onload = function () { finish(true); };
+          script.onerror = function () { finish(false); };
+          script.src = urls[0];
+          document.head.appendChild(script);
+        }
+        loadScriptChain([
+          "https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.js",
+          "https://unpkg.com/aplayer@1.10.1/dist/APlayer.min.js"
+        ], function (ok) {
+          if (!ok) { topFallback(); return; }
+          loadScriptChain([
+            "https://cdn.jsdelivr.net/npm/meting@2/dist/Meting.min.js",
+            "https://unpkg.com/meting@2/dist/Meting.min.js"
+          ], function () { initTopPlayer(); });
         });
 
         function pad2(n) { return (n < 10 ? "0" : "") + n; }
@@ -4179,7 +4428,7 @@
           }, { root: rowsWrap, rootMargin: "240px 0px" });
         }
 
-        /* playlist rows: 主按钮载入官方播放器，行尾「QQ 全曲」按钮去 QQ 音乐歌曲页 */
+        /* playlist rows: 主按钮点歌（有映射走顶栏、无映射走 QQ），行尾「QQ 全曲」去 QQ 音乐歌曲页 */
         rowsWrap.innerHTML = ""; /* 清掉骨架占位 */
         rowsWrap.removeAttribute("aria-busy");
         var rowEls = tracks.map(function (t, i) {
@@ -4189,12 +4438,13 @@
           var main = document.createElement("button");
           main.type = "button";
           main.className = "track-main";
-          main.setAttribute("aria-label", "载入 " + t.title + " — " + t.sub + " 到站内播放器");
+          main.setAttribute("aria-label", "播放《" + t.title + "》— " + t.sub + (t.netease ? "（顶栏播放）" : "（QQ 播放）"));
           main.innerHTML =
             '<span class="idx">' + pad2(i + 1) + "</span>" +
             '<span class="track-thumb"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><img alt="" width="40" height="40" loading="lazy" decoding="async" /></span>' +
             '<span><span class="t-name"><span class="t-title"></span>' +
             (t.vip ? '<span class="t-vip">会员</span>' : "") +
+            (t.netease ? "" : '<span class="t-qq">QQ 播放</span>') +
             '</span><span class="t-sub"></span></span>' +
             '<span class="t-dur"></span>' +
             '<span class="t-mood"></span>';
@@ -4206,7 +4456,7 @@
           thumbImg.addEventListener("error", function () { thumbImg.style.display = "none"; });
           if (thumbIO) { thumbImg.dataset.src = coverUrl(t); thumbIO.observe(thumbImg); }
           else { thumbImg.src = coverUrl(t); }
-          main.addEventListener("click", function () { load(i, false, true, true); activatePlayer(); });
+          main.addEventListener("click", function () { userPlay(i, false); });
 
           var ext = document.createElement("a");
           ext.className = "track-ext";
@@ -4223,7 +4473,14 @@
           return row;
         });
 
-        function load(i, scrollRow, keepScroll, fromUser) {
+        /* 用户在音乐区点歌：有映射且顶栏就绪走顶栏，否则载入 QQ 播放器 */
+        function userPlay(i, scrollRow) {
+          var idx = (i + tracks.length) % tracks.length;
+          load(idx, scrollRow, true, true);
+          if (!(apReady && tracks[idx].netease)) activatePlayer();
+        }
+
+        function load(i, scrollRow, keepScroll, fromUser, fromTop) {
           /* 切歌只更新播放器与高亮，不把整页跳回播放器：记住并恢复滚动位置 */
           var pageY = window.scrollY;
           current = (i + tracks.length) % tracks.length;
@@ -4237,14 +4494,26 @@
           metaEl.appendChild(sep);
           metaEl.appendChild(document.createTextNode(" " + fmtDur(t.dur)));
           titleEl.classList.remove("swap"); void titleEl.offsetWidth; titleEl.classList.add("swap");
-          nowState.textContent = "QQ 外链试听，点右侧去 QQ 听全曲";
+          nowState.textContent = t.netease
+            ? "点歌在顶栏播放，歌词在顶栏同步"
+            : "这首网易云无原唱，在下方 QQ 播放";
           coverBadge.textContent = "No." + pad2(current + 1);
           if (railTitle) railTitle.textContent = t.title;
           if (railSub) railSub.textContent = t.sub;
           if (railNo) railNo.textContent = "No." + pad2(current + 1) + " / " + tracks.length;
-          /* 用户切歌：芯片显示且律动重置为播放中；非用户切歌只同步歌名 */
-          if (fromUser) showNowChip(true);
-          else if (nowChip && !nowChip.hidden) syncNowChip();
+          /* 联动顶栏：音乐区点有映射的歌同步顶栏切歌播放；点无映射的
+             歌（绝/坏的好人）暂停顶栏、走下方 QQ。fromTop 是顶栏自己
+             切歌触发的同步，不反向操作顶栏。 */
+          if (fromUser && !fromTop) {
+            topUserIntent = true;
+            if (apReady && t.netease) {
+              var apIdx = apIndexByTrack[current];
+              if (ap.list.index !== apIdx) ap.list.switch(apIdx);
+              ap.play();
+            } else if (apReady && ap.audio && !ap.audio.paused) {
+              ap.pause();
+            }
+          }
           if (railCover && railCover.getAttribute("src") !== coverUrl(t)) railCover.setAttribute("src", coverUrl(t));
           coverImg.alt = "专辑《" + t.album + "》封面";
           var nextCover = coverUrl(t);
@@ -4306,13 +4575,17 @@
         stripBtns.forEach(function (btn) {
           var img = btn.querySelector("img");
           if (img) img.addEventListener("error", function () { btn.style.background = "var(--tint)"; img.style.display = "none"; });
-          btn.addEventListener("click", function () { load(parseInt(btn.dataset.track, 10), true, true, true); activatePlayer(); });
+          btn.addEventListener("click", function () { userPlay(parseInt(btn.dataset.track, 10), true); });
         });
 
         load.coverToken = 0;
-        document.getElementById("nextBtn").addEventListener("click", function () { load(current + 1, true, true, true); activatePlayer(); });
-        document.getElementById("prevBtn").addEventListener("click", function () { load(current - 1, true, true, true); activatePlayer(); });
-        if (qqPlaceholder) qqPlaceholder.addEventListener("click", function () { activatePlayer(); showNowChip(true); });
+        document.getElementById("nextBtn").addEventListener("click", function () { userPlay(current + 1, true); });
+        document.getElementById("prevBtn").addEventListener("click", function () { userPlay(current - 1, true); });
+        if (qqPlaceholder) qqPlaceholder.addEventListener("click", function () {
+          topUserIntent = true;
+          if (apReady && ap.audio && !ap.audio.paused) ap.pause();
+          activatePlayer();
+        });
 
         load(0, false);
 
