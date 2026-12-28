@@ -1497,17 +1497,19 @@
       }
 
       /* ============================================================
-         导航吸顶 + 顶栏播放器（2026-12-28）：
+         导航吸顶 + 顶栏播放器（2026-12-28 视觉重做）：
          body 不设 overflow-x（见 body 规则注释），横向裁切只留 html，
          .nav-shell sticky 才能真正吸顶；吸顶后 JS 加 .is-stuck，
          一道细阴影与滚动内容区分（只动 opacity，背景实色，不用毛玻璃）。
-         顶栏中间是 APlayer 迷你播放器（非 fixed，嵌在 nav 里）：
-         封面点按播放/暂停、歌名歌手、单行歌词同步、进度条，
-         两侧自有上一首/下一首按钮（APlayer 非 fixed 模式不显示
-         切歌键）和 5 根钴蓝律动条。宽屏（>=1150）居中一行，
-         链接收紧、1150-1279 藏 GitHub 给播放器让宽（>=1280 链接
-         本就交给左栏目录）；窄屏播放器换到导航第二行整宽。
-         动画只动 transform/opacity，无 backdrop-filter、无 fixed 全屏层。
+         播放器学 Apple Music 迷你播放器：一颗 440×52 胶囊收进全部
+         控件——左 40×40 封面（圆角 10，点按播放/暂停，右下角律动
+         徽标）、中两行文字（歌名歌手 / 当前歌词）、右上一首/播放/
+         下一首横排，底部内侧 2px 发丝进度贴合胶囊圆角裁切。
+         APlayer 本体透明化嵌进胶囊，只借它的封面/歌词/进度 DOM；
+         近实色材质模拟 Liquid Glass，不用 backdrop-filter。
+         宽屏（>=1150）居中一行，1150-1279 链接收紧、藏 GitHub，
+         胶囊可收缩、文字截断；窄屏胶囊换到导航第二行居中，
+         手机整宽。动画只动 transform/opacity，无 fixed 全屏层。
          ============================================================ */
       .nav-shell { background: var(--paper); }
       .nav-shell::after {
@@ -1525,97 +1527,170 @@
       nav .nav-links { order: 3; margin-left: 0; }
       .refresh-btn { order: 4; }
       .top-player {
-        order: 2; flex: 1 1 340px; max-width: 580px; min-width: 0;
+        order: 2; flex: 0 1 440px; min-width: 0;
         margin: 0 auto;
-        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
       }
-      /* 律动条：3px 宽钴蓝，scaleY 底部锚定；暂停落平，播放时五根
-         不同周期（720-1480ms）+ 负延迟错相，偶数根峰值略低更像均衡器 */
-      .top-eq { display: inline-flex; align-items: center; gap: 2px; height: 16px; flex: none; }
+      /* 胶囊本体：52 高全圆角，近实色 + 柔和阴影。内边距按含
+         1px 边的视觉值给：左 5+1=6、右 13+1=14，封面 40 上下
+         各留 6 正好 52。overflow hidden 把底部进度裁进圆角。 */
+      .top-capsule {
+        position: relative;
+        display: flex; align-items: center; gap: 8px;
+        height: 52px; padding: 0 13px 0 5px;
+        border-radius: 26px;
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid rgba(16, 24, 40, 0.08);
+        box-shadow: 0 8px 24px rgba(16, 24, 40, 0.10);
+        overflow: hidden;
+      }
+      #topAplayer { flex: 1 1 auto; min-width: 0; }
+
+      /* 律动徽标：4 根白条叠在封面右下角内侧，钴蓝小圆角底；
+         暂停收平，播放时四根不同周期 + 负延迟错相。
+         pointer-events none，封面点按不受影响。 */
+      .top-eq {
+        position: absolute; left: 25px; bottom: 7px; z-index: 3;
+        display: inline-flex; align-items: flex-end; justify-content: center;
+        gap: 2px; width: 18px; height: 14px; padding-bottom: 3px;
+        border-radius: 5px; background: var(--cobalt);
+        box-shadow: 0 2px 6px rgba(16, 24, 40, 0.28);
+        pointer-events: none;
+      }
       .top-eq[hidden] { display: none; }
       .top-eq span {
-        width: 3px; height: 16px; border-radius: 99px; background: var(--cobalt);
-        transform: scaleY(0.15); transform-origin: 50% 100%;
-        transition: transform 240ms var(--ease);
+        width: 2px; height: 8px; border-radius: 99px; background: #ffffff;
+        transform: scaleY(0.18); transform-origin: 50% 100%;
+        transition: transform 240ms ease-out;
       }
       .top-player.is-playing .top-eq span { animation: eq-bounce 900ms ease-in-out infinite alternate; }
       .top-player.is-playing .top-eq span:nth-child(1) { animation-duration: 720ms; animation-delay: -180ms; }
       .top-player.is-playing .top-eq span:nth-child(2) { animation-name: eq-bounce-soft; animation-duration: 980ms; animation-delay: -560ms; }
       .top-player.is-playing .top-eq span:nth-child(3) { animation-duration: 1240ms; animation-delay: -910ms; }
       .top-player.is-playing .top-eq span:nth-child(4) { animation-name: eq-bounce-soft; animation-duration: 860ms; animation-delay: -350ms; }
-      .top-player.is-playing .top-eq span:nth-child(5) { animation-duration: 1480ms; animation-delay: -1210ms; }
       @keyframes eq-bounce { from { transform: scaleY(0.22); } to { transform: scaleY(1); } }
       @keyframes eq-bounce-soft { from { transform: scaleY(0.3); } to { transform: scaleY(0.72); } }
-      .top-skip {
-        flex: none; width: 36px; height: 36px; padding: 0; border-radius: 50%;
-        border: 1px solid var(--line); background: var(--card); color: var(--ink);
-        display: inline-flex; align-items: center; justify-content: center;
-        transition: background-color 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease), opacity 200ms var(--ease);
+
+      /* 右侧控件组：全部在胶囊内横排，SF Symbols 式实心图标。
+         上下首 28 透明底深色图标，播放键 32 钴蓝实心圆白图标。 */
+      .top-controls {
+        flex: none; position: relative; z-index: 2;
+        display: flex; align-items: center; gap: 4px;
       }
-      .top-skip .icon { width: 16px; height: 16px; }
-      .top-skip:hover:not(:disabled) { background: var(--cobalt); border-color: var(--cobalt); color: #ffffff; }
-      .top-skip:disabled { opacity: 0.4; cursor: default; }
-      .top-skip[hidden] { display: none; }
-      #topAplayer { flex: 1 1 auto; min-width: 0; }
+      .top-controls[hidden] { display: none; }
+      .top-skip, .top-play {
+        flex: none; padding: 0; border: 0; border-radius: 50%;
+        display: inline-flex; align-items: center; justify-content: center;
+        transition: background-color 200ms ease-out, color 200ms ease-out, opacity 200ms ease-out, transform 200ms ease-out;
+      }
+      .top-skip { width: 28px; height: 28px; background: transparent; color: var(--ink); }
+      .top-skip .icon { width: 18px; height: 18px; }
+      .top-skip:hover:not(:disabled) { background: rgba(16, 24, 40, 0.06); }
+      .top-skip:active:not(:disabled) { transform: scale(0.92); }
+      .top-play { width: 32px; height: 32px; background: var(--cobalt); color: #ffffff; }
+      .top-play .icon { width: 16px; height: 16px; }
+      .top-play .icon-play { transform: translateX(1px); }
+      .top-play .icon-pause { display: none; }
+      .top-player.is-playing .top-play .icon-play { display: none; }
+      .top-player.is-playing .top-play .icon-pause { display: block; }
+      .top-play:hover:not(:disabled) { background: var(--cobalt-deep); }
+      .top-play:active:not(:disabled) { transform: scale(0.94); }
+      .top-skip:disabled, .top-play:disabled { opacity: 0.35; cursor: default; }
+
+      /* 载入/降级态：与正式态同构（封面占位 + 一行字），胶囊高度不变 */
       .top-player-loading, .top-player-fallback {
-        display: flex; align-items: center; justify-content: center;
-        height: 58px; padding: 0 18px; border-radius: 99px;
-        border: 1px solid var(--line); background: var(--tint); color: var(--muted);
-        font-size: 13.5px; font-weight: 500; line-height: 1.4; text-align: center;
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        display: flex; align-items: center; gap: 10px;
+        height: 40px; min-width: 0;
+        font-size: 13px; font-weight: 500; line-height: 1.25;
+        color: var(--muted); white-space: nowrap; overflow: hidden;
+      }
+      .top-player-loading::before, .top-player-fallback::before {
+        content: ""; flex: none; width: 40px; height: 40px; border-radius: 10px;
+        background: linear-gradient(100deg, var(--tint) 40%, #e2e9ff 50%, var(--tint) 60%);
+        background-size: 200% 100%;
+        animation: skel-shimmer 1.8s ease-in-out infinite;
       }
       .top-player-fallback { color: var(--cobalt); font-weight: 700; text-decoration: none; }
-      .top-player-fallback:hover { border-color: var(--cobalt); }
-      /* 源站抽风时的降级提示：播放器下方一行，保留 QQ 路径 */
+      .top-player-fallback:hover { text-decoration: underline; text-underline-offset: 3px; }
+      /* 源站抽风时的降级提示：胶囊下方一行，保留 QQ 路径 */
       .top-player-status {
-        flex: 1 1 100%; margin: 0; padding: 0 6px;
+        margin: 6px 0 0; padding: 0 14px;
         font-size: 12.5px; line-height: 1.6; color: var(--muted);
       }
       .top-player-status[hidden] { display: none; }
       .top-player-status a { color: var(--cobalt); font-weight: 700; }
 
-      /* APlayer 迷你化：胶囊外壳、圆形封面、单行歌词。
-         原生 90px 封面/双行歌词压到 58px 高塞进导航；
-         歌单/音量/循环等图标藏掉（歌单在音乐区，顶栏只管播放）。 */
+      /* APlayer 透明化：外壳/背景/阴影全撤，封面与两行文字直接
+         排进胶囊；controller 绝对定位到胶囊底部做发丝进度，
+         所以 .aplayer 到 .aplayer-info 一路保持 static，
+         定位上下文才是 .top-capsule。 */
       .top-player .aplayer {
-        margin: 0; background: var(--card);
-        border: 1px solid var(--line); border-radius: 99px;
-        box-shadow: none; font-family: var(--sans); overflow: hidden;
+        position: static; margin: 0; background: transparent;
+        border: 0; border-radius: 0; box-shadow: none;
+        overflow: visible; font-family: var(--sans);
       }
+      .top-player .aplayer .aplayer-body { position: static; }
       .top-player .aplayer.aplayer-withlist .aplayer-info { border-bottom: 0; }
+      .top-player .aplayer.aplayer-withlrc .aplayer-pic,
       .top-player .aplayer .aplayer-pic {
-        width: 48px; height: 48px; margin: 5px 0 5px 6px; border-radius: 50%;
+        position: relative; z-index: 2; float: left;
+        width: 40px; height: 40px; margin: 0; border-radius: 10px;
+        box-shadow: 0 1px 4px rgba(16, 24, 40, 0.18);
       }
-      .top-player .aplayer .aplayer-pic .aplayer-play { width: 22px; height: 22px; margin: 0 -13px -13px 0; }
-      .top-player .aplayer .aplayer-pic .aplayer-play svg { height: 16px; width: 16px; top: 3px; left: 4px; }
+      /* 封面上的原生播放钮藏掉：整块封面点按切换（APlayer 在
+         pic 上挂了点击监听），状态由律动徽标 + 右侧播放键表达 */
+      .top-player .aplayer .aplayer-pic .aplayer-button { display: none; }
       .top-player .aplayer.aplayer-withlrc .aplayer-info,
       .top-player .aplayer .aplayer-info {
-        margin-left: 58px; height: 58px; padding: 5px 16px 4px 6px;
+        margin-left: 48px; height: 40px; padding: 4px 0 0;
       }
       .top-player .aplayer .aplayer-info .aplayer-music {
-        margin: 0 0 1px; height: 18px; line-height: 18px; padding-bottom: 0;
+        margin: 0; height: 16px; line-height: 16px; padding: 0;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
       .top-player .aplayer .aplayer-info .aplayer-music .aplayer-title {
-        font-size: 13.5px; font-weight: 700; color: var(--ink);
+        font-size: 13px; font-weight: 600; color: var(--ink);
       }
       .top-player .aplayer .aplayer-info .aplayer-music .aplayer-author {
-        font-size: 12px; color: var(--muted);
+        font-size: 11px; color: var(--muted);
       }
-      /* 单行歌词：APlayer 按 16px/行 translateY 滚动，16px 高正好露当前行 */
+      /* 单行歌词：APlayer 按 16px/行 translateY 滚动，行高锁 16，
+         11px 字在行内排；长句截断不换行（原生 current 行会
+         height auto 换行，必须压回去） */
       .top-player .aplayer .aplayer-lrc {
         height: 16px; margin: 0; text-align: left;
       }
       .top-player .aplayer .aplayer-lrc::before,
       .top-player .aplayer .aplayer-lrc::after { display: none; }
-      .top-player .aplayer .aplayer-lrc p { color: var(--cobalt); opacity: 0.5; }
-      .top-player .aplayer .aplayer-lrc p.aplayer-lrc-current { opacity: 1; font-weight: 500; }
+      .top-player .aplayer .aplayer-lrc p {
+        font-size: 11px; line-height: 16px !important; height: 16px !important;
+        color: var(--cobalt); opacity: 0.55;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .top-player .aplayer .aplayer-lrc p.aplayer-lrc-current {
+        opacity: 1; font-weight: 500;
+        height: 16px !important; overflow: hidden;
+      }
+      /* 发丝进度：贴胶囊底部内侧 2px，圆角裁切不外溢；
+         bar-wrap 上方留 10px 透明热区方便点按 seek，
+         封面/控件 z-index 更高，底部点按仍归它们 */
+      .top-player .aplayer .aplayer-info .aplayer-controller {
+        position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+        display: block;
+      }
       .top-player .aplayer .aplayer-info .aplayer-controller .aplayer-bar-wrap {
-        margin: 0; padding: 4px 0; min-width: 24px;
+        margin: 0; padding: 10px 0 0; min-width: 0;
       }
-      .top-player .aplayer .aplayer-info .aplayer-controller .aplayer-time {
-        flex: none; font-size: 11px; color: var(--muted);
-        padding-left: 8px; bottom: 2px; font-variant-numeric: tabular-nums;
+      .top-player .aplayer .aplayer-info .aplayer-controller .aplayer-bar-wrap .aplayer-bar {
+        height: 2px; background: rgba(16, 24, 40, 0.10);
       }
+      .top-player .aplayer .aplayer-info .aplayer-controller .aplayer-bar-wrap .aplayer-bar .aplayer-loaded {
+        height: 2px; background: rgba(16, 24, 40, 0.16);
+      }
+      .top-player .aplayer .aplayer-info .aplayer-controller .aplayer-bar-wrap .aplayer-bar .aplayer-played {
+        height: 2px;
+      }
+      .top-player .aplayer .aplayer-info .aplayer-controller .aplayer-bar-wrap .aplayer-bar .aplayer-played .aplayer-thumb,
+      .top-player .aplayer .aplayer-info .aplayer-controller .aplayer-time,
       .top-player .aplayer .aplayer-icon-loop,
       .top-player .aplayer .aplayer-icon-order,
       .top-player .aplayer .aplayer-icon-menu,
@@ -1640,17 +1715,17 @@
         .ll-group { scroll-margin-top: 96px; }
       }
       @media (min-width: 1280px) { .hero { padding-top: 60px; } }
-      /* 1150-1279 一行放下：链接收紧、藏 GitHub（项目区/页脚还有入口） */
+      /* 1150-1279 一行放下：链接收紧、藏 GitHub（项目区/页脚还有入口），
+         胶囊在 440 上限内收缩、歌名截断，控件不掉行 */
       @media (max-width: 1279px) and (min-width: 1150px) {
         nav .nav-links a.gh { display: none; }
         nav .nav-links a { padding: 8px 7px; font-size: 13.5px; }
-        .top-player { flex-basis: 300px; }
       }
-      /* 窄屏：播放器换到导航第二行整宽，链接区照常横滑。
+      /* 窄屏：播放器换到导航第二行，胶囊 440 居中；链接区照常横滑。
          链接区 flex-basis 归零：nav 开了 wrap 后若按内容宽占行，
          会把 logo/刷新挤到单独一行。 */
       @media (max-width: 1149px) {
-        .top-player { order: 10; flex: 1 1 100%; max-width: none; margin: 0; }
+        .top-player { order: 10; flex: 1 1 100%; max-width: 440px; margin: 0 auto; }
         nav .nav-links {
           flex: 1 1 0; min-width: 0;
           overflow-x: auto; overflow-y: hidden;
@@ -1663,18 +1738,19 @@
       @media (max-width: 768px) {
         nav::after { top: 8px; bottom: auto; height: 40px; }
       }
+      /* 手机：胶囊整宽（随内容列左右各留 16），高 52 不变 */
       @media (max-width: 640px) {
         .hero { padding-top: 40px; }
-        .top-player { gap: 6px; }
-        .top-skip { width: 34px; height: 34px; }
-        .top-player .aplayer .aplayer-info { padding-right: 12px; }
+        .top-player { max-width: none; }
       }
-      /* 减少动态：律动条冻结（播放中高、暂停落低） */
+      /* 减少动态：律动条冻结（播放中高、暂停落低），控件过渡关掉 */
       @media (prefers-reduced-motion: reduce) {
         .top-eq span, .top-player.is-playing .top-eq span {
           animation: none; transition: none; transform: scaleY(0.18);
         }
         .top-player.is-playing .top-eq span { transform: scaleY(0.6); }
+        .top-skip, .top-play { transition: none; }
+        .top-player-loading::before, .top-player-fallback::before { animation: none; }
         .nav-shell::after { transition: none; }
       }
     </style>
@@ -1696,13 +1772,20 @@
       <div class="nav-shell">
         <nav>
           <a class="logo" href="#">HAMSTER<span class="dot">.</span>EXE</a>
-          <!-- 顶栏播放器：APlayer 迷你版居中（窄屏第二行整宽），29 首网易云源带歌词；
-               CDN 由 JS 载入后初始化，载入失败显示降级入口去音乐区 QQ 听 -->
+          <!-- 顶栏播放器：Apple Music 式迷你胶囊居中（窄屏第二行，手机整宽），
+               封面/歌词/进度借 APlayer DOM，上一首/播放/下一首与律动徽标
+               全部收在胶囊内；29 首网易云源带歌词，CDN 由 JS 载入后
+               初始化，载入失败显示降级入口去音乐区 QQ 听 -->
           <div class="top-player" id="topPlayer">
-            <span class="top-eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
-            <button class="top-skip" id="topPrev" type="button" aria-label="上一首" title="上一首" disabled><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" x2="5" y1="19" y2="5"/></svg></button>
-            <div id="topAplayer"><div class="top-player-loading">顶栏播放器载入中…</div></div>
-            <button class="top-skip" id="topNext" type="button" aria-label="下一首" title="下一首" disabled><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg></button>
+            <div class="top-capsule">
+              <div id="topAplayer"><div class="top-player-loading">顶栏播放器载入中…</div></div>
+              <span class="top-eq" aria-hidden="true" hidden><span></span><span></span><span></span><span></span></span>
+              <div class="top-controls">
+                <button class="top-skip" id="topPrev" type="button" aria-label="上一首" title="上一首" disabled><svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="5.2" y="5" width="2.6" height="14" rx="1.3" stroke="none"/><path d="M19.5 5.8v12.4L9.8 12z"/></svg></button>
+                <button class="top-play" id="topPlay" type="button" aria-label="播放" title="播放/暂停" disabled><svg class="icon icon-play" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13L19 12z"/></svg><svg class="icon icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.8" y="5.5" width="3.6" height="13" rx="1.4"/><rect x="13.6" y="5.5" width="3.6" height="13" rx="1.4"/></svg></button>
+                <button class="top-skip" id="topNext" type="button" aria-label="下一首" title="下一首" disabled><svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="16.2" y="5" width="2.6" height="14" rx="1.3" stroke="none"/><path d="M4.5 5.8v12.4L14.2 12z"/></svg></button>
+              </div>
+            </div>
             <p class="top-player-status" id="topPlayerStatus" hidden></p>
           </div>
           <div class="nav-links" id="navLinks">
@@ -4205,6 +4288,9 @@
         var topStatus = document.getElementById("topPlayerStatus");
         var topPrevBtn = document.getElementById("topPrev");
         var topNextBtn = document.getElementById("topNext");
+        var topPlayBtn = document.getElementById("topPlay");
+        var topControlsEl = topPlayerEl ? topPlayerEl.querySelector(".top-controls") : null;
+        var topEqEl = topPlayerEl ? topPlayerEl.querySelector(".top-eq") : null;
         var ap = null;
         var apReady = false;
         var topUserIntent = false;
@@ -4228,10 +4314,9 @@
           if (topAplayerEl) {
             topAplayerEl.innerHTML = '<a class="top-player-fallback" href="#music">顶栏播放器没载入，去音乐区用 QQ 听 ↓</a>';
           }
-          if (topPrevBtn) topPrevBtn.hidden = true;
-          if (topNextBtn) topNextBtn.hidden = true;
-          var eq = topPlayerEl ? topPlayerEl.querySelector(".top-eq") : null;
-          if (eq) eq.hidden = true;
+          if (topControlsEl) topControlsEl.hidden = true;
+          if (topEqEl) topEqEl.hidden = true;
+          if (topPlayerEl) topPlayerEl.classList.remove("is-playing");
         }
         /* 顶栏开播时停掉 QQ iframe（跨域暂停不了，只能卸载），防双声；
            占位恢复，用户想用 QQ 再点一次载入。 */
@@ -4288,18 +4373,23 @@
           apReady = true;
           if (topPrevBtn) topPrevBtn.disabled = false;
           if (topNextBtn) topNextBtn.disabled = false;
+          if (topPlayBtn) topPlayBtn.disabled = false;
+          if (topEqEl) topEqEl.hidden = false;
           ap.on("play", function () {
             topUserIntent = true;
             if (topPlayerEl) topPlayerEl.classList.add("is-playing");
+            if (topPlayBtn) topPlayBtn.setAttribute("aria-label", "暂停");
             clearTopStatus();
             stopQQ();
           });
           ap.on("pause", function () {
             if (topPlayerEl) topPlayerEl.classList.remove("is-playing");
+            if (topPlayBtn) topPlayBtn.setAttribute("aria-label", "播放");
           });
           ap.on("canplay", clearTopStatus);
           ap.on("error", function () {
             if (topPlayerEl) topPlayerEl.classList.remove("is-playing");
+            if (topPlayBtn) topPlayBtn.setAttribute("aria-label", "播放");
             var code = ap.audio && ap.audio.error ? ap.audio.error.code : 0;
             if (code === 1) return; /* 切歌中断不算失败 */
             showTopStatus('这首没播出来，源站可能抽风。<a href="#music">去音乐区用 QQ 听</a>');
@@ -4329,6 +4419,12 @@
           topUserIntent = true;
           ap.skipForward();
           ap.play();
+        });
+        /* 胶囊右侧播放键与封面点按等价，都走 APlayer toggle */
+        if (topPlayBtn) topPlayBtn.addEventListener("click", function () {
+          if (!ap) return;
+          topUserIntent = true;
+          ap.toggle();
         });
         /* CDN 载入：jsdelivr 主源，失败/8 秒超时切 unpkg。MetingJS 随
            路线载入；歌单是逐首手映射、没有现成歌单 id，所以直接用
