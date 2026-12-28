@@ -93,7 +93,8 @@
         font-family: var(--sans); font-size: 16px; font-weight: 400; line-height: 1.7;
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
         -webkit-font-smoothing: antialiased;
-        overflow-x: clip;
+        /* 不在 body 上设 overflow-x: clip/hidden：会让 .nav-shell 的
+           sticky 失效（滚动时导航不见）；横向裁切只留 html 一处。 */
       }
       a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
       p a, li a { transition: color 200ms var(--ease); }
@@ -1490,6 +1491,82 @@
         .skel, .cover-wrap, .cover-strip button, .qq-placeholder.is-loading .icon { animation: none; }
         .ll-toggle:hover, .ll-chip:hover, .copy-btn:hover, .back-top:hover, .ll-empty-clear:hover { transform: none; }
       }
+
+      /* ============================================================
+         导航吸顶修复 + 播放状态芯片（2026-12-28）：
+         body 不再设 overflow-x: clip（见 body 规则注释），横向裁切只留
+         html，.nav-shell sticky 才能真正吸顶；吸顶后 JS 加 .is-stuck，
+         一道细阴影与滚动内容区分（阴影层只动 opacity，背景实色不透明，
+         不用毛玻璃）。芯片在刷新按钮左侧，默认隐藏，用户切歌/载入
+         QQ 播放器后由 JS 显示：5 根钴蓝律动条（scaleY 错相）+ 截断
+         歌名，点芯片平滑回音乐区。
+         ============================================================ */
+      .nav-shell { background: var(--paper); }
+      .nav-shell::after {
+        content: ""; position: absolute; top: 100%; left: 50%;
+        width: 100vw; height: 14px; transform: translateX(-50%);
+        z-index: -1; pointer-events: none;
+        background: linear-gradient(180deg, rgba(16, 24, 40, 0.09), rgba(16, 24, 40, 0));
+        opacity: 0; transition: opacity 240ms var(--ease);
+      }
+      .nav-shell.is-stuck::after { opacity: 1; }
+      .nav-shell.is-stuck::before { border-bottom-color: #d3dae6; }
+
+      .now-chip {
+        flex: 0 1 auto; min-width: 0; max-width: 200px;
+        display: inline-flex; align-items: center; gap: 9px;
+        min-height: 40px; padding: 8px 14px; border-radius: 99px;
+        border: 1px solid var(--line); background: var(--tint); color: var(--ink);
+        font-size: 13.5px; font-weight: 700; line-height: 1.4; text-decoration: none;
+        transition: border-color 200ms var(--ease), background-color 200ms var(--ease), color 200ms var(--ease);
+        animation: now-chip-in 260ms var(--ease);
+      }
+      .now-chip[hidden] { display: none; }
+      .now-chip:hover { border-color: var(--cobalt); color: var(--cobalt); }
+      @keyframes now-chip-in { from { opacity: 0; transform: translateY(3px); } }
+      .now-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      /* 律动条：3px 宽钴蓝，scaleY 底部锚定；暂停落平，播放时五根
+         不同周期（720–1480ms）+ 负延迟错相，偶数根峰值略低更像均衡器 */
+      .now-chip .eq { display: inline-flex; align-items: center; gap: 2px; height: 16px; flex: none; }
+      .now-chip .eq span {
+        width: 3px; height: 16px; border-radius: 99px; background: var(--cobalt);
+        transform: scaleY(0.15); transform-origin: 50% 100%;
+        transition: transform 240ms var(--ease);
+      }
+      .now-chip.is-playing .eq span { animation: eq-bounce 900ms ease-in-out infinite alternate; }
+      .now-chip.is-playing .eq span:nth-child(1) { animation-duration: 720ms; animation-delay: -180ms; }
+      .now-chip.is-playing .eq span:nth-child(2) { animation-name: eq-bounce-soft; animation-duration: 980ms; animation-delay: -560ms; }
+      .now-chip.is-playing .eq span:nth-child(3) { animation-duration: 1240ms; animation-delay: -910ms; }
+      .now-chip.is-playing .eq span:nth-child(4) { animation-name: eq-bounce-soft; animation-duration: 860ms; animation-delay: -350ms; }
+      .now-chip.is-playing .eq span:nth-child(5) { animation-duration: 1480ms; animation-delay: -1210ms; }
+      @keyframes eq-bounce { from { transform: scaleY(0.22); } to { transform: scaleY(1); } }
+      @keyframes eq-bounce-soft { from { transform: scaleY(0.3); } to { transform: scaleY(0.72); } }
+
+      /* 窄桌面：芯片先收窄，歌名截断，不挤链接 */
+      @media (max-width: 1100px) and (min-width: 769px) {
+        .now-chip { max-width: 168px; padding: 8px 11px; }
+      }
+      /* 手机：芯片定宽只留律动条+截断歌名，链接区照常横滑；
+         右侧渐隐提示随芯片出现左移（nav.has-now-chip 由 JS 同步） */
+      @media (max-width: 768px) {
+        .refresh-btn { padding: 8px 10px; }
+        .now-chip { flex: none; width: 100px; max-width: 100px; padding: 8px 10px; gap: 7px; font-size: 13px; }
+        nav.has-now-chip::after { right: 190px; }
+      }
+      /* 小屏再紧：芯片出现时刷新只留图标（aria-label 不变），给链接区让位 */
+      @media (max-width: 480px) {
+        .now-chip { width: 92px; max-width: 92px; }
+        nav.has-now-chip .refresh-btn { padding: 8px; }
+        nav.has-now-chip .refresh-btn span { display: none; }
+        nav.has-now-chip::after { right: 140px; }
+      }
+      /* 减少动态：律动条冻结（播放中高、暂停落低），状态靠 aria-label 区分 */
+      @media (prefers-reduced-motion: reduce) {
+        .now-chip { animation: none; }
+        .now-chip .eq span, .now-chip.is-playing .eq span { animation: none; transition: none; transform: scaleY(0.18); }
+        .now-chip.is-playing .eq span { transform: scaleY(0.6); }
+        .nav-shell::after { transition: none; }
+      }
     </style>
     <script>
       /* reveal 兜底：先标记 js 以启用滚动动画；若主脚本 3 秒内没接管
@@ -1520,6 +1597,11 @@
             <a href="#guestbook" data-sec="guestbook">留言板</a>
             <a class="gh" href="https://github.com/palmer67" target="_blank" rel="noopener">GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
           </div>
+          <!-- 播放状态芯片：默认隐藏，切歌/载入 QQ 播放器后 JS 显示，点它回音乐区 -->
+          <a class="now-chip" id="nowChip" href="#music" hidden aria-label="正在播放，去音乐区">
+            <span class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+            <span class="now-chip-name" id="nowChipName"></span>
+          </a>
           <button class="refresh-btn" id="hardRefresh" type="button" aria-label="刷新，重新加载最新内容" title="重新加载最新内容（绕过缓存）">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span id="hardRefreshLabel">刷新</span>
           </button>
@@ -3826,9 +3908,10 @@
           if (img.complete && img.naturalWidth === 0 && img.getAttribute("src")) onError();
         });
 
-        /* ---------- scroll progress + nav highlight ---------- */
+        /* ---------- scroll progress + nav highlight + 吸顶状态 ---------- */
         var progressBar = document.getElementById("scrollProgress");
         var backTopBtn = document.getElementById("backTop");
+        var navShell = document.querySelector(".nav-shell");
         if (backTopBtn) {
           backTopBtn.addEventListener("click", function () {
             window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
@@ -3842,6 +3925,8 @@
             var ratio = max > 0 ? window.scrollY / max : 0;
             progressBar.style.transform = "scaleX(" + ratio + ")";
             if (backTopBtn) backTopBtn.classList.toggle("show", window.scrollY > window.innerHeight);
+            /* 离开顶部即吸顶中：给导航一道细阴影与内容区分（rAF 节流） */
+            if (navShell) navShell.classList.toggle("is-stuck", window.scrollY > 2);
             ticking = false;
           });
         }
@@ -3992,6 +4077,41 @@
         var rowsWrap = document.getElementById("playlistRows");
         var current = 0;
 
+        /* ---------- 导航播放状态芯片 ----------
+           默认隐藏；用户点歌单/封面带/上一首下一首切歌、或点播放器
+           占位载入 QQ 播放器后显示，律动条启动、歌名同步当前曲。
+           滚动到音乐区自动载入播放器不算播放意图，不显示芯片。
+           QQ iframe 跨域读不到真实播放状态：用户在播放器内点击会让
+           焦点进 iframe、父窗口 blur 且 activeElement 为该 iframe，
+           以此切换律动启停近似同步播放/暂停（芯片还没显示时，说明
+           是在自动载入的播放器里按了播放，直接显示并律动）。
+           切歌时歌名与律动状态一律重置为播放中。 */
+        var nowChip = document.getElementById("nowChip");
+        var nowChipName = document.getElementById("nowChipName");
+        var chipPlaying = false;
+        function syncNowChip() {
+          if (!nowChip) return;
+          var t = tracks[current];
+          nowChip.classList.toggle("is-playing", chipPlaying);
+          if (nowChipName) nowChipName.textContent = t.title;
+          nowChip.title = t.title + " — " + t.sub;
+          nowChip.setAttribute("aria-label",
+            (chipPlaying ? "正在播放：" : "已暂停：") + t.title + " — " + t.sub + "，去音乐区");
+        }
+        function showNowChip(playing) {
+          if (!nowChip) return;
+          chipPlaying = !!playing;
+          nowChip.hidden = false;
+          if (navEl) navEl.classList.add("has-now-chip");
+          syncNowChip();
+        }
+        window.addEventListener("blur", function () {
+          if (!frame || document.activeElement !== frame) return;
+          if (!nowChip || nowChip.hidden) { showNowChip(true); return; }
+          chipPlaying = !chipPlaying;
+          syncNowChip();
+        });
+
         function pad2(n) { return (n < 10 ? "0" : "") + n; }
         function fmtDur(sec) { return Math.floor(sec / 60) + ":" + pad2(sec % 60); }
         function coverUrl(t) {
@@ -4086,7 +4206,7 @@
           thumbImg.addEventListener("error", function () { thumbImg.style.display = "none"; });
           if (thumbIO) { thumbImg.dataset.src = coverUrl(t); thumbIO.observe(thumbImg); }
           else { thumbImg.src = coverUrl(t); }
-          main.addEventListener("click", function () { load(i, false, true); activatePlayer(); });
+          main.addEventListener("click", function () { load(i, false, true, true); activatePlayer(); });
 
           var ext = document.createElement("a");
           ext.className = "track-ext";
@@ -4103,7 +4223,7 @@
           return row;
         });
 
-        function load(i, scrollRow, keepScroll) {
+        function load(i, scrollRow, keepScroll, fromUser) {
           /* 切歌只更新播放器与高亮，不把整页跳回播放器：记住并恢复滚动位置 */
           var pageY = window.scrollY;
           current = (i + tracks.length) % tracks.length;
@@ -4122,6 +4242,9 @@
           if (railTitle) railTitle.textContent = t.title;
           if (railSub) railSub.textContent = t.sub;
           if (railNo) railNo.textContent = "No." + pad2(current + 1) + " / " + tracks.length;
+          /* 用户切歌：芯片显示且律动重置为播放中；非用户切歌只同步歌名 */
+          if (fromUser) showNowChip(true);
+          else if (nowChip && !nowChip.hidden) syncNowChip();
           if (railCover && railCover.getAttribute("src") !== coverUrl(t)) railCover.setAttribute("src", coverUrl(t));
           coverImg.alt = "专辑《" + t.album + "》封面";
           var nextCover = coverUrl(t);
@@ -4183,13 +4306,13 @@
         stripBtns.forEach(function (btn) {
           var img = btn.querySelector("img");
           if (img) img.addEventListener("error", function () { btn.style.background = "var(--tint)"; img.style.display = "none"; });
-          btn.addEventListener("click", function () { load(parseInt(btn.dataset.track, 10), true, true); activatePlayer(); });
+          btn.addEventListener("click", function () { load(parseInt(btn.dataset.track, 10), true, true, true); activatePlayer(); });
         });
 
         load.coverToken = 0;
-        document.getElementById("nextBtn").addEventListener("click", function () { load(current + 1, true, true); activatePlayer(); });
-        document.getElementById("prevBtn").addEventListener("click", function () { load(current - 1, true, true); activatePlayer(); });
-        if (qqPlaceholder) qqPlaceholder.addEventListener("click", activatePlayer);
+        document.getElementById("nextBtn").addEventListener("click", function () { load(current + 1, true, true, true); activatePlayer(); });
+        document.getElementById("prevBtn").addEventListener("click", function () { load(current - 1, true, true, true); activatePlayer(); });
+        if (qqPlaceholder) qqPlaceholder.addEventListener("click", function () { activatePlayer(); showNowChip(true); });
 
         load(0, false);
 
