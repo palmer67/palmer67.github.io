@@ -78,24 +78,22 @@
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; overflow-x: clip; }
       body {
-        margin: 0; background: var(--paper); color: var(--ink);
+        margin: 0; color: var(--ink);
+        /* 纸面纹理（两侧钴蓝氛围洗 + 极淡等高线 + 点阵）直接挂 body 背景
+           随文档滚动，不再用 position:fixed 全屏层，避免滚动时整屏重绘撕裂。
+           --pat-contour-soft 定义见下方浮雕纹理层。 */
+        background-color: var(--paper);
+        background-image:
+          radial-gradient(560px 720px at -120px 18%, rgba(43, 75, 255, 0.09), rgba(43, 75, 255, 0) 70%),
+          radial-gradient(560px 720px at calc(100% + 120px) 78%, rgba(43, 75, 255, 0.08), rgba(43, 75, 255, 0) 70%),
+          var(--pat-contour-soft),
+          radial-gradient(circle, rgba(16, 24, 40, 0.04) 1px, transparent 1.2px);
+        background-size: auto, auto, 240px 240px, 26px 26px;
+        background-repeat: no-repeat, no-repeat, repeat, repeat;
         font-family: var(--sans); font-size: 16px; font-weight: 400; line-height: 1.7;
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
         -webkit-font-smoothing: antialiased;
         overflow-x: clip;
-      }
-      /* 纸面点阵：全站极淡，氛围来自纸和留白 */
-      body::before {
-        content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-        background-image: radial-gradient(circle, rgba(16, 24, 40, 0.06) 1px, transparent 1.2px);
-        background-size: 26px 26px;
-      }
-      /* 两侧钴蓝氛围洗：铺满整个视口宽度，不在内容区截断 */
-      body::after {
-        content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-        background:
-          radial-gradient(560px 720px at -120px 18%, rgba(43, 75, 255, 0.09), rgba(43, 75, 255, 0) 70%),
-          radial-gradient(560px 720px at calc(100% + 120px) 78%, rgba(43, 75, 255, 0.08), rgba(43, 75, 255, 0) 70%);
       }
       a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
       p a, li a { transition: color 200ms var(--ease); }
@@ -116,22 +114,22 @@
         transform-origin: 0 50%; transform: scaleX(0);
       }
 
-      /* scroll reveal：8px 淡入，克制。默认可见，JS 启动后才启用初始隐藏 */
+      /* scroll reveal：只做 opacity 淡入，不做位移，避免滚动中卡片错位重叠。
+         默认可见，JS 启动后才启用初始隐藏；transition 里的 transform 只服务
+         卡片 hover 上浮的平滑过渡，reveal 本身不改变 transform。 */
       .js .reveal, .js .reveal-l, .js .reveal-r {
-        opacity: 0; transform: translateY(8px);
-        transition: opacity 520ms var(--ease), transform 520ms var(--ease);
+        opacity: 0;
+        transition: opacity 520ms var(--ease), transform 220ms var(--ease), border-color 220ms var(--ease), box-shadow 220ms var(--ease);
         transition-delay: var(--d, 0s);
       }
-      .js .reveal.in, .js .reveal-l.in, .js .reveal-r.in { opacity: 1; transform: none; }
+      .js .reveal.in, .js .reveal-l.in, .js .reveal-r.in { opacity: 1; }
 
-      /* ---------- nav：纸面毛玻璃吸顶 ---------- */
+      /* ---------- nav：纸面实色吸顶（不用毛玻璃，滚动不重绘模糊层） ---------- */
       .nav-shell { position: sticky; top: 0; z-index: 50; }
       .nav-shell::before {
         content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
         width: 100vw; transform: translateX(-50%); z-index: -1;
-        background: rgba(252, 252, 250, 0.86);
-        -webkit-backdrop-filter: blur(14px) saturate(1.2);
-        backdrop-filter: blur(14px) saturate(1.2);
+        background: var(--paper);
         border-bottom: 1px solid var(--line);
       }
       nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; }
@@ -187,17 +185,11 @@
 
       /* ---------- hero：小而具体，只有一个重点 ---------- */
       .hero { position: relative; isolation: isolate; padding: 104px 0 68px; }
-      /* 顶部钴蓝氛围洗：加深一档，24s 缓慢呼吸漂移，只动 opacity/transform */
+      /* 顶部钴蓝氛围洗：静态渐变，不做呼吸动画（滚动减负） */
       .hero::before {
         content: ""; position: absolute; top: -80px; bottom: -40px; left: 50%;
         width: 100vw; transform: translateX(-50%); z-index: -1; pointer-events: none;
         background: linear-gradient(180deg, rgba(43, 75, 255, 0.13) 0%, rgba(43, 75, 255, 0.05) 42%, rgba(43, 75, 255, 0) 80%);
-        animation: hero-breathe 24s ease-in-out infinite alternate;
-        will-change: opacity, transform;
-      }
-      @keyframes hero-breathe {
-        from { opacity: 0.72; transform: translateX(-50%) translateY(0); }
-        to { opacity: 1; transform: translateX(-50%) translateY(22px); }
       }
       /* hero 底部一条钴蓝渐变细线，给首屏收尾 */
       .hero::after {
@@ -1046,8 +1038,7 @@
         display: none; align-items: center; gap: 6px;
         min-height: 44px; padding: 10px 17px; border-radius: 99px;
         border: 1px solid var(--line);
-        background: rgba(255, 255, 255, 0.92); color: var(--ink);
-        -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+        background: #ffffff; color: var(--ink);
         font-size: 13px; font-weight: 700;
         box-shadow: 0 16px 32px -18px rgba(16, 24, 40, 0.4);
         transition: background-color 200ms var(--ease), color 200ms var(--ease), border-color 200ms var(--ease);
@@ -1062,7 +1053,6 @@
         *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
         .reveal, .reveal-l, .reveal-r { opacity: 1; transform: none; }
         .disc { animation: none; }
-        .hero::before { animation: none; }
         .cover-stage:hover .disc-wrap { transform: none; }
         #playlistRows { scroll-behavior: auto; }
         .btn:hover, .card:hover, .about-card:hover, .cover-strip button:hover, .proj-more a:hover, .now-ext:hover, .ctrl-btn:hover, .waline-retry:hover { transform: none; }
@@ -1275,8 +1265,8 @@
          每种图案都是钴蓝细线 + 下方 1px 白色高光 + 上方极淡墨影，
          模拟压印进纸面的浮雕。只铺在背景层，卡片保持实心白压住纹理，
          纹理只从留白和板块间隙透出，正文对比不受影响。
-         全站层固定不动（内容滚动时自然形成视差），无新增动画，
-         reduced-motion 下与常态一致。
+         全站纹理挂 body 背景随文档滚动（不用 fixed 全屏层，防滚动撕裂），
+         无新增动画，reduced-motion 下与常态一致。
          ============================================================ */
       :root {
         /* 等高线波纹（240px 无缝平铺）：常态 / 极淡两档 */
@@ -1287,13 +1277,7 @@
         --pat-type-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='96' viewBox='0 0 180 96'%3E%3Cdefs%3E%3Cg id='t' font-family='monospace' font-size='11' font-weight='700' letter-spacing='1.5'%3E%3Ctext x='4' y='34' transform='rotate(-8 4 34)'%3EHAMSTER%C2%B7%3C/text%3E%3Ctext x='94' y='82' transform='rotate(-8 94 82)'%3EHAMSTER%C2%B7%3C/text%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23t' transform='translate(0 1)' fill='rgba(255,255,255,.8)'/%3E%3Cuse href='%23t' fill='rgba(43,75,255,.038)'/%3E%3C/svg%3E");
       }
 
-      /* 全站固定层：极淡等高线 + 原点阵（点阵同步调淡，避免三层打架） */
-      body::before {
-        background-image:
-          var(--pat-contour-soft),
-          radial-gradient(circle, rgba(16, 24, 40, 0.04) 1px, transparent 1.2px);
-        background-size: 240px 240px, 26px 26px;
-      }
+      /* 全站纹理（极淡等高线 + 点阵）已并入 body 背景随文档滚动，见 body 规则 */
       section.band::before {
         background-image: radial-gradient(circle, rgba(43, 75, 255, 0.045) 1px, transparent 1.2px);
       }
@@ -1588,8 +1572,9 @@
             <span class="hv-cap">歌单精选 · 31 首 ↓</span>
           </a>
         </div>
-        <!-- 内容更新日期：改内容时同步改这里与页脚的日期 -->
-        <p class="hero-meta"><span>上线 <b>2026-12-15</b></span><span class="sep">·</span><span>内容更新 <time datetime="2026-12-23"><b>2026-12-23</b></time></span><span class="sep">·</span><span>本次加载 <b id="loadedAt">--:--:--</b></span><span class="sep">·</span><span><b>31</b> 首歌</span><span class="sep">·</span><span><b>111</b> 条福利</span><span class="sep">·</span><span>留言板开放</span></p>
+        <!-- 内容更新日期：JS 启动时扫描各板块「更新于 YYYY-MM-DD」取最新自动填入
+             hero 与页脚（.content-updated），此处静态值是无 JS 时的兜底 -->
+        <p class="hero-meta"><span>上线 <b>2026-12-15</b></span><span class="sep">·</span><span>内容更新 <time class="content-updated" datetime="2026-12-28"><b>2026-12-28</b></time></span><span class="sep">·</span><span>本次加载 <b id="loadedAt">--:--:--</b></span><span class="sep">·</span><span><b>31</b> 首歌</span><span class="sep">·</span><span><b>111</b> 条福利</span><span class="sep">·</span><span>留言板开放</span></p>
         <p class="now-line"><span class="now-key">NOW</span>现在 — 写代码 · 听李佳隆 · 偶尔更新，想到什么写什么</p>
       </header>
 
@@ -3414,7 +3399,7 @@
           <button class="copy-btn" type="button" id="copyDomain" aria-live="polite">复制域名</button>
         </div>
         <div class="foot-row" style="margin-top:12px">
-          <span>博客上线于 2026-12-15 · 内容更新于 <time datetime="2026-12-23">2026-12-23</time></span>
+          <span>博客上线于 2026-12-15 · 内容更新于 <time class="content-updated" datetime="2026-12-28">2026-12-28</time></span>
         </div>
       </footer>
 
@@ -3461,6 +3446,43 @@
     <script>
       (function () {
         "use strict";
+
+        /* ---------- 内容更新日期：自动跟随各板块最新「更新于」 ----------
+           扫描全页文本里的「更新于 YYYY-MM-DD」（跳过 .content-updated 自身，
+           免得页脚「内容更新于」把自己算进去），取最新日期填入 hero 信息带
+           与页脚，datetime 属性同步。福利/AI资讯同步部署后自动跟随，
+           不再写死；扫不到时保留静态兜底值。 */
+        (function () {
+          var targets = document.querySelectorAll(".content-updated");
+          if (!targets.length || !document.createTreeWalker) return;
+          var latest = "";
+          var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+            acceptNode: function (n) {
+              if (n.nodeValue.indexOf("更新于") === -1) return NodeFilter.FILTER_REJECT;
+              var par = n.parentNode;
+              if (!par || /^(SCRIPT|STYLE)$/.test(par.nodeName)) return NodeFilter.FILTER_REJECT;
+              if (par.closest && par.closest(".content-updated")) return NodeFilter.FILTER_REJECT;
+              return NodeFilter.FILTER_ACCEPT;
+            }
+          });
+          var re = /更新于\s*(\d{4}-\d{2}-\d{2})/g;
+          var node;
+          while ((node = walker.nextNode())) {
+            var m;
+            re.lastIndex = 0;
+            while ((m = re.exec(node.nodeValue))) {
+              if (m[1] > latest) latest = m[1];
+            }
+          }
+          if (!latest) return;
+          targets.forEach(function (t) {
+            t.setAttribute("datetime", latest);
+            var bold = t.querySelector("b");
+            if (bold) bold.textContent = latest;
+            else t.textContent = latest;
+          });
+        })();
+
         var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         /* ---------- scroll reveal ---------- */
