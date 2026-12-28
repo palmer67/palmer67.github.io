@@ -1527,16 +1527,43 @@
       nav { flex-wrap: wrap; row-gap: 8px; }
       .logo { order: 1; }
       nav .nav-links { order: 2; margin-left: 0; }
+      /* 真音浪（audioMotion-analyzer，AGPL-3.0-or-later）：顶栏中间
+         空白区一块固定尺寸 canvas，柱条随顶栏音频真实频谱起伏，
+         暂停落平、无假动画。只在 >=1280 显示——该宽度起板块链接
+         交左栏、中间才有空白；1150-1279 链接还在顶栏、以下播放器
+         换第二行，音浪一律隐藏不挤播放器。wave 与播放器各一份
+         margin-left:auto，自由空间均分，音浪正落在空白区中央。
+         未开播时只有一条极淡点线占位（非动画），接图成功后撤掉，
+         只留透明底钴蓝圆角柱。尺寸写死防布局抖动。 */
+      .top-wave {
+        order: 3; flex: 0 0 280px; width: 280px; height: 36px;
+        margin-left: auto; position: relative; align-self: center;
+        display: none; pointer-events: none;
+      }
+      .top-wave::before {
+        content: ""; position: absolute; left: 4px; right: 4px; top: 50%;
+        border-top: 2px dotted rgba(43, 75, 255, 0.22);
+      }
+      .top-wave.is-live::before { display: none; }
+      .top-wave[hidden] { display: none !important; }
+      .top-wave canvas { display: block; }
+      @media (min-width: 1280px) { .top-wave { display: block; } }
+      @media (min-width: 1280px) and (max-width: 1399px) {
+        .top-wave { flex-basis: 240px; width: 240px; }
+      }
+      @media (min-width: 1600px) {
+        .top-wave { flex-basis: 320px; width: 320px; }
+      }
       /* 胶囊靠右：margin-left auto 把播放器 + GitHub + 刷新整组
          推到顶栏右侧，左侧 Logo/链接与右侧控件重心平衡 */
       .top-player {
-        order: 3; flex: 0 1 380px; min-width: 0;
+        order: 4; flex: 0 1 380px; min-width: 0;
         margin-left: auto;
       }
       /* GitHub 从链接组里拆出，排在胶囊与刷新之间（DOM 同序）；
          样式与原 .nav-links a.gh 一致 */
       .nav-gh {
-        order: 4; flex: none;
+        order: 5; flex: none;
         display: inline-flex; align-items: center; gap: 6px;
         min-height: 40px; padding: 8px 12px; border-radius: 99px;
         border: 1px solid var(--line); background: var(--card);
@@ -1545,7 +1572,7 @@
         transition: color 200ms var(--ease), border-color 200ms var(--ease);
       }
       .nav-gh:hover { color: var(--cobalt); border-color: var(--cobalt); }
-      .refresh-btn { order: 5; }
+      .refresh-btn { order: 6; }
       /* 胶囊本体：52 高全圆角，近实色 + 柔和阴影。内边距按含
          1px 边的视觉值给：左 5+1=6、右 13+1=14，封面 40 上下
          各留 6 正好 52。overflow hidden 把底部进度裁进圆角。 */
@@ -1775,6 +1802,7 @@
           animation: none; transition: none; transform: scaleY(0.18);
         }
         .top-player.is-playing .top-eq span { transform: scaleY(0.6); }
+        .top-wave { display: none !important; }
         .top-skip, .top-play { transition: none; }
         .top-player-loading::before, .top-player-fallback::before { animation: none; }
         .nav-shell::after { transition: none; }
@@ -1808,6 +1836,11 @@
             <a href="#ai-news" data-sec="ai-news">AI资讯</a>
             <a href="#guestbook" data-sec="guestbook">留言板</a>
           </div>
+          <!-- 真音浪：audioMotion-analyzer（AGPL-3.0-or-later，https://audiomotion.dev）
+               接顶栏音频的 AnalyserNode，宽屏居中在 Logo 与播放器胶囊之间，
+               柱条随真实频谱起伏、暂停落平；窄屏/手机隐藏，接图失败也隐藏、
+               不影响出声。canvas 由 JS 在首次播放手势时创建。 -->
+          <div class="top-wave" id="topWave" aria-hidden="true"></div>
           <!-- 顶栏播放器：Apple Music 式迷你胶囊靠右、排在 GitHub/刷新左侧（窄屏第二行，手机整宽），
                封面/歌词/进度借 APlayer DOM，上一首/播放/下一首与律动徽标
                全部收在胶囊内；29 首网易云源带歌词，CDN 由 JS 载入后
@@ -3714,6 +3747,7 @@
         </div>
         <div class="foot-row" style="margin-top:12px">
           <span>博客上线于 2026-12-15 · 内容更新于 <time class="content-updated" datetime="2026-12-28">2026-12-28</time></span>
+          <span>顶栏音浪 <a href="https://audiomotion.dev" target="_blank" rel="noopener">audioMotion-analyzer</a>（AGPL-3.0-or-later）</span>
         </div>
       </footer>
 
@@ -4332,6 +4366,150 @@
         var topEqEl = topPlayerEl ? topPlayerEl.querySelector(".top-eq") : null;
         var ap = null;
         var apReady = false;
+        /* ---------- 真音浪（audioMotion-analyzer 4.5.4，AGPL-3.0-or-later）----------
+           顶栏中间 canvas 接 APlayer 音频的真实频谱：柱条随音乐起伏、
+           暂停落平，禁止假动画。CDN 用 jsdelivr 主源、unpkg 兜底的
+           UMD 全局版（dist/index.js，经典脚本）；库可空闲预载，但
+           AudioContext 只在首次播放手势时创建/resume，确认 running
+           后才把音频路由进 analyser 并接回 destination 出声——
+           挂起的 context 绝不接图，避免把声音吞掉。createMediaElementSource
+           由库内部只建一次，切歌不重建。网易云音频流 CORS 为 *（已实测），
+           APlayer 的 audio 元素在 init 时设 crossOrigin=anonymous 并
+           重载首曲（此时未播放）；若 CORS 加载失败且尚未接图，撤掉
+           crossOrigin 按普通方式重载保出声、隐藏音浪（出声优先）。
+           窄屏/手机/reduced-motion 不接图不显示，不挤播放器。 */
+        var topWaveEl = document.getElementById("topWave");
+        var waveCtx = null;
+        var waveAnalyzer = null;
+        var waveLibLoading = false;
+        var waveLibCallbacks = [];
+        var waveFailed = false;
+        var waveStopTimer = 0;
+        var corsFallbackDone = false;
+        function waveWanted() {
+          return !!topWaveEl && !waveFailed && !reduced &&
+            window.matchMedia("(min-width: 1280px)").matches;
+        }
+        function hideWave() {
+          if (topWaveEl) {
+            topWaveEl.hidden = true;
+            topWaveEl.classList.remove("is-live");
+          }
+        }
+        function loadWaveLib(done) {
+          if (typeof window.AudioMotionAnalyzer === "function") { done(true); return; }
+          waveLibCallbacks.push(done);
+          if (waveLibLoading) return;
+          waveLibLoading = true;
+          loadScriptChain([
+            "https://cdn.jsdelivr.net/npm/audiomotion-analyzer@4.5.4/dist/index.js",
+            "https://unpkg.com/audiomotion-analyzer@4.5.4/dist/index.js"
+          ], function (ok) {
+            waveLibLoading = false;
+            var cbs = waveLibCallbacks;
+            waveLibCallbacks = [];
+            cbs.forEach(function (cb) { cb(ok && typeof window.AudioMotionAnalyzer === "function"); });
+          });
+        }
+        function connectWave() {
+          if (waveAnalyzer || waveFailed || !ap || !ap.audio || !waveCtx) return;
+          if (!waveWanted()) return;
+          if (waveCtx.state !== "running") {
+            /* context 没跑起来就不接图：声音继续直出，等下一次手势再试 */
+            waveCtx.resume().then(function () { connectWave(); }, function () {});
+            return;
+          }
+          try {
+            waveAnalyzer = new window.AudioMotionAnalyzer(topWaveEl, {
+              audioCtx: waveCtx,
+              source: ap.audio,
+              connectSpeakers: true,
+              mode: 5,
+              gradient: "steelblue",
+              showBgColor: false,
+              overlay: true,
+              bgAlpha: 0,
+              showPeaks: false,
+              showScaleX: false,
+              showScaleY: false,
+              noteLabels: false,
+              showFPS: false,
+              roundBars: true,
+              barSpace: 0.35,
+              ledBars: false,
+              lumiBars: false,
+              reflexRatio: 0,
+              mirror: 0,
+              fftSize: 2048,
+              smoothing: 0.55,
+              minFreq: 30,
+              maxFreq: 16000,
+              minDecibels: -88,
+              maxDecibels: -28,
+              channelLayout: "single",
+              weightingFilter: ""
+            });
+            waveAnalyzer.registerGradient("hamster-cobalt", {
+              bgColor: "#fcfcfa",
+              colorStops: ["#7d97ff", "#2b4bff"]
+            });
+            waveAnalyzer.gradient = "hamster-cobalt";
+            topWaveEl.classList.add("is-live");
+          } catch (e) {
+            /* 接图失败只藏音浪；若库已把音频接进图，输出端在构造时
+               已连 destination，声音不受影响 */
+            waveAnalyzer = null;
+            waveFailed = true;
+            hideWave();
+          }
+        }
+        /* 首次播放手势时调用：建/resume context、载库、接图。
+           已接图时只恢复绘制。 */
+        function primeWave() {
+          if (!waveWanted() || !ap || !ap.audio) return;
+          if (waveStopTimer) { clearTimeout(waveStopTimer); waveStopTimer = 0; }
+          if (waveAnalyzer) {
+            if (waveCtx && waveCtx.state === "suspended") waveCtx.resume().catch(function () {});
+            waveAnalyzer.start();
+            return;
+          }
+          try {
+            if (!waveCtx) waveCtx = new (window.AudioContext || window.webkitAudioContext)();
+          } catch (e) {
+            waveFailed = true;
+            hideWave();
+            return;
+          }
+          if (waveCtx.state === "suspended") waveCtx.resume().catch(function () {});
+          loadWaveLib(function (ok) {
+            if (!ok) { waveFailed = true; hideWave(); return; }
+            connectWave();
+          });
+        }
+        /* 暂停后等柱条落平再停绘制，省电；冻结帧是平的基线 */
+        function scheduleWaveStop() {
+          if (!waveAnalyzer) return;
+          if (waveStopTimer) clearTimeout(waveStopTimer);
+          waveStopTimer = setTimeout(function () {
+            waveStopTimer = 0;
+            if (waveAnalyzer && ap && ap.audio && ap.audio.paused) waveAnalyzer.stop();
+          }, 1400);
+        }
+        /* 宽窄切换：变窄停绘制不占资源；变宽且正在播、context 已
+           在跑时直接接图/恢复（context 未建则等下一次播放手势） */
+        window.addEventListener("resize", function () {
+          if (waveFailed || reduced || !topWaveEl) return;
+          if (!waveWanted()) {
+            if (waveAnalyzer) waveAnalyzer.stop();
+            return;
+          }
+          if (ap && ap.audio && !ap.audio.paused) {
+            if (waveAnalyzer) waveAnalyzer.start();
+            else if (waveCtx && waveCtx.state === "running") {
+              loadWaveLib(function (ok) { if (ok) connectWave(); });
+            }
+          }
+        });
         var topUserIntent = false;
         var apIndexByTrack = {};
         var trackByApIndex = [];
@@ -4355,6 +4533,7 @@
           }
           if (topControlsEl) topControlsEl.hidden = true;
           if (topEqEl) topEqEl.hidden = true;
+          hideWave();
           if (topPlayerEl) topPlayerEl.classList.remove("is-playing");
         }
         /* 顶栏开播时停掉 QQ iframe（跨域暂停不了，只能卸载），防双声；
@@ -4411,7 +4590,26 @@
              错误提示走自己的降级行。 */
           ap.storage = { get: function () { return null; }, set: function () {} };
           ap.notice = function () {};
+          /* 音浪接图前提：audio 元素以 CORS 模式加载音源，否则
+             AnalyserNode 读到的是静音、且声音会被图吞掉。APlayer
+             构造时已给首曲设了 src，这里补 crossOrigin 后重载首曲
+             （尚未播放、无听感影响）；之后切歌元素属性保留、每首
+             都按 CORS 加载。加载失败走 error 里的撤回兜底。 */
+          try {
+            if (ap.audio && ap.audio.crossOrigin !== "anonymous") {
+              ap.audio.crossOrigin = "anonymous";
+              var firstSrc = ap.audio.getAttribute("src") || ap.audio.src;
+              if (firstSrc && ap.audio.paused) ap.audio.src = firstSrc;
+            }
+          } catch (e) { /* 设不上就放弃音浪，播放照常 */ waveFailed = true; hideWave(); }
           apReady = true;
+          /* 音浪库空闲预载（只载脚本、不建 AudioContext），首次点
+             播放时能立刻接图；窄屏/reduced-motion 不载 */
+          if (waveWanted()) {
+            var preloadWave = function () { loadWaveLib(function () {}); };
+            if (window.requestIdleCallback) window.requestIdleCallback(preloadWave, { timeout: 3000 });
+            else setTimeout(preloadWave, 2500);
+          }
           if (topPrevBtn) topPrevBtn.disabled = false;
           if (topNextBtn) topNextBtn.disabled = false;
           if (topPlayBtn) topPlayBtn.disabled = false;
@@ -4422,10 +4620,12 @@
             if (topPlayBtn) topPlayBtn.setAttribute("aria-label", "暂停");
             clearTopStatus();
             stopQQ();
+            primeWave();
           });
           ap.on("pause", function () {
             if (topPlayerEl) topPlayerEl.classList.remove("is-playing");
             if (topPlayBtn) topPlayBtn.setAttribute("aria-label", "播放");
+            scheduleWaveStop();
           });
           ap.on("canplay", clearTopStatus);
           ap.on("error", function () {
@@ -4433,6 +4633,26 @@
             if (topPlayBtn) topPlayBtn.setAttribute("aria-label", "播放");
             var code = ap.audio && ap.audio.error ? ap.audio.error.code : 0;
             if (code === 1) return; /* 切歌中断不算失败 */
+            /* CORS 加载失败兜底（尚未接图时）：撤 crossOrigin 按
+               普通方式重载同一首保出声，音浪隐藏；重载再失败才
+               走下面的降级提示。已接图后绝不撤，否则图里静音。 */
+            if (!waveAnalyzer && !corsFallbackDone && ap.audio &&
+                ap.audio.crossOrigin === "anonymous") {
+              corsFallbackDone = true;
+              waveFailed = true;
+              hideWave();
+              var failedSrc = ap.audio.getAttribute("src") || ap.audio.src;
+              ap.audio.removeAttribute("crossorigin");
+              ap.audio.crossOrigin = "";
+              if (failedSrc) {
+                ap.audio.src = failedSrc;
+                if (topUserIntent) {
+                  var replay = ap.audio.play();
+                  if (replay && replay.catch) replay.catch(function () {});
+                }
+                return;
+              }
+            }
             showTopStatus('这首没播出来，源站可能抽风。<a href="#music">去音乐区用 QQ 听</a>');
             /* 用户已经点了播放才预载 QQ 兜底；页面刚打开的预载失败不拉 QQ */
             if (topUserIntent) activatePlayer();
@@ -4452,12 +4672,14 @@
         if (topPrevBtn) topPrevBtn.addEventListener("click", function () {
           if (!ap) return;
           topUserIntent = true;
+          primeWave();
           ap.skipBack();
           ap.play();
         });
         if (topNextBtn) topNextBtn.addEventListener("click", function () {
           if (!ap) return;
           topUserIntent = true;
+          primeWave();
           ap.skipForward();
           ap.play();
         });
@@ -4465,8 +4687,14 @@
         if (topPlayBtn) topPlayBtn.addEventListener("click", function () {
           if (!ap) return;
           topUserIntent = true;
+          primeWave();
           ap.toggle();
         });
+        /* 封面点按/进度条点按也是播放手势：在手势内建 AudioContext，
+           不等 play 事件（那时手势激活可能已过期、context 挂起） */
+        if (topPlayerEl) topPlayerEl.addEventListener("click", function () {
+          if (ap) primeWave();
+        }, true);
         /* CDN 载入：jsdelivr 主源，失败/8 秒超时切 unpkg。MetingJS 随
            路线载入；歌单是逐首手映射、没有现成歌单 id，所以直接用
            APlayer 的 audio 数组接 Meting API 端点，不用 <meting-js>。 */
@@ -4643,6 +4871,7 @@
              切歌触发的同步，不反向操作顶栏。 */
           if (fromUser && !fromTop) {
             topUserIntent = true;
+            if (apReady && t.netease) primeWave();
             if (apReady && t.netease) {
               var apIdx = apIndexByTrack[current];
               if (ap.list.index !== apIdx) ap.list.switch(apIdx);
