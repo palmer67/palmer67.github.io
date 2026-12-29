@@ -2689,6 +2689,207 @@
         if (!window.__revealReady) document.documentElement.classList.remove("js");
       }, 3000);
     </script>
+    <style>
+      /* ============================================================
+         2026-12-29 动效升级层（Motion / NumberFlow / Bézier 三方向适配）
+         核对结论（2026-12-29 查官方仓库与文档）：
+         - Motion（motiondivision/motion，MIT）：有 vanilla JS API，但官方
+           用法是 ESM import + bundler tree-shaking（mini 约 3–5kB gzip，
+           含弹簧的完整 animate 约 24kB gzip）。本页是单文件经典脚本
+           （本渲染面只收经典脚本）；为三处形变引 CDN 全量包体积与
+           失效点都不划算 —— 不装，用等价原生弹簧实现（见下）。
+         - NumberFlow（barvian/number-flow，MIT）：vanilla 版是
+           <number-flow> 自定义元素，同样要以 ESM 方式
+           import 'number-flow'（或 esm.sh）。同理不装，逐位滚动
+           用原生 WAAPI 等价实现（见页尾脚本），终值后还原纯文本。
+         - Bézier Easing：cubic-bezier 只能单次过冲；真弹簧（阻尼
+           振荡、多段回摆）用 linear() 采样曲线承载（Baseline
+           2023-12 起广泛支持），不支持时回退过冲 cubic-bezier。
+         弹簧曲线由阻尼振子阶跃响应采样生成：
+           --ease-spring      ζ=0.72，过冲约 3.8%（面板内容、按压回弹）
+           --ease-spring-morph ζ=0.78，过冲约 2.0%（灵动岛形变、右栏让位）
+           --ease-spring-soft ζ=0.85，过冲约 0.6%（卡片入场、数字滚动）
+         节奏统一：按压 160ms / UI 240ms / 形变 560ms / 入场 620ms。
+         只动 transform/opacity（灵动岛沿用既有 width/height 形变），
+         不加大面积 blur；prefers-reduced-motion 全尊重（见块尾）。
+         ============================================================ */
+      :root {
+        --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        --ease-in-soft: cubic-bezier(0.5, 0, 0.75, 0);
+        --ease-morph: cubic-bezier(0.65, 0, 0.35, 1);
+        --ease-spring: cubic-bezier(0.34, 1.38, 0.64, 1);
+        --ease-spring-morph: cubic-bezier(0.34, 1.24, 0.64, 1);
+        --ease-spring-soft: cubic-bezier(0.34, 1.12, 0.64, 1);
+        --dur-press: 160ms;
+        --dur-ui: 240ms;
+        --dur-morph: 560ms;
+        --dur-enter: 620ms;
+      }
+      @supports (transition-timing-function: linear(0, 1)) {
+        :root {
+          --ease-spring: linear(0, 0.0666 5%, 0.2172 10%, 0.3967 15%, 0.5704 20%, 0.7198 25%, 0.8375 30%, 0.9232 35%, 0.9805 40%, 1.0149 45%, 1.0324 50%, 1.0382 55%, 1.0369 60%, 1.0316 65%, 1.0248 70%, 1.018 75%, 1.012 80%, 1.0072 85%, 1.0036 90%, 1.0012 95%, 1);
+          --ease-spring-morph: linear(0, 0.0569 5%, 0.1865 10%, 0.3434 15%, 0.4994 20%, 0.6386 25%, 0.754 30%, 0.8442 35%, 0.9108 40%, 0.9573 45%, 0.9878 50%, 1.0062 55%, 1.0158 60%, 1.0195 65%, 1.0196 70%, 1.0176 75%, 1.0147 80%, 1.0115 85%, 1.0085 90%, 1.006 95%, 1);
+          --ease-spring-soft: linear(0, 0.048 5%, 0.1581 10%, 0.2934 15%, 0.431 20%, 0.5578 25%, 0.6675 30%, 0.758 35%, 0.8298 40%, 0.8849 45%, 0.9258 50%, 0.9552 55%, 0.9756 60%, 0.9892 65%, 0.9977 70%, 1.0027 75%, 1.0052 80%, 1.0062 85%, 1.0062 90%, 1.0057 95%, 1);
+        }
+      }
+
+      /* ---------- 灵动岛：弹簧形变展开/收起，内容错峰让位 ---------- */
+      .top-capsule {
+        transition: width var(--dur-morph) var(--ease-spring-morph),
+          height var(--dur-morph) var(--ease-spring-morph),
+          border-radius var(--dur-morph) var(--ease-spring-morph),
+          transform 340ms var(--ease-spring-soft),
+          box-shadow var(--dur-morph) var(--ease-out),
+          background-color 300ms var(--ease-out);
+      }
+      /* 紧凑行退出：先缩后淡，给展开面板让位；收起时反向回来 */
+      .island-compact {
+        transition: opacity 200ms var(--ease-out), transform 300ms var(--ease-morph);
+      }
+      .top-player.is-open .island-compact {
+        opacity: 0; pointer-events: none;
+        transform: translateY(-10px) scale(0.98);
+        transition: opacity 160ms var(--ease-in-soft), transform 240ms var(--ease-in-soft);
+      }
+      .island-panel {
+        transition: opacity 200ms var(--ease-in-soft), visibility 0s linear 300ms;
+      }
+      .top-player.is-open .island-panel {
+        transition: opacity 260ms var(--ease-out) 60ms, visibility 0s;
+      }
+      .island-panel > * {
+        opacity: 0; transform: translateY(16px) scale(0.985);
+        transition: opacity 200ms var(--ease-in-soft), transform 260ms var(--ease-in-soft);
+        transition-delay: 0ms;
+      }
+      .top-player.is-open .island-panel > * {
+        opacity: 1; transform: none;
+        transition: opacity 380ms var(--ease-out), transform 520ms var(--ease-spring);
+        transition-delay: calc(90ms + var(--i, 0) * 45ms);
+      }
+      .island-cover { transform-origin: left center; }
+      .island-expand, .island-collapse, .island-skip, .island-play {
+        transition: background-color var(--dur-ui) var(--ease-out),
+          color var(--dur-ui) var(--ease-out),
+          transform var(--dur-press) var(--ease-spring);
+      }
+      .island-expand:active, .island-collapse:active,
+      .island-skip:active:not(:disabled), .island-play:active:not(:disabled) {
+        transform: scale(0.9);
+      }
+
+      /* ---------- 卡片入场：弹簧上浮落位（仅非长列表 reveal 走滚动触发；
+         长列表卡片在分组展开/筛选后首排错峰入场，见下） ---------- */
+      .js .reveal, .js .reveal-l, .js .reveal-r {
+        transition: opacity 480ms var(--ease-out),
+          transform var(--dur-enter) var(--ease-spring-soft),
+          border-color 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
+        transition-delay: var(--d, 0s);
+      }
+      .js .reveal:not(.in), .js .reveal-r:not(.in) { transform: translateY(16px) scale(0.99); }
+      .js .reveal-l:not(.in) { transform: translateY(12px); }
+      /* 入场落位后摘掉延迟与长过渡，hover 上浮恢复跟手（脚本挂 .settled） */
+      .js .reveal.settled, .js .reveal-l.settled, .js .reveal-r.settled {
+        transition-delay: 0s;
+        transition-duration: 240ms, 300ms, 220ms, 220ms;
+      }
+      .card { transition-timing-function: var(--ease-spring-soft), var(--ease-out), var(--ease-out); }
+      /* 长列表：分组展开时首排 9 张错峰弹簧入场，其余直接可见不拖性能；
+         筛选切回显示（hidden 摘掉）同样重播首排 */
+      @keyframes ll-card-in {
+        from { opacity: 0; transform: translateY(14px) scale(0.99); }
+        to { opacity: 1; transform: none; }
+      }
+      .js .ll-group.is-open .ll-panel .cards > [data-ll-item]:nth-child(-n+9) {
+        animation: ll-card-in var(--dur-enter) var(--ease-spring-soft) backwards;
+      }
+      .js .ll-group.is-open .ll-panel .cards > [data-ll-item]:nth-child(1) { animation-delay: 0ms; }
+      .js .ll-group.is-open .ll-panel .cards > [data-ll-item]:nth-child(2) { animation-delay: 45ms; }
+      .js .ll-group.is-open .ll-panel .cards > [data-ll-item]:nth-child(3) { animation-delay: 90ms; }
+      .js .ll-group.is-open .ll-panel .cards > [data-ll-item]:nth-child(4) { animation-delay: 135ms; }
+      .js .ll-group.is-open .ll-panel .cards > [data-ll-item]:nth-child(5) { animation-delay: 180ms; }
+      .js .ll-group.is-open .ll-panel .cards > [data-ll-item]:nth-child(6) { animation-delay: 225ms; }
+      .js .ll-group.is-open .ll-panel .cards > [data-ll-item]:nth-child(7) { animation-delay: 270ms; }
+      .js .ll-group.is-open .ll-panel .cards > [data-ll-item]:nth-child(8) { animation-delay: 315ms; }
+      .js .ll-group.is-open .ll-panel .cards > [data-ll-item]:nth-child(9) { animation-delay: 360ms; }
+      /* 搜索逐字筛选时不重播入场，避免打字时卡片闪烁 */
+      section[data-longlist]:has(.ll-status:not([hidden])) .ll-panel .cards > [data-ll-item] {
+        animation: none;
+      }
+      /* 分组折叠/展开与 chevron 跟随同一弹簧节奏 */
+      .js .ll-panel { transition: grid-template-rows 520ms var(--ease-spring-morph), visibility 0s linear 0s; }
+      .js .ll-group:not(.is-open) .ll-panel {
+        transition: grid-template-rows 460ms var(--ease-morph), visibility 0s linear 460ms;
+      }
+      .ll-panel-inner { transition: padding 520ms var(--ease-spring-morph); }
+      .ll-chevron { transition: transform 420ms var(--ease-spring), background-color var(--dur-ui) var(--ease-out), border-color var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out); }
+      .post-body-wrap { transition: grid-template-rows 520ms var(--ease-spring-morph); }
+
+      /* ---------- 右栏随章节：内容错峰入场，高度由脚本 FLIP 让位 ---------- */
+      .rail-context .rail-in { animation: rail-fade 300ms var(--ease-out); }
+      @keyframes rail-fade { from { opacity: 0; } }
+      .rail-context .rail-in > * {
+        animation: rail-item-in 520ms var(--ease-spring-soft) backwards;
+      }
+      .rail-context .rail-in > *:nth-child(1) { animation-delay: 0ms; }
+      .rail-context .rail-in > *:nth-child(2) { animation-delay: 50ms; }
+      .rail-context .rail-in > *:nth-child(3) { animation-delay: 100ms; }
+      .rail-context .rail-in > *:nth-child(4) { animation-delay: 150ms; }
+      @keyframes rail-item-in {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: none; }
+      }
+
+      /* ---------- NumberFlow 式逐位滚动（原生等价实现） ---------- */
+      .nf { display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; }
+      .nf-col {
+        display: inline-block; height: 1em; line-height: 1;
+        overflow: hidden; width: 1ch; text-align: center;
+        -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+        mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+      }
+      .nf-strip { display: flex; flex-direction: column; will-change: transform; }
+      .nf-d { display: block; height: 1em; line-height: 1; }
+      .nf-affix { white-space: pre; }
+
+      /* ---------- 关键交互统一节奏：chip / FAB / 回顶 / 昼夜钮 ---------- */
+      .ll-chip {
+        transition: background-color var(--dur-ui) var(--ease-out),
+          border-color var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out),
+          transform var(--dur-press) var(--ease-spring), box-shadow var(--dur-ui) var(--ease-out);
+      }
+      .ll-chip:active { transform: scale(0.96); }
+      .back-top, .ll-fab {
+        transition: background-color var(--dur-ui) var(--ease-out),
+          color var(--dur-ui) var(--ease-out), border-color var(--dur-ui) var(--ease-out),
+          bottom 340ms var(--ease-spring-morph), transform var(--dur-press) var(--ease-spring);
+      }
+      .back-top.show, .ll-fab.show { animation: fab-in 460ms var(--ease-spring) backwards; }
+      @keyframes fab-in {
+        from { opacity: 0; transform: translateY(14px) scale(0.94); }
+        to { opacity: 1; transform: none; }
+      }
+      .tt-knob { transition: transform 460ms var(--ease-spring), background-color 300ms var(--ease-out); }
+      .nav-links a[data-sec]::after { transition: transform 420ms var(--ease-spring-soft); }
+      .rail-toc a { transition: color var(--dur-ui) var(--ease-out), background-color var(--dur-ui) var(--ease-out), padding-left 380ms var(--ease-spring-soft), box-shadow var(--dur-ui) var(--ease-out); }
+
+      /* ---------- reduced-motion：全尊重，数字直接显终值 ---------- */
+      @media (prefers-reduced-motion: reduce) {
+        .top-capsule, .island-compact, .island-panel, .island-panel > *,
+        .js .reveal, .js .reveal-l, .js .reveal-r,
+        .js .ll-panel, .js .ll-group:not(.is-open) .ll-panel, .ll-panel-inner,
+        .ll-chevron, .post-body-wrap, .ll-chip, .back-top, .ll-fab,
+        .tt-knob, .nav-links a[data-sec]::after, .rail-toc a {
+          transition: none !important;
+        }
+        .js .reveal:not(.in), .js .reveal-l:not(.in), .js .reveal-r:not(.in),
+        .island-panel > *, .top-player.is-open .island-compact { transform: none; }
+        .js .ll-group.is-open .ll-panel .cards > [data-ll-item]:nth-child(-n+9),
+        .rail-context .rail-in, .rail-context .rail-in > *,
+        .back-top.show, .ll-fab.show { animation: none !important; }
+        .nf-col { -webkit-mask-image: none; mask-image: none; }
+      }
+    </style>
   </head>
   <body>
     <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -6585,6 +6786,254 @@
             if (document.hidden) cancelAnimationFrame(snowRaf);
             else snowRaf = requestAnimationFrame(snowLoop);
           });
+        }
+      })();
+    </script>
+    <script>
+      /* 动效升级配套（原生等价实现，不引 Motion/NumberFlow 包，理由见
+         head 动效层注释）：NumberFlow 式逐位滚动 + 右栏高度 FLIP 让位
+         + reveal 落位后恢复 hover 跟手。
+         数字原则：终值全部读 DOM 真实文本/条目数，不造假；滚入视口
+         才触发；首屏数字等 idle 后再滚不阻塞；滚动结束还原纯文本，
+         稳态 DOM 与无 JS 时一致；reduced-motion 直接显终值。 */
+      (function () {
+        "use strict";
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var SPRING_SOFT = "linear(0, 0.048 5%, 0.1581 10%, 0.2934 15%, 0.431 20%, 0.5578 25%, 0.6675 30%, 0.758 35%, 0.8298 40%, 0.8849 45%, 0.9258 50%, 0.9552 55%, 0.9756 60%, 0.9892 65%, 0.9977 70%, 1.0027 75%, 1.0052 80%, 1.0062 85%, 1.0062 90%, 1.0057 95%, 1)";
+        var SPRING_MORPH = "linear(0, 0.0569 5%, 0.1865 10%, 0.3434 15%, 0.4994 20%, 0.6386 25%, 0.754 30%, 0.8442 35%, 0.9108 40%, 0.9573 45%, 0.9878 50%, 1.0062 55%, 1.0158 60%, 1.0195 65%, 1.0196 70%, 1.0176 75%, 1.0147 80%, 1.0115 85%, 1.0085 90%, 1.006 95%, 1)";
+        var FALLBACK = "cubic-bezier(0.34, 1.12, 0.64, 1)";
+
+        function animateSpring(el, keyframes, options) {
+          try {
+            return el.animate(keyframes, Object.assign({}, options, { easing: options.easing || SPRING_SOFT }));
+          } catch (e) {
+            return el.animate(keyframes, Object.assign({}, options, { easing: FALLBACK }));
+          }
+        }
+
+        /* ---------- reveal 落位后摘延迟，hover 不再等入场节奏 ---------- */
+        if (!reduced) {
+          document.querySelectorAll(".reveal, .reveal-l, .reveal-r").forEach(function (el) {
+            if (el.closest && el.closest(".ll-panel")) { el.classList.add("settled"); return; }
+            el.addEventListener("transitionend", function (e) {
+              if (e.target === el && e.propertyName === "transform") el.classList.add("settled");
+            });
+            if (el.classList.contains("in")) {
+              setTimeout(function () { el.classList.add("settled"); }, 1000);
+            }
+          });
+        }
+
+        /* ---------- 右栏高度 FLIP：章节切换时新旧内容连续让位 ---------- */
+        var railCtx = document.getElementById("railContext");
+        if (railCtx && window.__onSection && !reduced) {
+          var origOnSection = window.__onSection;
+          window.__onSection = function (sec) {
+            var from = railCtx.offsetHeight;
+            origOnSection(sec);
+            var to = railCtx.offsetHeight;
+            if (!from || !to || Math.abs(to - from) < 2) return;
+            railCtx.style.overflow = "hidden";
+            var anim = animateSpring(railCtx, [
+              { height: from + "px" },
+              { height: to + "px" }
+            ], { duration: 520, easing: SPRING_MORPH });
+            var done = function () { railCtx.style.overflow = ""; };
+            if (anim && anim.finished) anim.finished.then(done, done);
+            else setTimeout(done, 560);
+          };
+        }
+
+        /* ---------- 逐位滚动 ---------- */
+        if (reduced) return;
+
+        var rolledKeys = {}; /* 同一计数只滚一次（右栏重渲染不重滚） */
+
+        function parseCount(text) {
+          var m = String(text).match(/^(\D*?)(\d+)(\D*)$/);
+          if (!m) return null;
+          return { prefix: m[1], value: parseInt(m[2], 10), suffix: m[3] };
+        }
+
+        /* 把 el 的数字从 from 滚到 to（逐位列、错峰、弹簧收尾），
+           结束还原纯文本。from=null 表示从 0 起滚。 */
+        function rollDigits(el, parsed, from) {
+          if (el.__nfRolling) return;
+          var to = parsed.value;
+          var start = from == null ? 0 : from;
+          if (start === to) return;
+          el.__nfRolling = true;
+          el.__nfValue = to;
+          var finalText = parsed.prefix + to + parsed.suffix;
+          el.setAttribute("aria-label", finalText);
+          var toStr = String(to);
+          var fromStr = String(start);
+          var len = Math.max(toStr.length, fromStr.length);
+          toStr = toStr.padStart(len, "0");
+          fromStr = fromStr.padStart(len, "0");
+          var wrap = document.createElement("span");
+          wrap.className = "nf";
+          wrap.setAttribute("aria-hidden", "true");
+          if (parsed.prefix) {
+            var pre = document.createElement("span");
+            pre.className = "nf-affix";
+            pre.textContent = parsed.prefix;
+            wrap.appendChild(pre);
+          }
+          var strips = [];
+          for (var i = 0; i < len; i++) {
+            var col = document.createElement("span");
+            col.className = "nf-col";
+            var strip = document.createElement("span");
+            strip.className = "nf-strip";
+            var a = parseInt(fromStr[i], 10);
+            var b = parseInt(toStr[i], 10);
+            /* 列内数字带：从 a 连续走到 b（方向随增减），
+               入场从 0 起滚时即 0..b 逐个经过 */
+            var step = b >= a ? 1 : -1;
+            for (var d = a; ; d += step) {
+              var digit = document.createElement("span");
+              digit.className = "nf-d";
+              digit.textContent = String(((d % 10) + 10) % 10);
+              strip.appendChild(digit);
+              if (d === b) break;
+            }
+            col.appendChild(strip);
+            wrap.appendChild(col);
+            strips.push({ strip: strip, dist: Math.abs(b - a), col: col, leading: i < len - String(to).length });
+          }
+          if (parsed.suffix) {
+            var suf = document.createElement("span");
+            suf.className = "nf-affix";
+            suf.textContent = parsed.suffix;
+            wrap.appendChild(suf);
+          }
+          el.textContent = "";
+          el.appendChild(wrap);
+          var anims = strips.map(function (s, idx) {
+            if (s.leading) {
+              /* 位数变少时前导列收窄消失（123 → 25 不跳位） */
+              animateSpring(s.col, [
+                { width: "1ch", opacity: 1 },
+                { width: "0ch", opacity: 0 }
+              ], { duration: 520, delay: idx * 40, fill: "both", easing: SPRING_MORPH });
+            }
+            return animateSpring(s.strip, [
+              { transform: "translateY(0)" },
+              { transform: "translateY(" + (-s.dist) + "em)" }
+            ], { duration: 820, delay: idx * 45, fill: "both" });
+          });
+          var finish = function () {
+            el.__nfRolling = false;
+            el.removeAttribute("aria-label");
+            /* 滚动途中被筛选 render 改写过文本：以新文本为准，不回滚旧终值 */
+            var cur = el.textContent.trim();
+            if (cur && cur !== finalText && !el.querySelector(".nf")) {
+              var p = parseCount(cur);
+              if (p) { el.__nfValue = p.value; el.__nfParsed = p; }
+              return;
+            }
+            el.textContent = finalText;
+          };
+          if (anims.length && anims[0] && anims[0].finished) {
+            Promise.all(anims.map(function (a) { return a.finished.catch(function () {}); })).then(finish);
+          } else {
+            setTimeout(finish, 1000);
+          }
+        }
+
+        function inViewport(el) {
+          var r = el.getBoundingClientRect();
+          return r.bottom > 0 && r.top < window.innerHeight && r.width > 0;
+        }
+
+        /* 入场滚动：观察目标，滚入视口触发一次；key 去重防重滚 */
+        var io = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (!e.isIntersecting) return;
+            io.unobserve(e.target);
+            var parsed = e.target.__nfParsed;
+            if (!parsed) return;
+            var key = e.target.__nfKey;
+            if (key && rolledKeys[key]) return;
+            if (key) rolledKeys[key] = true;
+            var delay = e.target.__nfDelay || 0;
+            if (delay) setTimeout(function () { rollDigits(e.target, parsed, null); }, delay);
+            else rollDigits(e.target, parsed, null);
+          });
+        }, { threshold: 0.4 }) : null;
+
+        function enhance(el, key, delay) {
+          if (!el || el.__nfParsed) return;
+          var parsed = parseCount(el.textContent.trim());
+          if (!parsed || parsed.value === 0) return;
+          el.__nfParsed = parsed;
+          el.__nfValue = parsed.value;
+          el.__nfKey = key || null;
+          el.__nfDelay = delay || 0;
+          if (key && rolledKeys[key]) return;
+          if (io) io.observe(el);
+          else rollDigits(el, parsed, null);
+        }
+
+        /* 站点计数（右栏，DOM 实数）+ 福利/资讯/手记条数徽标 + 分类 chip 条数 */
+        function enhanceRailCounts() {
+          document.querySelectorAll(".rail-ctx-count").forEach(function (cell) {
+            var b = cell.querySelector("b");
+            var label = cell.querySelector("span");
+            if (b) enhance(b, "rail:" + (label ? label.textContent.trim() : ""));
+          });
+        }
+        enhanceRailCounts();
+        if (railCtx && "MutationObserver" in window) {
+          new MutationObserver(enhanceRailCounts).observe(railCtx, { childList: true });
+        }
+        document.querySelectorAll(".ll-count").forEach(function (el, i) {
+          enhance(el, "ll-count:" + i);
+          /* 筛选/搜索改条数时（123 → 25）在视口内逐位滚到新值，
+             不在视口只记终值，不打扰 */
+          if ("MutationObserver" in window) {
+            new MutationObserver(function () {
+              if (el.__nfRolling) return;
+              var parsed = parseCount(el.textContent.trim());
+              if (!parsed || parsed.value === el.__nfValue) return;
+              var from = el.__nfValue;
+              el.__nfParsed = parsed;
+              el.__nfValue = parsed.value;
+              if (inViewport(el)) rollDigits(el, parsed, from);
+            }).observe(el, { childList: true, characterData: true, subtree: true });
+          }
+        });
+        document.querySelectorAll(".ll-chip-count").forEach(function (el, i) {
+          enhance(el, "ll-chip:" + i, (i % 6) * 60);
+        });
+
+        /* 首屏歌单数：等 idle 再滚，不阻塞首屏 */
+        var hvCap = document.querySelector(".hv-cap");
+        if (hvCap) {
+          var hvParsed = parseCount(hvCap.textContent.trim());
+          if (hvParsed && hvParsed.value > 0) {
+            hvCap.__nfParsed = hvParsed;
+            hvCap.__nfValue = hvParsed.value;
+            var hvRoll = function () { rollDigits(hvCap, hvParsed, null); };
+            if ("requestIdleCallback" in window) requestIdleCallback(hvRoll, { timeout: 1600 });
+            else setTimeout(hvRoll, 700);
+          }
+        }
+
+        /* 灵动岛歌单数：首次展开时滚（面板隐藏时不触发） */
+        var islandHead = document.querySelector(".island-list-head");
+        var topPlayer = document.getElementById("topPlayer");
+        if (islandHead && topPlayer) {
+          var headParsed = parseCount(islandHead.textContent.trim());
+          if (headParsed && headParsed.value > 0 && "MutationObserver" in window) {
+            var headDone = false;
+            new MutationObserver(function () {
+              if (headDone || !topPlayer.classList.contains("is-open")) return;
+              headDone = true;
+              setTimeout(function () { rollDigits(islandHead, headParsed, null); }, 320);
+            }).observe(topPlayer, { attributes: true, attributeFilter: ["class"] });
+          }
         }
       })();
     </script>
