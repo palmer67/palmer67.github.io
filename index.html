@@ -129,7 +129,8 @@
       ::-webkit-scrollbar { width: 8px; height: 8px; }
       ::-webkit-scrollbar-track { background: transparent; }
       ::-webkit-scrollbar-thumb { background: #c3cad4; border-radius: 99px; }
-      :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; border-radius: 4px; }
+      /* 焦点环不设 border-radius：描边跟随元素自身圆角，不切角 */
+      :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
       .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; position: relative; }
       .icon { width: 16px; height: 16px; flex: none; }
       .scroll-progress {
@@ -2889,6 +2890,112 @@
         .back-top.show, .ll-fab.show { animation: none !important; }
         .nf-col { -webkit-mask-image: none; mask-image: none; }
       }
+
+      /* ============================================================
+         描边收口层（2026-12-29）：palmer 截图指出左目录当前项
+         「01 工具箱」外圈一圈生硬亮白线。根源三叠：当前项淡底
+         + 圆角底边线勾出白药丸、焦点环 3px 实钴蓝且圆角被压
+         成 4px 跟药丸对不上。改法：当前项只用低对比边框 +
+         柔和阴影 + 左侧钴蓝指示条辨识，不再描亮圈；焦点环
+         降为 2px 半透明、跟随元素自身圆角；卡片/chip/封面/
+         歌单等同类实色描边一并降到同一档，昼夜同源变量。
+         ============================================================ */
+      :root {
+        --focus-ring: rgba(43, 75, 255, 0.45);
+        --edge-soft: rgba(43, 75, 255, 0.16);
+        --edge-hover: rgba(43, 75, 255, 0.32);
+        --shadow-active: 0 10px 22px -16px rgba(16, 24, 40, 0.32);
+        --shadow-hover-soft: 0 16px 30px -20px rgba(16, 24, 40, 0.28);
+      }
+      html[data-theme="night"] {
+        --focus-ring: rgba(157, 180, 255, 0.6);
+        --edge-soft: rgba(157, 180, 255, 0.18);
+        --edge-hover: rgba(157, 180, 255, 0.36);
+        --shadow-active: 0 10px 22px -14px rgba(0, 0, 0, 0.65);
+        --shadow-hover-soft: 0 16px 30px -18px rgba(0, 0, 0, 0.7);
+      }
+      /* 键盘焦点环保留但柔和：2px 半透明钴蓝，圆角随元素 */
+      :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+      .news-analysis summary:focus-visible,
+      .dn-handle:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+
+      /* 左目录：撤掉逐项底边线（圆角底线正是白圈来源），
+         当前项 = 淡底 + 低对比边框 + 柔影 + 左侧钴蓝条 */
+      @media (min-width: 1280px) {
+        .rail-toc a {
+          position: relative;
+          margin: 2px 0; padding-top: 7px; padding-bottom: 7px;
+          border: 1px solid transparent;
+          transition: color var(--dur-ui) var(--ease-out), background-color var(--dur-ui) var(--ease-out),
+            border-color var(--dur-ui) var(--ease-out), padding-left 380ms var(--ease-spring-soft),
+            box-shadow var(--dur-ui) var(--ease-out);
+        }
+        .rail-toc a:hover { background: var(--tint); }
+        .rail-toc a.active {
+          background: var(--tint);
+          border-color: var(--edge-soft);
+          box-shadow: var(--shadow-active);
+        }
+        .rail-toc a.active::before {
+          content: ""; position: absolute; left: 0; top: 8px; bottom: 8px;
+          width: 3px; border-radius: 99px; background: var(--cobalt);
+        }
+        .rail-toc a:focus-visible { outline-offset: 2px; }
+      }
+
+      /* 卡片/分组条：悬停边框从实钴蓝降到低对比档，投影去钴蓝光晕 */
+      .card:hover, .about-card:hover,
+      html[data-theme="night"] .card:hover,
+      html[data-theme="night"] .about-card:hover {
+        border-color: var(--edge-hover);
+        box-shadow: var(--shadow-hover-soft);
+      }
+      .ll-toggle:hover {
+        border-color: var(--edge-hover);
+        box-shadow: var(--shadow-hover-soft);
+      }
+      /* chip：悬停低对比边；选中实底不描边、只留柔影，
+         选中态键盘焦点环换墨色，在钴蓝底上仍看得见 */
+      .ll-chip:hover {
+        border-color: var(--edge-hover);
+        box-shadow: 0 10px 20px -14px rgba(43, 75, 255, 0.28);
+      }
+      html[data-theme="night"] .ll-chip:hover { box-shadow: 0 10px 20px -14px rgba(0, 0, 0, 0.55); }
+      .ll-chip.is-active { box-shadow: 0 10px 20px -14px rgba(43, 75, 255, 0.45); }
+      html[data-theme="night"] .ll-chip.is-active { box-shadow: 0 10px 20px -14px rgba(0, 0, 0, 0.6); }
+      .ll-chip.is-active:focus-visible { outline-color: var(--ink); }
+      /* 封面带/歌单当前项：2px 实色外圈降为 1px 低对比 + 柔影 */
+      .cover-strip button:hover {
+        border-color: var(--edge-hover);
+        box-shadow: var(--shadow-hover-soft);
+      }
+      .cover-strip button.active {
+        border-color: var(--edge-hover);
+        box-shadow: 0 0 0 1px var(--edge-soft), var(--shadow-active);
+      }
+      .track-row.active .track-thumb {
+        border-color: var(--edge-hover);
+        box-shadow: 0 0 0 1px var(--edge-soft);
+      }
+      .track-row.active .t-mood { border-color: var(--edge-hover); }
+      /* 灵动岛歌单当前项与左目录同一套：淡底 + 左侧钴蓝条 */
+      .island-item { position: relative; }
+      .island-item.active::before {
+        content: ""; position: absolute; left: 0; top: 8px; bottom: 8px;
+        width: 3px; border-radius: 99px; background: var(--cobalt);
+      }
+      /* 搜索框聚焦、顶栏/页脚小按钮悬停：边框统一低对比档 */
+      .ll-search input:focus {
+        border-color: var(--edge-hover);
+        box-shadow: 0 0 0 3px rgba(43, 75, 255, 0.14);
+      }
+      html[data-theme="night"] .ll-search input:focus { box-shadow: 0 0 0 3px rgba(127, 155, 255, 0.16); }
+      .nav-gh:hover, .refresh-btn:hover, .theme-toggle:hover,
+      .copy-btn:hover, .btn-ghost:hover,
+      html[data-theme="night"] .btn-ghost:hover { border-color: var(--edge-hover); }
+      /* 描边款小药丸（资讯主题签/飘雪开关选中态）同档 */
+      .news-theme, html[data-theme="night"] .news-theme,
+      .snow-btn[aria-pressed="true"] { border-color: var(--edge-hover); }
     </style>
   </head>
   <body>
