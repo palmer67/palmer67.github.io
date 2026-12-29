@@ -37,7 +37,7 @@
     <title>HAMSTER.EXE</title>
     <!-- 字体走 jsdelivr（大陆可达，逐条实测 200），每份 CSS 自带
          font-display: swap；加载不到时回退苹方/雅黑/楷体，版式不塌。
-         首屏关键字体只留小子集同步加载：得意黑（中文标题，CSS 约 0.3KB）、
+         首屏关键字体只留小子集同步加载：
          Archivo / IBM Plex Mono 只取 latin 子集（英文/数字/标签，每份约 0.3KB）。
          思源黑体每字重 CSS 约 105KB（unicode-range 切片表）、霞鹜文楷只点缀
          下半页生活记录，两者都异步加载不阻塞首屏——正文先用系统字体绘制，
@@ -52,7 +52,6 @@
     <link rel="preconnect" href="https://api.injahow.cn" crossorigin />
     <!-- APlayer 1.10.1 样式：jsdelivr 主源，失败切 unpkg -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css" onerror="this.onerror=null;this.href='https://unpkg.com/aplayer@1.10.1/dist/APlayer.min.css'" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/smiley-sans@5.2.2/index.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo@5.2.5/latin-400.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo@5.2.5/latin-500.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo@5.2.5/latin-700.css" />
@@ -61,10 +60,12 @@
     <!-- 思源黑体正文：异步加载，系统字体（苹方/雅黑）先绘 -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/400.css" media="print" onload="this.media='all'" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/500.css" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/600.css" media="print" onload="this.media='all'" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/700.css" media="print" onload="this.media='all'" />
     <noscript>
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/400.css" />
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/500.css" />
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/600.css" />
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/700.css" />
     </noscript>
     <!-- 霞鹜文楷只用在下半页的「漫长的生活」，异步加载不阻塞首屏 -->
@@ -85,13 +86,14 @@
         --card: #ffffff;
         --tint: #f4f6ff;
         --band: #f4f6fb;
-        /* 字体纪律：全站字重只用 400/500/700，不堆粗黑体。
-           中文标题靠得意黑字形本身（窄斜、大弧线，400 即有冲击力）；
-           英文大名字 Archivo 700 字距微收；正文思源黑体 400/500；
-           霞鹜文楷只给生活记录；标签编号等宽大写。 */
+        /* 字体纪律（2026-12-29 截图实测修正）：得意黑字形本身窄斜，
+           用在卡片/板块标题上整站像斜体压缩，已全站撤下。
+           中文标题与正文统一思源黑体（标题 600/700、正文 400/500，
+           正常字宽、不斜）；英文 Archivo；霞鹜文楷只给生活记录；
+           思源宋体只给 hero 大标题；标签编号等宽大写。 */
         --sans: "Archivo", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         --display: "Archivo", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        --display-cn: "Smiley Sans", "Archivo", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+        --display-cn: "Archivo", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
         --kai: "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", "Noto Sans SC", "PingFang SC", serif;
         --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace;
         --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -1070,6 +1072,28 @@
       .back-top:hover { background: var(--cobalt); border-color: var(--cobalt); color: #ffffff; }
       .back-top .icon { width: 15px; height: 15px; }
       @media (max-width: 640px) { .back-top { right: 16px; } }
+      /* 快速收起悬浮胶囊：长列表展开且板块标题滚出视口时出现，
+         钴蓝实底与白色回到顶部区分；回到顶部在场时抬高一档错开，
+         不在场时落回右下角。昼夜同色，白字对比都够。 */
+      .ll-fab {
+        position: fixed; right: 20px; z-index: 56;
+        bottom: calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        display: none; align-items: center; gap: 7px;
+        min-height: 44px; padding: 10px 18px; border-radius: 99px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        background: #2b4bff; color: #ffffff;
+        font-size: 13.5px; font-weight: 700; letter-spacing: 0.01em;
+        box-shadow: 0 16px 32px -14px rgba(43, 75, 255, 0.55);
+        transition: background-color 200ms var(--ease), bottom 260ms var(--ease), transform 200ms var(--ease);
+      }
+      .ll-fab.show { display: inline-flex; animation: back-top-in 220ms var(--ease); }
+      .ll-fab.lifted {
+        bottom: calc(76px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .ll-fab:hover { background: #1d36c4; transform: translateY(-2px); }
+      .ll-fab:active { transform: none; }
+      .ll-fab .icon { width: 15px; height: 15px; }
+      @media (max-width: 640px) { .ll-fab { right: 16px; } }
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
         *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
@@ -1510,7 +1534,7 @@
       }
       @media (prefers-reduced-motion: reduce) {
         .skel, .cover-wrap, .cover-strip button, .qq-placeholder.is-loading .icon { animation: none; }
-        .ll-toggle:hover, .ll-chip:hover, .copy-btn:hover, .back-top:hover, .ll-empty-clear:hover { transform: none; }
+        .ll-toggle:hover, .ll-chip:hover, .copy-btn:hover, .back-top:hover, .ll-fab:hover, .ll-empty-clear:hover { transform: none; }
       }
 
       /* ============================================================
@@ -2362,6 +2386,94 @@
         .top-player:not(.is-open) .top-capsule:hover { transform: none; }
         .rail-context .rail-in { animation: none; }
       }
+
+      /* ============================================================
+         2026-12-29 截图实测修正层：字体回正 / 右栏不溢出 /
+         搜索框完整 / 左目录与灵动岛不挤压。只覆盖样式，
+         数据、昼夜、灵动岛、音浪逻辑不变。
+         ============================================================ */
+      /* 全局不斜：禁合成斜体，仅真正引用/强调语义可斜 */
+      *, *::before, *::after { font-style: normal; }
+      blockquote, blockquote *, em, i, cite { font-style: italic; }
+      body { font-synthesis-style: none; }
+      /* 卡片/板块/分组/文章标题：正常黑体，不压缩 */
+      .card h3, .welfare-card h3, .tute-card h3, .news-card h3,
+      .post-title, .ll-group-name, .rail-now-title, .rail-strong,
+      .dn-head h3, .track-title {
+        font-family: var(--sans); font-weight: 600;
+        letter-spacing: 0; line-height: 1.45;
+      }
+      .card.feature h3 { font-weight: 600; }
+      .sec-head h2 {
+        font-family: var(--sans); font-weight: 700;
+        letter-spacing: 0.01em; line-height: 1.2;
+        font-size: clamp(34px, 4.2vw, 44px);
+      }
+      .ll-group-name { font-size: 22px; }
+      /* 正文思源 400/500：福利收益段不再整段 700 */
+      .card p, .welfare-how, .news-summary { font-weight: 400; }
+      .welfare-benefit { font-weight: 500; }
+      /* hero 衬线只限大标题本身 */
+      .tagline { font-style: normal; }
+
+      /* 卡片网格列宽封顶，长域名/英文串不撑破中栏 */
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      @media (min-width: 1024px) {
+        .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      }
+      .card, .welfare-card, .content-col, .rail { min-width: 0; }
+      .welfare-card h3, .welfare-card p { overflow-wrap: anywhere; }
+
+      /* 搜索框加宽，placeholder 完整显示 */
+      .ll-search { flex: 0 1 340px; min-width: 260px; }
+      .ll-search input { padding-right: 44px; text-overflow: ellipsis; }
+      @media (max-width: 640px) {
+        .ll-search { flex: 1 1 100%; min-width: 0; }
+      }
+
+      /* 右栏：1280–1439 放不下三栏就隐藏右栏（左目录+正文两栏），
+         不再半截露在视口外；≥1440 定宽内收，右缘留 ≥32px */
+      @media (min-width: 1280px) and (max-width: 1439px) {
+        .wrap { max-width: 1280px; padding: 0 32px; }
+        .layout { grid-template-columns: 156px minmax(0, 1fr); gap: 40px; }
+        .rail-right { display: none; }
+        .sec-head h2 { font-size: 42px; }
+      }
+      @media (min-width: 1440px) and (max-width: 1599px) {
+        .wrap { max-width: 1440px; padding: 0 32px; }
+        .layout { grid-template-columns: 168px minmax(0, 1fr) 232px; gap: 36px; }
+        .sec-head h2 { font-size: 44px; }
+      }
+      .rail-right { max-width: 100%; overflow: hidden; }
+      .rail-right .rail-ctx-title, .rail-right .rail-text,
+      .rail-right .rail-strong, .rail-right .rail-now-title {
+        overflow-wrap: anywhere;
+      }
+      .rail-right .rail-link { white-space: normal; overflow-wrap: anywhere; }
+      .rail-ctx-list a { min-width: 0; }
+      /* 边缘竖字在中宽屏会压右栏，1600 以下藏掉 */
+      @media (max-width: 1599px) { .edge-text { display: none; } }
+
+      /* 左目录与正文间距：目录字不换行、不贴正文 */
+      @media (min-width: 1280px) {
+        .rail-left { gap: 18px; }
+        .rail-toc .toc-label { white-space: nowrap; }
+        .rail-toc a { padding-right: 10px; }
+      }
+
+      /* 灵动岛小胶囊：定宽不被音浪/顶栏挤压，歌名/歌词两行截断省略 */
+      @media (min-width: 1150px) {
+        .top-player { flex: 0 0 380px; }
+        .top-wave { flex: 0 1 240px; min-width: 0; overflow: hidden; }
+      }
+      .island-compact { min-width: 0; }
+      #topAplayer, .top-player .aplayer .aplayer-info { min-width: 0; }
+      .top-player .aplayer .aplayer-info { overflow: hidden; }
+      .top-player .aplayer .aplayer-info .aplayer-music,
+      .top-player .aplayer .aplayer-lrc p {
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .top-controls, .island-expand { flex: none; }
     </style>
     <script>
       /* reveal 兜底：先标记 js 以启用滚动动画；若主脚本 3 秒内没接管
@@ -3124,7 +3236,7 @@
         </section>
 
         <!-- 福利 -->
-        <section id="welfare" class="band" data-longlist data-ll-default-open="all" data-ll-cat-order="公益站,AI 额度,服务器,工具,生活" data-ll-filter-label="按分类筛选福利" data-ll-search-label="搜索福利条目" data-ll-search-placeholder="搜名称、分类、域名或领取方式…">
+        <section id="welfare" class="band" data-longlist data-ll-default-open="all" data-ll-cat-order="公益站,AI 额度,服务器,工具,生活" data-ll-filter-label="按分类筛选福利" data-ll-search-label="搜索福利条目" data-ll-search-placeholder="搜福利…">
           <span class="sec-watermark" aria-hidden="true">06</span>
           <div class="sec-head reveal">
             <span class="sec-no">06</span>
@@ -4015,6 +4127,10 @@
             <span class="note">每日精选，来源 AIHOT。更新于 2026-12-29</span>
           </div>
           <div data-ll-toolbar></div>
+          <div class="ll-group is-open" data-ll-group="ai-news-all" data-ll-label="全部资讯" id="ai-news-all">
+            <h3 class="ll-group-head"><button class="ll-toggle" id="ll-toggle-ai-news" type="button" aria-expanded="true" aria-controls="ll-panel-ai-news"><span class="ll-group-name">全部资讯</span><span class="ll-count">10 条</span><span class="ll-chevron" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button></h3>
+            <div class="ll-panel" id="ll-panel-ai-news" role="region" aria-labelledby="ll-toggle-ai-news">
+              <div class="ll-panel-inner">
           <div class="cards">
             <article class="card news-card reveal" data-ll-item data-ll-cat="模型发布/更新" style="--d:0s">
               <div class="news-tags"><span class="news-source">Sand.ai（AIHOT）</span><span class="news-theme">模型发布/更新</span></div>
@@ -4136,6 +4252,9 @@
                 </div>
               </details>
             </article>
+          </div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -4532,6 +4651,10 @@
 
     <button class="back-top" id="backTop" type="button" aria-label="回到顶部">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>回到顶部
+    </button>
+
+    <button class="ll-fab" id="llFab" type="button" aria-label="收起当前板块列表">
+      <span id="llFabLabel">收起列表</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
     </button>
 
     <script>
@@ -4941,6 +5064,93 @@
         }
         window.addEventListener("scroll", onScroll, { passive: true });
         onScroll();
+
+        /* ---------- 长列表快速收起悬浮胶囊 ----------
+           板块有展开的分组、板块标题已滚到吸顶导航上方、且人还在
+           板块内时，右下角出现「收起<板块名> ↑」；点击收起该板块
+           全部展开分组（借原折叠按钮的点击，状态/无障碍同步走原
+           逻辑）并平滑滚回板块标题。收起状态或已滚出板块不显示。
+           回到顶部在场时胶囊抬高一档错开，不在场落回右下角。 */
+        (function () {
+          var fab = document.getElementById("llFab");
+          var fabLabel = document.getElementById("llFabLabel");
+          if (!fab || !fabLabel) return;
+          var secs = Array.prototype.slice.call(
+            document.querySelectorAll("[data-longlist]")
+          ).map(function (root) {
+            var h2 = root.querySelector(".sec-head h2");
+            return {
+              root: root,
+              head: root.querySelector(".sec-head"),
+              name: h2 ? h2.textContent.trim() : "列表",
+              groups: Array.prototype.slice.call(root.querySelectorAll(".ll-group"))
+            };
+          }).filter(function (s) { return s.head && s.groups.length; });
+          if (!secs.length) return;
+
+          var current = null, fabTicking = false;
+          function anyOpen(s) {
+            return s.groups.some(function (g) {
+              return g.classList.contains("is-open") && !g.hidden;
+            });
+          }
+          function updateFab() {
+            fabTicking = false;
+            var navH = navShell ? navShell.getBoundingClientRect().height : 64;
+            navH = Math.min(160, Math.max(48, navH));
+            var vh = window.innerHeight, found = null;
+            secs.forEach(function (s) {
+              if (!anyOpen(s)) return;
+              /* 迟滞：已显示时标题回滚进导航下方一段才撤，免边界闪烁 */
+              var goneAt = navH + (current === s ? 40 : 4);
+              if (s.head.getBoundingClientRect().bottom < goneAt &&
+                  s.root.getBoundingClientRect().bottom > vh * 0.4) {
+                found = s;
+              }
+            });
+            current = found;
+            if (current) {
+              var text = "收起" + current.name;
+              if (fabLabel.textContent !== text) fabLabel.textContent = text;
+              fab.setAttribute("aria-label", text + "列表并回到板块标题");
+            }
+            fab.classList.toggle("show", !!current);
+            fab.classList.toggle("lifted",
+              !!(backTopBtn && backTopBtn.classList.contains("show")));
+          }
+          function requestFab() {
+            if (fabTicking) return;
+            fabTicking = true;
+            requestAnimationFrame(updateFab);
+          }
+          window.addEventListener("scroll", requestFab, { passive: true });
+          window.addEventListener("resize", requestFab);
+          window.addEventListener("load", requestFab);
+
+          fab.addEventListener("click", function () {
+            if (!current) return;
+            var s = current;
+            /* 标题落点：借分组的 scroll-margin（已按断点适配导航高），
+               收起只缩标题下方内容，标题绝对位置不变，先算再收。 */
+            var margin = parseFloat(getComputedStyle(s.groups[0]).scrollMarginTop) || 84;
+            var navH = navShell ? navShell.getBoundingClientRect().height : 0;
+            var y = s.head.getBoundingClientRect().top + window.scrollY -
+                    Math.max(margin - 12, navH + 10);
+            s.groups.forEach(function (g) {
+              if (g.classList.contains("is-open") && !g.hidden) {
+                var btn = g.querySelector(".ll-toggle");
+                if (btn) btn.click();
+              }
+            });
+            current = null;
+            fab.classList.remove("show");
+            window.scrollTo({
+              top: Math.max(0, y),
+              behavior: reduced ? "auto" : "smooth"
+            });
+          });
+          updateFab();
+        })();
 
         /* 移动端导航横向滚动：滑到底（或根本不用滑）时撤掉右侧渐隐提示 */
         var navEl = document.querySelector("nav");
