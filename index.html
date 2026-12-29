@@ -2474,6 +2474,80 @@
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
       .top-controls, .island-expand { flex: none; }
+
+      /* ============================================================
+         2026-12-29 顶栏固定修正层：palmer 截图实测滚动后顶栏消失。
+         根源：.nav-shell 原为 position:sticky 且嵌在 .wrap 里，
+         html 又有 overflow-x:clip——在预览窗/WebView 里祖先滚动
+         容器判定与桌面 Chrome 不一致，sticky 参照失效、顶栏随
+         文档滚走。改法：顶栏移出 .wrap 成为 body 直接子元素 +
+         position:fixed top:0，祖先只剩 body/html，overflow/
+         transform/filter 再也影响不到它；body 用 --nav-h 垫出
+         等高占位，首屏位置与原来一致。nav 内宽逐断点对齐 .wrap，
+         Logo/灵动岛/昼夜/刷新全程在位，窄屏链接横滑不挤掉它们。
+         ============================================================ */
+      :root { --nav-h: 72px; }
+      @media (max-width: 1149px) { :root { --nav-h: 120px; } }
+      @media (max-width: 640px) { :root { --nav-h: 116px; } }
+      body { padding-top: var(--nav-h); }
+      .nav-shell {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 80;
+      }
+      /* nav 内宽与 .wrap 各断点对齐，左右缘与正文齐平 */
+      .nav-shell nav {
+        max-width: 1120px; margin: 0 auto; padding: 10px 28px;
+      }
+      @media (max-width: 640px) {
+        .nav-shell nav { padding: 8px 16px; }
+      }
+      @media (min-width: 1280px) {
+        .nav-shell nav { max-width: 1400px; padding: 10px 36px; }
+      }
+      @media (min-width: 1280px) and (max-width: 1439px) {
+        .nav-shell nav { max-width: 1280px; padding: 10px 32px; }
+      }
+      @media (min-width: 1440px) {
+        .nav-shell nav { max-width: 1460px; }
+      }
+      @media (min-width: 1440px) and (max-width: 1599px) {
+        .nav-shell nav { max-width: 1440px; padding: 10px 32px; }
+      }
+      @media (min-width: 1600px) {
+        .nav-shell nav { max-width: 1540px; padding: 10px 44px; }
+      }
+      @media (min-width: 1800px) {
+        .nav-shell nav { max-width: 1720px; padding: 10px 56px; }
+      }
+      /* 关键控件永不被挤掉/换行藏起：Logo、刷新、昼夜开关定宽，
+         链接区可收缩横滑，播放器窄屏整行第二排 */
+      .logo, .refresh-btn, .theme-toggle { flex: none; }
+      nav .nav-links { min-width: 0; }
+      /* 1150–1279 一行放下全部控件：链接收紧且可横滑兜底，
+         不许刷新/昼夜开关被 wrap 挤到第二行撑高顶栏 */
+      @media (min-width: 1150px) and (max-width: 1279px) {
+        .nav-shell nav { gap: 6px; }
+        nav .nav-links {
+          overflow-x: auto; overflow-y: hidden;
+          scrollbar-width: none; -ms-overflow-style: none;
+        }
+        nav .nav-links::-webkit-scrollbar { display: none; width: 0; height: 0; }
+        nav .nav-links a { padding: 8px 5px; font-size: 13px; }
+        .refresh-btn { padding: 8px 10px; }
+      }
+      /* 极窄屏：刷新只留图标（aria-label 仍在），给 Logo+链接+昼夜让位 */
+      @media (max-width: 420px) {
+        #hardRefreshLabel { display: none; }
+        .refresh-btn { padding: 8px 10px; }
+        .logo { font-size: 15px; }
+      }
+      /* 锚点落点避开固定顶栏：板块标题不被遮挡 */
+      section { scroll-margin-top: calc(var(--nav-h) + 16px); }
+      .ll-group { scroll-margin-top: calc(var(--nav-h) + 20px); }
+      /* 打印时顶栏回文档流，不逐页重复 */
+      @media print {
+        .nav-shell { position: static; }
+        body { padding-top: 0; }
+      }
     </style>
     <script>
       /* reveal 兜底：先标记 js 以启用滚动动画；若主脚本 3 秒内没接管
@@ -2489,7 +2563,6 @@
     <span class="edge-text edge-l" aria-hidden="true">HAMSTER.EXE · 2026 · EST. 12-15</span>
     <span class="edge-text edge-r" aria-hidden="true">做小工具 · 记日常 · 听小众歌</span>
 
-    <div class="wrap">
       <div class="nav-shell">
         <nav>
           <a class="logo" href="#">HAMSTER<span class="dot">.</span>EXE</a>
@@ -2570,6 +2643,7 @@
         </nav>
       </div>
 
+    <div class="wrap">
       <div class="layout">
         <aside class="rail rail-left" aria-label="板块目录">
           <div>
