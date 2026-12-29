@@ -1914,7 +1914,7 @@
         box-shadow: 0 3px 8px rgba(43, 75, 255, 0.4);
         transition: transform 380ms var(--ease), background-color 300ms var(--ease);
       }
-      html[data-theme="night"] .tt-knob { transform: translateX(26px); background: #31498f; }
+      html[data-theme="night"] .tt-knob { transform: translateX(26px); background: #2b4bff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45); }
       html[data-theme="night"] .tt-sun { color: var(--muted); opacity: 0.55; }
       html[data-theme="night"] .tt-moon { color: #f6ecd2; opacity: 1; }
 
@@ -1942,7 +1942,7 @@
       }
       .scene-layer { position: absolute; inset: 0; overflow: hidden; }
       .scene-day { background: linear-gradient(180deg, #c7dbff 0%, #e6efff 46%, rgba(230, 239, 255, 0) 88%); }
-      .scene-night { background: linear-gradient(180deg, #0a1128 0%, #16224a 48%, rgba(22, 34, 74, 0) 90%); }
+      .scene-night { background: linear-gradient(180deg, #101216 0%, #1d2026 48%, rgba(29, 32, 38, 0) 90%); }
       .hero-scene .scene-layer { transition: opacity 600ms var(--ease); }
       .hero-scene .scene-night { opacity: 0; }
       html[data-theme="night"] .hero-scene .scene-night { opacity: 1; }
@@ -1977,8 +1977,8 @@
         height: 34%; background: rgba(43, 75, 255, 0.17);
         clip-path: polygon(0 66%, 16% 82%, 30% 62%, 46% 80%, 60% 64%, 76% 82%, 90% 68%, 100% 78%, 100% 100%, 0 100%);
       }
-      .scene-night .ridge-far { background: rgba(8, 12, 30, 0.55); }
-      .scene-night .ridge-near { background: rgba(4, 7, 18, 0.82); }
+      .scene-night .ridge-far { background: rgba(10, 11, 14, 0.5); }
+      .scene-night .ridge-near { background: rgba(5, 6, 8, 0.78); }
       .hero-hamster {
         position: absolute; right: 8%; bottom: 8px; width: 132px; height: auto;
         opacity: 0.15; pointer-events: none;
@@ -1994,69 +1994,113 @@
       }
 
       /* ---------- 夜主题：变量换色 + 硬编码浅色处逐项收口 ---------- */
+      /* 灰纸夜（2026-12-29 palmer 看效果图选定）：深灰纸面 + 柔白字，
+         正文 --muted 对卡片对比约 8.7:1、主字约 13.9:1；
+         钴蓝只做链接/chip 选中/高亮小点缀，不再铺底。 */
       html[data-theme="night"] {
         color-scheme: dark;
-        --ink: #e8ecf6;
-        --paper: #0d1220;
-        --cobalt: #7d97ff;
-        --cobalt-deep: #5b78ff;
-        --muted: #9aa6bd;
-        --line: #232c44;
-        --card: #151c30;
-        --tint: #1b2542;
-        --band: #101830;
+        --ink: #eceef1;
+        --paper: #16181c;
+        --cobalt: #9db4ff;
+        --cobalt-deep: #2b4bff;
+        --muted: #bcc2cb;
+        --line: #2e323a;
+        --card: #1e2126;
+        --tint: #262a31;
+        --band: #1a1d22;
         --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.45);
         --shadow-lift: 0 18px 34px -18px rgba(0, 0, 0, 0.7);
         --shadow-panel: 0 24px 48px -32px rgba(0, 0, 0, 0.8);
       }
       html[data-theme="night"] body {
         background-image:
-          radial-gradient(560px 720px at -120px 18%, rgba(77, 104, 255, 0.14), rgba(77, 104, 255, 0) 70%),
-          radial-gradient(560px 720px at calc(100% + 120px) 78%, rgba(77, 104, 255, 0.12), rgba(77, 104, 255, 0) 70%),
-          radial-gradient(circle, rgba(255, 255, 255, 0.045) 1px, transparent 1.2px);
-        background-size: auto, auto, 26px 26px;
-        background-repeat: no-repeat, no-repeat, repeat;
+          radial-gradient(circle, rgba(255, 255, 255, 0.035) 1px, transparent 1.2px);
+        background-size: 26px 26px;
+        background-repeat: repeat;
       }
-      html[data-theme="night"] section.band::before { border-top-color: #1c2745; border-bottom-color: #1c2745; }
-      /* 浮雕图案的白色高光层在深底上会发光，整层压暗 */
+      html[data-theme="night"] section.band::before {
+        border-top-color: var(--line); border-bottom-color: var(--line);
+        background-image: radial-gradient(circle, rgba(255, 255, 255, 0.03) 1px, transparent 1.2px);
+      }
+      /* 灰纸夜去满屏网格/排线/等高线浮雕：各板块图案层统一换极淡点阵，
+         hero 圆环与小字纹理整层撤下，只留点阵呼吸感 */
+      /* 各板块图案是 ID 选择器，夜间覆盖必须同级点名，否则网格线残留 */
       html[data-theme="night"] section::after,
+      html[data-theme="night"] #tools::after,
+      html[data-theme="night"] #tutorials::after,
+      html[data-theme="night"] #work::after,
+      html[data-theme="night"] #writing::after,
+      html[data-theme="night"] #music::after,
+      html[data-theme="night"] #welfare::after,
+      html[data-theme="night"] #ai-news::after,
+      html[data-theme="night"] #about::after,
+      html[data-theme="night"] #guestbook::after {
+        background-image: radial-gradient(circle, rgba(255, 255, 255, 0.028) 1px, transparent 1.2px);
+        background-size: 26px 26px;
+        background-position: 0 0;
+        opacity: 1;
+      }
       html[data-theme="night"] .hero-grid::before,
-      html[data-theme="night"] .hero-grid::after { opacity: 0.32; }
-      html[data-theme="night"] .sec-watermark { color: rgba(125, 151, 255, 0.08); text-shadow: none; }
-      html[data-theme="night"] .btn-ghost { border-color: #33406b; }
-      html[data-theme="night"] .hero-meta .sep { color: #3d4a6e; }
+      html[data-theme="night"] .hero-grid::after { display: none; }
+      html[data-theme="night"] .hero::before {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 42%, rgba(255, 255, 255, 0) 80%);
+      }
+      html[data-theme="night"] .hero::after {
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0) 100%);
+      }
+      html[data-theme="night"] .sec-watermark { color: rgba(255, 255, 255, 0.05); text-shadow: none; }
+      html[data-theme="night"] .btn-ghost { border-color: #3a3f47; }
+      html[data-theme="night"] .hero-meta .sep { color: #565d68; }
       html[data-theme="night"] .back-top { background: var(--card); }
       html[data-theme="night"] .skel {
-        background: linear-gradient(100deg, #1a2340 40%, #24315c 50%, #1a2340 60%);
+        background: linear-gradient(100deg, #22262d 40%, #2c313a 50%, #22262d 60%);
         background-size: 200% 100%;
       }
       html[data-theme="night"] .cover-wrap,
       html[data-theme="night"] .cover-strip button { background: var(--tint); animation: none; }
       html[data-theme="night"] .ll-mark { background: #6b5510; color: #ffe9a8; }
-      html[data-theme="night"] ::-webkit-scrollbar-thumb { background: #2c3a5f; }
+      html[data-theme="night"] ::-webkit-scrollbar-thumb { background: #3a3f47; }
+      html[data-theme="night"] { scrollbar-color: #3a3f47 transparent; }
       html[data-theme="night"] .guestbook #waline {
-        --waline-theme-color: #7d97ff;
-        --waline-active-color: #5b78ff;
-        --waline-color: #e8ecf6;
-        --waline-bg-color-light: #1b2542;
-        --waline-bg-color-hover: #232f52;
-        --waline-border-color: #232c44;
-        --waline-disable-bg-color: #1a2340;
-        --waline-disable-color: #9aa6bd;
-        --waline-code-bg-color: #1b2542;
-        --waline-info-bg-color: #1b2542;
-        --waline-info-color: #9aa6bd;
-        --waline-bq-color: #7d97ff;
-        --waline-dark-grey: #e8ecf6;
-        --waline-light-grey: #9aa6bd;
+        --waline-theme-color: #9db4ff;
+        --waline-active-color: #7f9bff;
+        --waline-color: #eceef1;
+        --waline-bg-color-light: #262a31;
+        --waline-bg-color-hover: #2c313a;
+        --waline-border-color: #2e323a;
+        --waline-disable-bg-color: #22262d;
+        --waline-disable-color: #bcc2cb;
+        --waline-code-bg-color: #262a31;
+        --waline-info-bg-color: #262a31;
+        --waline-info-color: #bcc2cb;
+        --waline-bq-color: #9db4ff;
+        --waline-dark-grey: #eceef1;
+        --waline-light-grey: #bcc2cb;
       }
       html[data-theme="night"] .guestbook #waline .wl-card .wl-time,
       html[data-theme="night"] .guestbook #waline .wl-card .wl-meta > span,
-      html[data-theme="night"] .guestbook #waline .wl-sort li { color: #9aa6bd; }
-      /* 分类小标签：夜里压暗一档，不刺眼 */
+      html[data-theme="night"] .guestbook #waline .wl-sort li { color: #bcc2cb; }
+      html[data-theme="night"] .guestbook #waline .wl-btn.primary { background: #2b4bff; border-color: #2b4bff; }
+      /* 分类小标签：深灰底 + 柔彩字，不再是浅色药丸压暗 */
       html[data-theme="night"] .welfare-cat,
       html[data-theme="night"] .tute-cat,
-      html[data-theme="night"] .news-source { filter: brightness(0.82) saturate(0.9); }
+      html[data-theme="night"] .news-source,
+      html[data-theme="night"] .ll-count,
+      html[data-theme="night"] .track-row .t-vip {
+        filter: none; color: #9db4ff; background: rgba(127, 155, 255, 0.14);
+      }
+      html[data-theme="night"] .welfare-cat.cat-proxy,
+      html[data-theme="night"] .tute-cat.cat-site,
+      html[data-theme="night"] .news-source.src-rohan { color: #7fd4dc; background: rgba(79, 195, 207, 0.13); }
+      html[data-theme="night"] .welfare-cat.cat-server,
+      html[data-theme="night"] .tute-cat.cat-skill,
+      html[data-theme="night"] .news-source.src-openai { color: #c4b0f5; background: rgba(167, 139, 250, 0.14); }
+      html[data-theme="night"] .welfare-cat.cat-life,
+      html[data-theme="night"] .tute-cat.cat-build,
+      html[data-theme="night"] .news-source.src-berkeley { color: #93d8a8; background: rgba(110, 207, 142, 0.13); }
+      html[data-theme="night"] .news-theme {
+        color: #9db4ff; background: transparent; border-color: rgba(127, 155, 255, 0.45);
+      }
 
       /* ---------- 灵动岛：胶囊绝对定位形变展开，不推页面 ---------- */
       .top-player { position: relative; height: 52px; }
@@ -2078,7 +2122,7 @@
         box-shadow: 0 36px 72px -28px rgba(16, 24, 40, 0.45);
       }
       html[data-theme="night"] .top-capsule {
-        background: rgba(21, 28, 48, 0.94);
+        background: rgba(30, 33, 38, 0.94);
         border-color: rgba(255, 255, 255, 0.1);
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
       }
@@ -2238,7 +2282,7 @@
         margin: 8px -6px 0; padding: 0 6px;
         scrollbar-width: thin; scrollbar-color: #c3cad4 transparent;
       }
-      html[data-theme="night"] .island-list { scrollbar-color: #2c3a5f transparent; }
+      html[data-theme="night"] .island-list { scrollbar-color: #3a3f47 transparent; }
       .island-item {
         display: flex; align-items: center; gap: 10px; width: 100%;
         padding: 9px 10px; border: 0; border-radius: 14px;
@@ -2318,13 +2362,13 @@
       }
       .dn-card .scene-day { background: linear-gradient(180deg, #a9c8ff 0%, #dceaff 55%, #fdf3d8 100%); }
       .dn-card .scene-night {
-        background: linear-gradient(180deg, #070d20 0%, #14224c 60%, #24356b 100%);
+        background: linear-gradient(180deg, #121418 0%, #1e2126 60%, #2a2e35 100%);
         clip-path: inset(0 0 0 50%);
       }
       .dn-card .ridge-far { background: rgba(43, 75, 255, 0.22); }
       .dn-card .ridge-near { background: rgba(29, 54, 196, 0.34); }
-      .dn-card .scene-night .ridge-far { background: rgba(10, 16, 40, 0.65); }
-      .dn-card .scene-night .ridge-near { background: rgba(3, 6, 16, 0.9); }
+      .dn-card .scene-night .ridge-far { background: rgba(12, 13, 16, 0.6); }
+      .dn-card .scene-night .ridge-near { background: rgba(6, 7, 9, 0.88); }
       .dn-card .scene-sun { top: 16%; right: auto; left: 12%; width: 52px; height: 52px; }
       .dn-card .scene-moon { top: 15%; right: 12%; width: 42px; height: 42px; }
       .dn-label {
@@ -2334,7 +2378,7 @@
         pointer-events: none;
       }
       .dn-label-day { left: 14px; background: rgba(255, 255, 255, 0.78); color: #8a5a00; }
-      .dn-label-night { right: 14px; background: rgba(10, 16, 38, 0.55); color: #dbe4ff; }
+      .dn-label-night { right: 14px; background: rgba(18, 20, 24, 0.6); color: #eceef1; }
       .dn-handle {
         position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
         margin-left: -1px; z-index: 3; cursor: ew-resize;
@@ -2363,8 +2407,8 @@
       /* 山峦压淡一档，hero 底部信息带压在上面仍好读 */
       .ridge-far { background: rgba(43, 75, 255, 0.07); }
       .ridge-near { background: rgba(43, 75, 255, 0.13); }
-      .scene-night .ridge-far { background: rgba(8, 12, 30, 0.5); }
-      .scene-night .ridge-near { background: rgba(4, 7, 18, 0.78); }
+      .scene-night .ridge-far { background: rgba(10, 11, 14, 0.45); }
+      .scene-night .ridge-near { background: rgba(5, 6, 8, 0.72); }
       /* 手机顶栏：链接横滑渐隐让开刷新+昼夜开关，渐隐色跟随主题纸面 */
       @media (max-width: 768px) {
         nav::after {
@@ -2548,6 +2592,87 @@
         .nav-shell { position: static; }
         body { padding-top: 0; }
       }
+
+      /* ============================================================
+         灰纸夜收口层（2026-12-29）：白天硬编码浅色/深蓝处逐项同步灰纸变量。
+         顶栏/灵动岛/右栏/左目录/标签/搜索框同源；钴蓝实底只留
+         chip 选中、播放键、主按钮等小面积，白字对比约 5.9:1。
+         ============================================================ */
+      html[data-theme="night"] ::selection { background: #2b4bff; color: #ffffff; }
+      /* 钴蓝实底小点缀（--cobalt 本体是浅钴蓝文字色，实底统一真钴蓝） */
+      html[data-theme="night"] .btn-primary,
+      html[data-theme="night"] .ll-chip.is-active,
+      html[data-theme="night"] .ll-group.is-open .ll-chevron,
+      html[data-theme="night"] .top-play,
+      html[data-theme="night"] .island-play,
+      html[data-theme="night"] .top-eq,
+      html[data-theme="night"] .cover-badge,
+      html[data-theme="night"] .now-ext,
+      html[data-theme="night"] .waline-retry,
+      html[data-theme="night"] .track-row.active .track-ext {
+        background: #2b4bff; border-color: #2b4bff; color: #ffffff;
+      }
+      html[data-theme="night"] .btn-primary:hover,
+      html[data-theme="night"] .top-play:hover:not(:disabled),
+      html[data-theme="night"] .island-play:hover:not(:disabled),
+      html[data-theme="night"] .now-ext:hover,
+      html[data-theme="night"] .waline-retry:hover { background: #1d36c4; border-color: #1d36c4; }
+      html[data-theme="night"] .ctrl-btn:hover,
+      html[data-theme="night"] .proj:hover .proj-go,
+      html[data-theme="night"] .track-ext:hover,
+      html[data-theme="night"] .ll-empty-clear:hover,
+      html[data-theme="night"] .back-top:hover,
+      html[data-theme="night"] .playlist-head a.replace-note:hover {
+        background: #2b4bff; border-color: #2b4bff; color: #ffffff;
+      }
+      html[data-theme="night"] .ll-chip.is-active .ll-chip-count { color: #2b4bff; background: #ffffff; }
+      html[data-theme="night"] .ll-chip:hover { box-shadow: 0 10px 20px -14px rgba(0, 0, 0, 0.7); }
+      /* 项目「更多」原是墨底白字，夜里墨变柔白，改柔白底深灰字 */
+      html[data-theme="night"] .proj-more a { background: #eceef1; color: #16181c; }
+      html[data-theme="night"] .proj-more a:hover { background: #2b4bff; color: #ffffff; }
+      /* 卡片/面板顶边白高光与钴蓝投影换中性灰 */
+      html[data-theme="night"] .card,
+      html[data-theme="night"] .about-card,
+      html[data-theme="night"] .guestbook,
+      html[data-theme="night"] .ll-toggle { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 3px rgba(0, 0, 0, 0.4); }
+      html[data-theme="night"] .card:hover,
+      html[data-theme="night"] .about-card:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 34px -18px rgba(0, 0, 0, 0.75); }
+      html[data-theme="night"] .player { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 48px -32px rgba(0, 0, 0, 0.8); }
+      /* 搜索框/空状态/骨架/占位 */
+      html[data-theme="night"] .ll-search input:focus { box-shadow: 0 0 0 3px rgba(127, 155, 255, 0.22); }
+      html[data-theme="night"] .ll-empty { border-color: #3a3f47; }
+      html[data-theme="night"] .skel,
+      html[data-theme="night"] .cover-wrap,
+      html[data-theme="night"] .cover-strip button,
+      html[data-theme="night"] .top-player-loading::before,
+      html[data-theme="night"] .top-player-fallback::before {
+        background: linear-gradient(100deg, #22262d 40%, #2c313a 50%, #22262d 60%);
+        background-size: 200% 100%;
+      }
+      html[data-theme="night"] .qq-embed { background: var(--card); }
+      html[data-theme="night"] .qq-embed iframe { background: var(--card); }
+      html[data-theme="night"] .qq-placeholder:hover,
+      html[data-theme="night"] .qq-placeholder.is-loading { background: var(--tint); }
+      /* 顶栏：吸顶分隔、音浪点线、APlayer 发丝进度 */
+      html[data-theme="night"] .nav-shell.is-stuck::before { border-bottom-color: #3a3f47; }
+      html[data-theme="night"] .nav-shell::after { background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0)); }
+      html[data-theme="night"] .top-wave::before { border-top-color: rgba(157, 180, 255, 0.35); }
+      html[data-theme="night"] .top-player .aplayer .aplayer-info .aplayer-controller .aplayer-bar-wrap .aplayer-bar { background: rgba(255, 255, 255, 0.14); }
+      html[data-theme="night"] .top-player .aplayer .aplayer-info .aplayer-controller .aplayer-bar-wrap .aplayer-bar .aplayer-loaded { background: rgba(255, 255, 255, 0.22); }
+      /* 左目录竖字/边缘竖字/hero 封面框：钴蓝 rgba 换柔钴蓝 */
+      html[data-theme="night"] .rail-brand-sub { color: rgba(157, 180, 255, 0.6); }
+      html[data-theme="night"] .edge-text { color: rgba(157, 180, 255, 0.45); }
+      html[data-theme="night"] .hero-visual::before { border-color: rgba(157, 180, 255, 0.4); }
+      html[data-theme="night"] .hero-visual img { background: linear-gradient(135deg, #262a31, var(--tint)); }
+      /* 黑胶中心钴蓝保留小点缀，沟纹换中性灰 */
+      html[data-theme="night"] .disc {
+        background:
+          radial-gradient(circle at 50% 50%, #2b4bff 0 16%, #23262c 16.5% 18%, transparent 18.5%),
+          repeating-radial-gradient(circle at 50% 50%, #101114 0 2px, #262a30 2px 4px);
+      }
+      /* 歌单滚动条 */
+      html[data-theme="night"] #playlistRows { scrollbar-color: #3a3f47 transparent; }
+      html[data-theme="night"] #playlistRows::-webkit-scrollbar-thumb { background: #3a3f47; }
     </style>
     <script>
       /* reveal 兜底：先标记 js 以启用滚动动画；若主脚本 3 秒内没接管
