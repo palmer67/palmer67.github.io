@@ -4879,8 +4879,12 @@
             groupEls.forEach(function (g) { registerCat(g.dataset.llGroup, g.dataset.llLabel); });
 
             var groups = groupEls.map(function (g) {
+              var nameEl = g.querySelector(".ll-group-name");
               return { el: g, key: g.dataset.llGroup, btn: g.querySelector(".ll-toggle"),
-                       panel: g.querySelector(".ll-panel"), countEl: g.querySelector(".ll-count"), items: [] };
+                       panel: g.querySelector(".ll-panel"), countEl: g.querySelector(".ll-count"),
+                       nameEl: nameEl,
+                       label: g.dataset.llLabel || (nameEl ? nameEl.textContent.trim() : ""),
+                       items: [] };
             });
             var groupOf = {};
             groups.forEach(function (g) { groupOf[g.key] = g; });
@@ -4998,6 +5002,23 @@
                 var visible = g.items.filter(function (i) { return !i.hidden; }).length;
                 g.el.hidden = visible === 0;
                 if (g.countEl) g.countEl.textContent = visible + " 条";
+                /* 分组标题与筛选/搜索同步：单分组板块（福利/AI 资讯）
+                   选分类后标题换分类名、搜索时换「搜索结果」（叠了
+                   分类则「分类 · 搜索结果」），点全部/清搜索恢复原名；
+                   多分组板块（折腾手记）分组名即分类名，搜索时加
+                   「· 搜索结果」后缀，条数徽标为该组命中数。 */
+                if (g.nameEl) {
+                  var catLabel = filter !== "all" && cats[filter] ? cats[filter].label : "";
+                  var title = g.label;
+                  if (q) {
+                    title = groups.length === 1
+                      ? (catLabel ? catLabel + " · 搜索结果" : "搜索结果")
+                      : g.label + " · 搜索结果";
+                  } else if (catLabel && groups.length === 1) {
+                    title = catLabel;
+                  }
+                  if (g.nameEl.textContent !== title) g.nameEl.textContent = title;
+                }
                 var open = !!openSet[g.key];
                 g.el.classList.toggle("is-open", open);
                 if (g.btn) g.btn.setAttribute("aria-expanded", open ? "true" : "false");
