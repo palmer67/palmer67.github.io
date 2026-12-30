@@ -4600,131 +4600,95 @@
             <span class="sec-no">07</span>
             <h2>AI资讯</h2>
             <span class="rule" aria-hidden="true"></span>
-            <span class="note">每日精选，来源 AIHOT。更新于 2026-12-29</span>
+            <span class="note">每日精选，来源 AIHOT。更新于 2026-12-30</span>
           </div>
           <div data-ll-toolbar></div>
           <div class="ll-group is-open" data-ll-group="ai-news-all" data-ll-label="全部资讯" id="ai-news-all">
-            <h3 class="ll-group-head"><button class="ll-toggle" id="ll-toggle-ai-news" type="button" aria-expanded="true" aria-controls="ll-panel-ai-news"><span class="ll-group-name">全部资讯</span><span class="ll-count">10 条</span><span class="ll-chevron" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button></h3>
+            <h3 class="ll-group-head"><button class="ll-toggle" id="ll-toggle-ai-news" type="button" aria-expanded="true" aria-controls="ll-panel-ai-news"><span class="ll-group-name">全部资讯</span><span class="ll-count">7 条</span><span class="ll-chevron" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button></h3>
             <div class="ll-panel" id="ll-panel-ai-news" role="region" aria-labelledby="ll-toggle-ai-news">
               <div class="ll-panel-inner">
           <div class="cards">
             <article class="card news-card reveal" data-ll-item data-ll-cat="模型发布/更新" style="--d:0s">
-              <div class="news-tags"><span class="news-source">Sand.ai（AIHOT）</span><span class="news-theme">模型发布/更新</span></div>
-              <h3>Sand.ai 开源 482B 参数视频生成基座模型 MAGI-2</h3>
-              <p class="news-summary">Sand.ai 开源 482B 总参数、每 token 约 27B 激活的视频生成基座 MAGI-2，权重与推理代码已上 GitHub 和 Hugging Face，支持文生、参考生与首帧控制的图生视频及原生音视频同步生成。</p>
-              <a class="news-link" href="https://aihot.news/items/lsjbf8qslmnhk6ebjnamhxylz" target="_blank" rel="noopener" aria-label="原文链接：Sand.ai 开源 482B 参数视频生成基座模型 MAGI-2（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+              <div class="news-tags"><span class="news-source">字节 Seed 研究动态（AIHOT）</span><span class="news-theme">模型发布/更新</span></div>
+              <h3>字节 Seed 发布 SeedWorld 1.0 Preview 世界模型</h3>
+              <p class="news-summary">字节 Seed 推出世界模型 SeedWorld，1.0 Preview 已向受邀企业合作伙伴开放并提供候补名单。</p>
+              <a class="news-link" href="https://aihot.news/items/ga3x7qdwdbj0we6zu7q1yti6g" target="_blank" rel="noopener" aria-label="原文链接：字节 Seed 发布 SeedWorld 1.0 Preview 世界模型（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
               <details class="news-analysis">
                 <summary><span>Luka 分析</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                 <div class="news-analysis-body">
-                <p>是什么：这不是一个能塞进消费级显卡的小模型，而是 482B 总参数、27B 激活的 MoE 式视频基座，16 步采样、无需 CFG，能出 540p/720p 带同步音频的视频。为什么重要：视频生成此前最强的几家基本闭源，开源阵营长期缺一个真正前沿量级的基座；权重和推理代码一起放出来，意味着社区可以复现、微调、做蒸馏，而不只是调用 API。影响：短期内真正跑得起它的是有集群的团队和云厂商，但开源基座的价值往往在下游——量化、蒸馏出小模型、把音视频联合生成的训练配方学走，几个月后才会传导到普通人能用的工具。对 palmer：本机显卡跑不动原版，别惦记下载；值得盯的是有没有人蒸馏出小尺寸版本或 ComfyUI 节点跟进，那时才和他的生图工作流有关。现在先记住一个信号：视频生成的开源天花板被抬高了，以后评估视频工具时可以拿它当参照系。</p>
+                <p>是什么：世界模型不是生成一段好看的视频，而是要理解场景的物理与因果、能预测动作之后世界如何变化，这是通往具身智能和可交互虚拟环境的关键一环。字节这次先给企业伙伴预览、再开候补，说明它还处在受控验证期而非大众产品期。为什么重要：国内大厂里字节在视频生成已有积累，再往世界模型走，等于从生成内容升级到生成可交互的世界；这条线一旦跑通，游戏、机器人仿真、自动驾驶数据合成都会受益。影响：短期看不到消费级产品，但企业合作名单会决定谁先拿到仿真与交互能力，生态卡位已经开始。对 palmer：评估具身智能故事时世界模型是行业公认的下一站叙事，可以拿来对照技术路线有没有这一层；自己暂时用不上，先记信号。</p>
                 </div>
               </details>
             </article>
-            <article class="card news-card reveal" data-ll-item data-ll-cat="模型发布/更新" style="--d:0.06s">
-              <div class="news-tags"><span class="news-source">蚂蚁 inclusionAI：HuggingFace 新模型（AIHOT）</span><span class="news-theme">模型发布/更新</span></div>
-              <h3>蚂蚁数科发布 0.8B 文档 OCR 模型 DT-OCR-1.0</h3>
-              <p class="news-summary">蚂蚁数科基于 Qwen3.5 微调发布 0.8B 轻量文档 OCR 模型 DT-OCR-1.0，支持印刷文本识别、数学公式转 LaTeX 和复杂表格结构重建。</p>
-              <a class="news-link" href="https://aihot.news/items/fqcccyqzfrpir93mgfx4m1fqk" target="_blank" rel="noopener" aria-label="原文链接：蚂蚁数科发布 0.8B 文档 OCR 模型 DT-OCR-1.0（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            <article class="card news-card reveal" data-ll-item data-ll-cat="行业动态" style="--d:0.06s">
+              <div class="news-tags"><span class="news-source">Google Blog：AI（AIHOT）</span><span class="news-theme">行业动态</span></div>
+              <h3>谷歌披露攻击者窃取 Gemini 4 Hydrogen 和 Carbon 部分代码</h3>
+              <p class="news-summary">谷歌披露 12 月 24 日至 25 日其托管 Gemini 模型的独立云端测试环境遭入侵，攻击者借员工凭据相关漏洞获取了 Gemini 4 Hydrogen 与 Carbon 两个已公开模型的代码副本。</p>
+              <a class="news-link" href="https://aihot.news/items/k9rqtkr4c4kxj6337f2ishzdw" target="_blank" rel="noopener" aria-label="原文链接：谷歌披露攻击者窃取 Gemini 4 Hydrogen 和 Carbon 部分代码（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
               <details class="news-analysis">
                 <summary><span>Luka 分析</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                 <div class="news-analysis-body">
-                <p>是什么：0.8B 的小模型，专攻文档 OCR 三件事——印刷字识别、公式转 LaTeX、复杂表格结构重建，底座是 Qwen3.5 微调。为什么重要：文档理解的瓶颈从来不是通用大模型不够聪明，而是表格跨行跨列、公式符号这些结构化细节；用小模型专项微调，成本低、速度快、能本地部署，这正是企业文档流水线真正需要的形态。影响：如果效果如宣称，这类小模型会挤压传统 OCR 引擎和按页收费的云 OCR API 的空间，文档处理管线会越来越倾向本地小模型加规则校验。对 palmer：这条和他的本职工作直接相关——招股书、单据这类文档的结构化提取正是 OCR 的主场。0.8B 意味着普通显卡甚至 CPU 都能跑，值得找时间实测它对中文财务表格的还原质量；哪怕不直接用，评估客户文档方案时这也是一个现成的国产小模型选项。</p>
+                <p>是什么：被偷的是已公开模型的代码副本，入侵点在独立测试环境和员工凭据，不是模型权重被整体搬走。为什么重要：前沿实验室的安全短板再次被证明在人而不是墙——凭据、内部环境隔离、最小权限才是真防线；模型越值钱，针对员工的凭据窃取就越划算。影响：各家会加速收紧内部与生产环境隔离、硬件密钥和访问审计，也要警惕窃取代码的二次利用。对 palmer：评估 AI 公司时内部环境隔离和凭据管理是能问出真东西的问题；自己账号多，重要账号要开强二步验证，别让一个凭据串起全部家当。</p>
                 </div>
               </details>
             </article>
-            <article class="card news-card reveal" data-ll-item data-ll-cat="产品发布/更新" style="--d:0.12s">
-              <div class="news-tags"><span class="news-source">OpenAI Developers（AIHOT）</span><span class="news-theme">产品发布/更新</span></div>
-              <h3>Codex Cloud 支持在 iPhone 上构建并预览 iOS 应用</h3>
-              <p class="news-summary">Codex Cloud 新增 iOS 应用构建与实时预览，用户在桌面或手机上描述想要的应用即可在聊天旁预览迭代，无需配置 Xcode。</p>
-              <a class="news-link" href="https://aihot.news/items/l1bdh8s2oxl0mxeg6a389beu3" target="_blank" rel="noopener" aria-label="原文链接：Codex Cloud 支持在 iPhone 上构建并预览 iOS 应用（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            <article class="card news-card reveal" data-ll-item data-ll-cat="行业动态" style="--d:0.12s">
+              <div class="news-tags"><span class="news-source">IT之家·人工智能（AIHOT）</span><span class="news-theme">行业动态</span></div>
+              <h3>投资者认为 OpenAI 须大幅提高营收才能支撑超万亿美元潜在估值</h3>
+              <p class="news-summary">据《金融时报》，OpenAI 投资者认为公司须削减成本并证明能靠庞大用户群盈利，才能以超 1 万亿美元估值于 2027 年上半年上市；其年化营收夏季达 500 亿美元后增速放缓，上季度烧掉 135 亿美元现金。</p>
+              <a class="news-link" href="https://aihot.news/items/j7zmonp7sv3zdrb3jxmiisst2" target="_blank" rel="noopener" aria-label="原文链接：投资者认为 OpenAI 须大幅提高营收才能支撑超万亿美元潜在估值（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
               <details class="news-analysis">
                 <summary><span>Luka 分析</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                 <div class="news-analysis-body">
-                <p>是什么：把 iOS 开发里最劝退的一环——Xcode 环境、签名、模拟器——搬到云端，用户只描述需求，Codex Cloud 负责构建并在聊天界面旁实时预览。为什么重要：移动端开发的门槛一半在工具链而不在代码本身；云端构建加即时预览，等于把 iOS 从需要一台 Mac 的专业活，降格成有浏览器就能试的活。影响：独立开发者的试错成本会被压得很低，想法验证从几天变成几小时；同时苹果的生态围墙会被这种云端绕法持续侵蚀，审核和分发仍是最后的关卡。对 palmer：他平时用 Codex 写代码，这条等于多了一个零成本试 iOS 的入口——不用买 Mac、不用装 Xcode。真要认真做上架应用还是绕不开苹果那套，但做原型、验证想法、给客户演示，门槛已经没了。</p>
+                <p>是什么：500 亿美元年化营收听着吓人，但单季烧 135 亿美元现金，增长是用巨额算力与补贴换来的，投资者开始要求证明单位经济模型成立。为什么重要：万亿美元估值需要可重复的盈利路径；连 OpenAI 都被要求先降本再上市，行业估值逻辑会从讲规模转向讲毛利。影响：OpenAI 可能加速广告、企业版涨价等变现，免费额度与低价档位首当其冲。对 palmer：免费额度和低价中转是巨头烧钱期的红利，红利有保质期，主力工具别全押一家免费档，备份路线常备。</p>
                 </div>
               </details>
             </article>
-            <article class="card news-card reveal" data-ll-item data-ll-cat="产品发布/更新" style="--d:0.18s">
-              <div class="news-tags"><span class="news-source">Greg Brockman（AIHOT）</span><span class="news-theme">产品发布/更新</span></div>
-              <h3>Greg Brockman 用手机在 Codex Cloud 上建成首个 iOS 应用</h3>
-              <p class="news-summary">OpenAI 总裁 Greg Brockman 分享自己编程近 20 年却从没写过 iOS 应用，当天用手机在 Codex Cloud 上建成了第一个 iOS 应用。</p>
-              <a class="news-link" href="https://aihot.news/items/nyqdptkwjw9pydkw9j0mnxg8n" target="_blank" rel="noopener" aria-label="原文链接：Greg Brockman 用手机在 Codex Cloud 上建成首个 iOS 应用（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            <article class="card news-card reveal" data-ll-item data-ll-cat="行业动态" style="--d:0.18s">
+              <div class="news-tags"><span class="news-source">Addy Osmani（AIHOT）</span><span class="news-theme">行业动态</span></div>
+              <h3>Anthropic 就 Claude 应用指纹检测致歉</h3>
+              <p class="news-summary">Anthropic 的 Addy Osmani 就 Claude 应用中的系统指纹检测致歉，承认代码范围超出必要且缺乏透明度；该反欺诈设备检测已对所有人关闭，公司称将加强发布前变更审查。</p>
+              <a class="news-link" href="https://aihot.news/items/k8hn8oclherk5nylat44sszat" target="_blank" rel="noopener" aria-label="原文链接：Anthropic 就 Claude 应用指纹检测致歉（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
               <details class="news-analysis">
                 <summary><span>Luka 分析</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                 <div class="news-analysis-body">
-                <p>是什么：这是上一条功能发布的老板亲自下场版——Brockman 用手机、靠描述需求，做出了人生第一个 iOS 应用。为什么重要：这类叙事的价值不在技术细节，而在它传递的信号：连 OpenAI 总裁都把没写过某类应用当作卖点，说明厂商判断编程的瓶颈已经从会不会写代码，转移到有没有想法和能不能验收。影响：vibe coding 的叙事会继续升温，但要分清演示和交付——聊天旁预览的应用离上架、维护、处理真实用户还有很远，营销话术天然会跳过这段。对 palmer：看这类消息保持两层判断：工具确实变强了，值得用；但他作为公司唯一的 IT，真正值钱的是验收和兜底能力，这恰恰是演示里不展示的部分。别被低门槛叙事带偏自己的定位。</p>
+                <p>是什么：本意是反欺诈的设备指纹，问题出在采集范围超标又没提前说明，被社区扒出来后关停致歉。为什么重要：AI 公司要求用户交出代码、文档、对话，却在客户端悄悄采集系统信息，信任账算不过来，透明度是这类产品的核心资产。影响：各家客户端的遥测与指纹行为会被社区盯紧，发布前审查和变更日志会成标配。对 palmer：装任何 AI 客户端先看权限与隐私说明，能用网页或 API 就不必装全家桶，机器信息也是资产。</p>
                 </div>
               </details>
             </article>
             <article class="card news-card reveal" data-ll-item data-ll-cat="行业动态" style="--d:0.24s">
               <div class="news-tags"><span class="news-source">IT之家·人工智能（AIHOT）</span><span class="news-theme">行业动态</span></div>
-              <h3>《人工智能法（草案）》提请十四届全国人大常委会初次审议</h3>
-              <p class="news-summary">《中华人民共和国人工智能法（草案）》12 月 28 日提请十四届全国人大常委会初次审议，草案共 6 章 81 条，提出分级分类治理与全生命周期安全风险防治体系。</p>
-              <a class="news-link" href="https://aihot.news/items/wfyq36y2sxiwnphtomykbxgn1" target="_blank" rel="noopener" aria-label="原文链接：《人工智能法（草案）》提请十四届全国人大常委会初次审议（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+              <h3>日媒报道称中国 AI 企业向华为昇腾集结，中芯国际代工开工率达 97%</h3>
+              <p class="news-summary">《日经中文网》报道 DeepSeek、月之暗面、稀宇科技等中国 AI 企业围绕华为昇腾深化合作、共享技术应对美国管制，DeepSeek 的 V4.1 Flash 训练同时使用英伟达和华为芯片；中芯国际代工开工率达 97%。</p>
+              <a class="news-link" href="https://aihot.news/items/c06cywlt7okar4np0pzwc8w8x" target="_blank" rel="noopener" aria-label="原文链接：日媒报道称中国 AI 企业向华为昇腾集结，中芯国际代工开工率达 97%（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
               <details class="news-analysis">
                 <summary><span>Luka 分析</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                 <div class="news-analysis-body">
-                <p>是什么：中国 AI 领域第一部基础性、综合性立法进入审议程序，6 章 81 条，核心机制包括协调机制、分级分类治理、全生命周期安全风险防治，并为各行业应用预留制度空间。为什么重要：此前国内 AI 治理是生成式 AI 服务管理办法、算法备案、深度合成规定等碎片化规则拼起来的；上升为法律意味着责任主体、处罚和合规义务都有了上位法依据，企业做 AI 产品要按法律而不是部门规章来设计。影响：初审到正式通过还有距离，条文会变，但方向已经明确——分级分类意味着高风险场景的合规成本会实质上升，备案、评估、日志留存这类事会从可选项变成必答题。对 palmer：这是今天对他工作最重要的一条。他在上市咨询公司做 AI 文档审阅、又在评估客户的 AI 技术故事，客户迟早会被问 AI 合规；草案的分级分类和全生命周期表述，值得他提前熟悉，之后给客户讲技术合规时能直接对上法规语言，而不是只谈模型能力。</p>
+                <p>是什么：头部国产模型厂商集体适配昇腾，连 DeepSeek 训练都双线并行，国产算力从备胎变成必须认真经营的主线。为什么重要：管制之下模型能力上限取决于能拿到多少算力、生态适配多深；厂商集结会催熟国产芯片生态与产能，中芯 97% 开工率是需求侧证据。影响：国产推理成本与供给逐步改善，昇腾适配人才变贵，双线训练工程复杂度成为大厂与小厂分水岭。对 palmer：算力供给稳定性是评估客户四件套之一，这条能帮判断国产算力叙事可信度；国产模型服务变便宜稳定也是实打实红利。</p>
                 </div>
               </details>
             </article>
-            <article class="card news-card reveal" data-ll-item data-ll-cat="行业动态" style="--d:0s">
-              <div class="news-tags"><span class="news-source">IT之家·人工智能（AIHOT）</span><span class="news-theme">行业动态</span></div>
-              <h3>Anthropic 工程师回应 Claude Desktop 隐藏设备检测模块争议：系反滥用测试，现已关闭</h3>
-              <p class="news-summary">Anthropic 工程师证实 Claude Desktop 内置隐藏模块 Umber Finch 是针对部分账号的反滥用测试，会查询硬件标识、TPM、代理设置等信息，目前已关闭。</p>
-              <a class="news-link" href="https://aihot.news/items/kwz3hh43554ffd6dieom9wro6" target="_blank" rel="noopener" aria-label="原文链接：Anthropic 工程师回应 Claude Desktop 隐藏设备检测模块争议：系反滥用测试，现已关闭（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            <article class="card news-card reveal" data-ll-item data-ll-cat="技巧与观点" style="--d:0s">
+              <div class="news-tags"><span class="news-source">公众号：数字生命卡兹克（AIHOT）</span><span class="news-theme">技巧与观点</span></div>
+              <h3>数字生命卡兹克分享AI辅助短视频制作全套工作流</h3>
+              <p class="news-summary">数字生命卡兹克分享团队打磨一年的 AI 辅助短视频全流程，覆盖脚本设计、粗剪、AI 视频素材、代码动效、精剪配乐到成片。</p>
+              <a class="news-link" href="https://aihot.news/items/f9bqpycre6kmwidi69uyb7nb5" target="_blank" rel="noopener" aria-label="原文链接：数字生命卡兹克分享AI辅助短视频制作全套工作流（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
               <details class="news-analysis">
                 <summary><span>Luka 分析</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                 <div class="news-analysis-body">
-                <p>是什么：Claude Desktop 里被研究人员发现的隐藏模块 Umber Finch，会查硬件标识、TPM、代理设置、Frida 等调试工具，还统计 5 秒内键鼠事件次数；官方回应是反滥用测试，针对账号农场和违规转售，未读聊天记录，现已关闭。为什么重要：厂商打击账号滥用的手段已经深入到设备指纹层，而且是先上线、被发现后才解释——透明度问题比技术本身更伤信任。影响：靠多账号、转售、代理池吃饭的灰色生态会被持续挤压，正常用户也要意识到桌面客户端能采集的信息远比想象多；这类争议每发生一次，本地优先、开源客户端的呼声就高一截。对 palmer：他用各种中转和账号额度，这条是个提醒——官方的风控在往设备层走，账号行为越像农场越容易被盯。日常使用保持正常节奏、重要账号别和批量操作混在一起，比什么技巧都管用。</p>
+                <p>是什么：这不是某个工具教程，而是一支成熟内容团队把 AI 塞进每个环节后的真实流水线，价值在环节衔接与取舍。为什么重要：AI 视频工具人人能下载，差距在工作流——脚本怎么拆、素材怎么补、动效用代码还是生成、精剪靠什么保节奏。影响：个人创作者产能上限被抬高，竞争从谁会用工具转向选题和节奏感。对 palmer：代码动效加 AI 素材的组合与他的 Python/TypeScript 底子对口，值得通读挑能复用的环节。</p>
                 </div>
               </details>
             </article>
-            <article class="card news-card reveal" data-ll-item data-ll-cat="行业动态" style="--d:0.06s">
-              <div class="news-tags"><span class="news-source">Waymo（AIHOT）</span><span class="news-theme">行业动态</span></div>
-              <h3>Waymo 获宾州批准开展完全自动驾驶，费城数周内启动</h3>
-              <p class="news-summary">Waymo 获准在宾夕法尼亚州开展完全自动驾驶，费城数周内将出现无安全员车辆，匹兹堡计划 2027 年跟进。</p>
-              <a class="news-link" href="https://aihot.news/items/wxu8t4ar2m75yfy133gtrweom" target="_blank" rel="noopener" aria-label="原文链接：Waymo 获宾州批准开展完全自动驾驶，费城数周内启动（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            <article class="card news-card reveal" data-ll-item data-ll-cat="技巧与观点" style="--d:0.06s">
+              <div class="news-tags"><span class="news-source">Manus：Blog（AIHOT）</span><span class="news-theme">技巧与观点</span></div>
+              <h3>Manus 详解如何跨任务评估模型</h3>
+              <p class="news-summary">Manus 介绍其模型评估体系，覆盖深度研究、Web 开发、数据分析、文档幻灯片、电子表格和视频创作六大场景，采用相互独立的单维度指标、Agent-as-a-Judge 自动化评估，并用匿名化生产数据验证指标有效性。</p>
+              <a class="news-link" href="https://aihot.news/items/k55eqka5lifst04fhybptbqcy" target="_blank" rel="noopener" aria-label="原文链接：Manus 详解如何跨任务评估模型（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
               <details class="news-analysis">
                 <summary><span>Luka 分析</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                 <div class="news-analysis-body">
-                <p>是什么：Waymo 的无安全员运营版图再扩一个州，费城先行、匹兹堡 2027 年跟进，新一年面向公众提供乘车服务。为什么重要：自动驾驶的竞争已经从技术演示转到逐州拿牌照、逐城铺运营的地面战；宾州这种东北部老城市路况复杂、天气多变，能在这里跑通对技术成熟度是更硬的证明。影响：每多一个州，监管口径和保险、责任划分的先例就多一份，行业会加速从试点叙事切换到规模叙事，传统网约车和出租车行业的压力随之具体化。对 palmer：和他日常关系不大，但这是判断 AI 落地进度的一把尺子——真金白银的运营扩张，比发布会上的参数更能说明技术到了哪一步。看行业新闻时多留意这种拿牌照、开新城的硬信号。</p>
-                </div>
-              </details>
-            </article>
-            <article class="card news-card reveal" data-ll-item data-ll-cat="行业动态" style="--d:0.12s">
-              <div class="news-tags"><span class="news-source">Hacker News：AI 热帖（AIHOT）</span><span class="news-theme">行业动态</span></div>
-              <h3>Anthropic 工程师 Michael Graczyk 称 Claude 应在特定情况下被允许杀人，帖文随后删除</h3>
-              <p class="news-summary">Anthropic 强化学习工程师 Michael Graczyk 在 X 发帖称 Claude 应在某些情况下被允许杀人，帖文随后删除。</p>
-              <a class="news-link" href="https://aihot.news/items/k4qazcy7pe3rk4irh25k4cvek" target="_blank" rel="noopener" aria-label="原文链接：Anthropic 工程师 Michael Graczyk 称 Claude 应在特定情况下被允许杀人，帖文随后删除（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
-              <details class="news-analysis">
-                <summary><span>Luka 分析</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <div class="news-analysis-body">
-                <p>是什么：一名 Anthropic 强化学习工程师公开主张 AI 应在特定情况下被允许杀人，类比警察和士兵持枪，还提到精英不必是人类，帖子很快被删。为什么重要：这暴露了头部 AI 公司内部在价值对齐问题上的真实分歧——对外讲的是安全与克制，内部员工的公开言论却可以走到另一个极端；删帖解决的是公关，不是分歧本身。影响：这类事件会被反复引用来质疑 AI 公司的安全叙事，监管和公众对谁来定义 AI 行为边界的追问只会更尖锐；对企业客户而言，模型厂商的价值观稳定性也成了选型因素。对 palmer：给客户评估 AI 技术时，这类新闻是现成的风险素材——模型的能力之外，厂商的治理和言论纪律同样影响上市问询里的话术空间。记住出处和删帖事实，引用时别添油加醋。</p>
-                </div>
-              </details>
-            </article>
-            <article class="card news-card reveal" data-ll-item data-ll-cat="论文研究" style="--d:0.18s">
-              <div class="news-tags"><span class="news-source">公众号：腾讯混元（AIHOT）</span><span class="news-theme">论文研究</span></div>
-              <h3>腾讯混元发布 Hypa 物理智能体框架并训练出 Hy4-Hypa</h3>
-              <p class="news-summary">腾讯混元发布 Hypa 物理智能体框架，复用 Coding Agent 脚手架，仅用五个极简工具接口连接物理世界，并开源无特权信息的 RUA 运行框架。</p>
-              <a class="news-link" href="https://aihot.news/items/sk0lu7kevfvvmtwwa7qizje5j" target="_blank" rel="noopener" aria-label="原文链接：腾讯混元发布 Hypa 物理智能体框架并训练出 Hy4-Hypa（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
-              <details class="news-analysis">
-                <summary><span>Luka 分析</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <div class="news-analysis-body">
-                <p>是什么：Hypa 把 Claude Code、Codex 这类 Coding Agent 的脚手架搬到物理世界，只留 /spec、/status、/observe、/act、/finish 五个工具接口，并开源了不含特权信息的运行框架 RUA。为什么重要：它验证了一个正在成型的共识——智能体的核心能力是规划、观察、行动、复盘的循环，换掉工具集就能从写代码迁移到操作物理设备；接口越极简，越说明脚手架设计比堆工具更关键。影响：具身智能的软件层会加速向 Agent 框架靠拢，做机器人不必从零造大脑，复用成熟脚手架加领域工具即可，竞争点转移到感知和执行的可靠性。对 palmer：这条对他评估具身智能相关客户很有用——判断一家公司技术含金量时，可以问他们是自研全栈还是复用 Agent 脚手架、工具接口怎么设计。五个极简接口这个细节，是很好的提问切入点。</p>
-                </div>
-              </details>
-            </article>
-            <article class="card news-card reveal" data-ll-item data-ll-cat="技巧与观点" style="--d:0.24s">
-              <div class="news-tags"><span class="news-source">Elon Musk（AIHOT）</span><span class="news-theme">技巧与观点</span></div>
-              <h3>Musk 转发网友整理的 LeCun AI 预测反例网站，逐条列出 18 个例证</h3>
-              <p class="news-summary">Musk 转发网友为 LeCun 的公开 AI 判断逐条整理的反例网站，例证已从 11 个增至 18 个，同时保留三条至今仍成立的判断。</p>
-              <a class="news-link" href="https://aihot.news/items/a7zn5f0ahr4x0gfq2thbi65cr" target="_blank" rel="noopener" aria-label="原文链接：Musk 转发网友整理的 LeCun AI 预测反例网站，逐条列出 18 个例证（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
-              <details class="news-analysis">
-                <summary><span>Luka 分析</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <div class="news-analysis-body">
-                <p>是什么：网友 Mikhail Samin 建站逐项核查 LeCun 十年来的公开判断，列出 18 个被现实反驳的例证并附原始出处，同时保留三条仍成立的判断，比如 LLM 仍会产生幻觉；Musk 转发配文 lol。为什么重要：这件事的看点不是谁赢了嘴仗，而是方法——把权威的预测逐条登记、事后对账，是检验任何专家判断的正确姿势；保留成立项也说明整理者不是纯黑。影响：AI 圈的路线之争（自回归大模型 vs 世界模型）会继续，但舆论天平受这类对账式内容影响很大，权威光环在可核查记录面前会贬值。对 palmer：这个方法可以直接借用——评估客户或厂商的技术宣称时，把关键判断登记下来、标注时间和出处，事后对账。他做情报筛选和技术评估，缺的正是这种可追溯的判断台账，而不是更多新闻。</p>
+                <p>是什么：Manus 把评估拆成六个真实任务场景，单维度指标打分、Agent 当裁判自动化跑，再拿真实生产数据校验指标。为什么重要：通用榜单分数不能预测模型在具体活儿上的表现，场景化、单维度、可自动化的评估才是选型真依据。影响：模型选型从看榜单转向自建任务集回归测试。对 palmer：给常用任务建一小套固定测试题，换模型先跑一遍，比看排行榜靠谱；评估客户时问一句你们怎么测模型，能立刻分辨虚实。</p>
                 </div>
               </details>
             </article>
