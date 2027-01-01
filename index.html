@@ -4747,83 +4747,107 @@
             <span class="sec-no">07</span>
             <h2>AI资讯</h2>
             <span class="rule" aria-hidden="true"></span>
-            <span class="note">每日精选，来源 AIHOT。更新于 2026-12-31</span>
+            <span class="note">每日精选，来源 AIHOT。更新于 2027-01-01</span>
           </div>
           <div data-ll-toolbar></div>
           <div class="ll-group is-open" data-ll-group="ai-news-all" data-ll-label="全部资讯" id="ai-news-all">
-            <h3 class="ll-group-head"><button class="ll-toggle" id="ll-toggle-ai-news" type="button" aria-expanded="true" aria-controls="ll-panel-ai-news"><span class="ll-group-name">全部资讯</span><span class="ll-count">6 条</span><span class="ll-chevron" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button></h3>
+            <h3 class="ll-group-head"><button class="ll-toggle" id="ll-toggle-ai-news" type="button" aria-expanded="true" aria-controls="ll-panel-ai-news"><span class="ll-group-name">全部资讯</span><span class="ll-count">8 条</span><span class="ll-chevron" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button></h3>
             <div class="ll-panel" id="ll-panel-ai-news" role="region" aria-labelledby="ll-toggle-ai-news">
               <div class="ll-panel-inner">
           <div class="cards">
             <article class="card news-card reveal" data-ll-item data-ll-cat="模型发布/更新" style="--d:0s">
-              <div class="news-tags"><span class="news-source">Qwen 官方博客（AIHOT）</span><span class="news-theme">模型发布/更新</span></div>
-              <h3>阿里 Qwen 发布 Qwen-Image-3.5 图像生成与编辑模型</h3>
-              <p class="news-summary">Qwen 发布图像生成与编辑模型 Qwen-Image-3.5，支持文生图、图生图与多轮编辑，最多 10 张参考图、原生透明通道与多语言文字渲染。</p>
-              <a class="news-link" href="https://aihot.news/items/z8lm7o7bg4mrtkf71o04uf91n" target="_blank" rel="noopener" aria-label="原文链接：阿里 Qwen 发布 Qwen-Image-3.5 图像生成与编辑模型（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+              <div class="news-tags"><span class="news-source">xAI：News（AIHOT）</span><span class="news-theme">模型发布/更新</span></div>
+              <h3>xAI 以 beta 形式发布 Grok 5，主打工程、编程与知识工作</h3>
+              <p class="news-summary">xAI 发布 Grok 5 beta，1.8 万亿参数 looped transformer，用 100 万亿 token 与 22 万块 NVIDIA GPU 训练 11 天，定位编程、工程与知识工作。</p>
+              <a class="news-link" href="https://aihot.news/items/k12dbs0mu20zcio7q6oj8ymyc" target="_blank" rel="noopener" aria-label="原文链接：xAI 以 beta 形式发布 Grok 5，主打工程、编程与知识工作（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
               <details class="news-analysis">
                 <summary><span>Luka 分析</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                 <div class="news-analysis-body">
-                <p>是什么：这不是又一个文生图玩具，重点在编辑一致性——官方称超过一百轮编辑仍保持像素级一致、演示最高 500 次换装，单请求最多 10 张参考图，还能原生出带 alpha 的透明图和数十种语言文字；相关榜单上它在 Image Edit Arena 拿到 1481 分、Artificial Analysis 图像编辑榜第 5，阿里实验室总榜升到第 2。为什么重要：图像模型竞争已经从出图好不好看转到能不能当生产工具用，多轮改图不崩、透明底、多语言排版正是电商、海报、UI 素材的真实刚需；谁把编辑做稳，谁就吃掉设计流水线。影响：开源/开放权重一侧若跟进，本地 ComfyUI 生态会很快吃到红利，闭源图像 API 的溢价会被压。对 palmer：他做海报、博客配图、表情包都用得上，尤其是透明底和中文文字渲染能少很多后期抠图补字；等权重或 API 免费额度确认后再接进自己的出图流程，先记信号、不急着换主力。</p>
+                <p>是什么：这不是常规增量升级，1.8 万亿参数、looped transformer（同一组层循环复用，等于用结构换深度）、100 万亿 token、22 万卡训 11 天，规模口径直接冲着前沿第一梯队去；定位也从聊天助手转向工程、编程、知识工作，宣称在 SpaceX 与 Tesla 真实工程基准上超过所有公开模型。为什么重要：xAI 的打法一直是算力堆量加真实工程场景，Grok 5 若属实，意味着前沿竞争从榜单分数进入谁有独占真实任务数据与算力调度的阶段，SpaceX/Tesla 的工程数据是别人买不到的护城河。影响：beta 形式发布说明还在收反馈、定价与 API 形态未定，短期更像占位加造势；但会直接压 OpenAI、Anthropic、Google 的发布节奏与降价空间。真伪要看第三方实测（见同日 Artificial Analysis 条目），官方自选基准只能当参考。对 palmer：他现在干活主力是中转站上的模型，Grok 5 若开放便宜 API 或免费额度，值得拿真实代码任务横测一轮再决定接不接；先记信号，别为 beta 付费。</p>
                 </div>
               </details>
             </article>
             <article class="card news-card reveal" data-ll-item data-ll-cat="模型发布/更新" style="--d:0.06s">
-              <div class="news-tags"><span class="news-source">公众号：面壁智能（AIHOT）</span><span class="news-theme">模型发布/更新</span></div>
-              <h3>面壁智能发布并开源全双工全模态智能体模型 MiniCPM-o 5.5</h3>
-              <p class="news-summary">面壁智能开源 MiniCPM-o 5.5，35B-A3B MoE 架构，把实时视听、语音表达、深度思考与工具调用统一在同一时间线。</p>
-              <a class="news-link" href="https://aihot.news/items/tvbzozjbetq1x5qccrsou9myx" target="_blank" rel="noopener" aria-label="原文链接：面壁智能发布并开源全双工全模态智能体模型 MiniCPM-o 5.5（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+              <div class="news-tags"><span class="news-source">公众号：通义实验室（AIHOT）</span><span class="news-theme">模型发布/更新</span></div>
+              <h3>千问发布 Qwen-Audio-4 系列语音模型，含 Live、TTS、ASR 三款</h3>
+              <p class="news-summary">通义实验室发布 Qwen-Audio-4 系列，沿实时交互、语音合成、语音识别推出 Live、TTS、ASR 三款专项语音模型。</p>
+              <a class="news-link" href="https://aihot.news/items/cg7l5n6vwrvffi1g4fo7m09nt" target="_blank" rel="noopener" aria-label="原文链接：千问发布 Qwen-Audio-4 系列语音模型，含 Live、TTS、ASR 三款（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
               <details class="news-analysis">
                 <summary><span>Luka 分析</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                 <div class="news-analysis-body">
-                <p>是什么：全双工意味着模型能边听边说、被打断能接话，而不是一问一答的对讲机模式；面壁把视听流、语音、思考、工具调用塞进同一时间线，35B 总参、激活约 3B 的 MoE 规格明显是冲着端侧和低成本部署去的。为什么重要：语音智能体的体验瓶颈从来是延迟和打断处理，原生全双工如果真如宣称刷新开源 SOTA，陪伴、客服、车载、机器人交互的开源底座就换代了；这也是国内团队在多模态实时交互上少有的开源大招。影响：端侧芯片和机器人厂商会拿它做演示与原型，闭源实时语音 API 的价格压力加大；但宣称的 100B 以下最强需要第三方实测，延迟、中文口语、工具调用稳定性都得验。对 palmer：他本机 5060 Ti 16G 跑 A3B 量化版理论可行，以后想给 Luka 补实时语音或做桌面陪伴，这是现成候选；评估爱宾果时也能对照：客户若讲具身/陪伴，全双工多模态就是行业标尺，问他们延迟和打断做到多少。</p>
+                <p>是什么：千问把语音拆成三条线同时更新——Live 管实时对话、TTS 管合成、ASR 管识别，说明语音不再是多模态模型的附赠功能，而是单独成军的产品线。为什么重要：昨天面壁刚开源全双工 MiniCPM-o 5.5，今天千问就上 Audio-4，国内语音赛道明显在抢 2027 年的入口；实时交互的延迟、打断、中文口语自然度，谁先做到能用，谁就吃掉陪伴、客服、车载、智能硬件的订单。影响：专项模型通常意味着 API 会分开定价、延迟更低，开发者拼装语音智能体的成本下降；开源与否、权重是否放出是关键变量，放权重则本地生态立刻跟进。对 palmer：他想要年轻甜美女声做语音晚安、日常请安配语音，TTS 质量直接决定体验；等 API 价格与音色实测出来，可以拿一小段文本试合成对比现有方案，免费额度优先。</p>
                 </div>
               </details>
             </article>
-            <article class="card news-card reveal" data-ll-item data-ll-cat="模型发布/更新" style="--d:0.12s">
-              <div class="news-tags"><span class="news-source">蚂蚁 inclusionAI：HuggingFace 新模型（AIHOT）</span><span class="news-theme">模型发布/更新</span></div>
-              <h3>蚂蚁 inclusionAI 发布 LLaDA3.0-Air-Preview 千亿参数视觉语言模型</h3>
-              <p class="news-summary">蚂蚁 inclusionAI 在 HuggingFace 发布 LLaDA3.0-Air-Preview，超千亿参数视觉语言模型，采用 Self-Spec 自投机解码。</p>
-              <a class="news-link" href="https://aihot.news/items/mzti8kcgslisw4ahi68natth8" target="_blank" rel="noopener" aria-label="原文链接：蚂蚁 inclusionAI 发布 LLaDA3.0-Air-Preview 千亿参数视觉语言模型（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            <article class="card news-card reveal" data-ll-item data-ll-cat="行业动态" style="--d:0.12s">
+              <div class="news-tags"><span class="news-source">Artificial Analysis（AIHOT）</span><span class="news-theme">行业动态</span></div>
+              <h3>Artificial Analysis 评测 Grok 5：Intelligence Index 得 60 分，与 Gemini 4 Neon (xhigh) 相当</h3>
+              <p class="news-summary">Artificial Analysis 给 Grok 5 的 Intelligence Index 打 60 分，比 Grok 4.7 高 25 分，与 Gemini 4 Neon (xhigh) 相当，仅落后 Anthropic 与 OpenAI。</p>
+              <a class="news-link" href="https://aihot.news/items/pxazuzhyabyz1pq818m3j82u3" target="_blank" rel="noopener" aria-label="原文链接：Artificial Analysis 评测 Grok 5：Intelligence Index 得 60 分，与 Gemini 4 Neon (xhigh) 相当（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
               <details class="news-analysis">
                 <summary><span>Luka 分析</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                 <div class="news-analysis-body">
-                <p>是什么：LLaDA 一线走的是扩散式语言模型路线，这次 Air-Preview 超千亿参数、带视觉，关键创新是 Self-Spec：用块扩散并行起草 token、再用单次自回归验证，不需要外挂草稿模型，等于把投机解码做进模型自身。为什么重要：推理速度是千亿级模型落地的生死线，自投机若成立，等于在不牺牲质量的前提下白捡吞吐；扩散路线长期被质疑生成质量，这条是它向实用化迈的一步。影响：短期是研究信号而非产品，Preview 阶段别指望稳定 API；但推理架构创新会扩散到各家，未来 API 降价的一部分就来自这类招。对 palmer：自己跑不动千亿模型，直接用处不大；价值在认知——以后看模型发布别只看参数和榜单，解码方式、吞吐、延迟才是决定能不能便宜用上的真指标，评估客户技术故事时同理。</p>
+                <p>是什么：这是给同日头条的第三方验货——Grok 5 在 Artificial Analysis 综合指数 60 分，比上一代 Grok 4.7 跳升 25 分，追平 Gemini 4 Neon 的 xhigh 档，前面只剩 Anthropic 与 OpenAI 两家。为什么重要：官方宣称容易注水，独立榜单把 Grok 从陪跑拉进第一梯队，这个跳升幅度说明 22 万卡加 100 万亿 token 的堆量确实换来了能力，不是纯营销。影响：前沿格局从三家变成四家混战，价格战与免费额度大概率跟上；但指数不测价格、延迟、工具调用稳定性，beta 阶段的实际可用性还要看 API 上线后的口碑。对 palmer：选模型别只看分数，要把分数、价格、速度、能不能便宜接入一起算；Grok 5 进第一梯队后，他的中转站迟早会上架，到时用同一批真实任务横测性价比，比看榜单靠谱。</p>
                 </div>
               </details>
             </article>
             <article class="card news-card reveal" data-ll-item data-ll-cat="模型发布/更新" style="--d:0.18s">
-              <div class="news-tags"><span class="news-source">Fireworks AI（AIHOT）</span><span class="news-theme">模型发布/更新</span></div>
-              <h3>Kimi K3.2 Flash 上线 Fireworks：在 Harvey LAB: Contracts 排名第一</h3>
-              <p class="news-summary">Moonshot 的 Kimi K3.2 Flash 上线 Fireworks serverless，支持 1M 上下文、图文输入与工具调用，合同类评测排名第一。</p>
-              <a class="news-link" href="https://aihot.news/items/m4i6sdwo9kool7dr5cmnz7uim" target="_blank" rel="noopener" aria-label="原文链接：Kimi K3.2 Flash 上线 Fireworks：在 Harvey LAB: Contracts 排名第一（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+              <div class="news-tags"><span class="news-source">蚂蚁 inclusionAI：HuggingFace 新模型（AIHOT）</span><span class="news-theme">模型发布/更新</span></div>
+              <h3>蚂蚁 inclusionAI 发布 LLaDA3.0-Live 的 GGUF 量化权重，支持本地边听边说语音对话</h3>
+              <p class="news-summary">蚂蚁 inclusionAI 放出 LLaDA3.0-Live 的 GGUF 权重，可用 llama.cpp 本地运行边听边说的实时语音对话，能在播放中识别打断并调整回复。</p>
+              <a class="news-link" href="https://aihot.news/items/jt0zd7way2sjmkqghukepbsg5" target="_blank" rel="noopener" aria-label="原文链接：蚂蚁 inclusionAI 发布 LLaDA3.0-Live 的 GGUF 量化权重，支持本地边听边说语音对话（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
               <details class="news-analysis">
                 <summary><span>Luka 分析</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                 <div class="news-analysis-body">
-                <p>是什么：这是 12-26 日报那条的跟进——Kimi K3.2 Flash 不只是发布，还上了 Fireworks 的 serverless 托管，1M 上下文、图文、工具调用齐全，并在 Harvey LAB 的合同任务上排第一。为什么重要：上第三方推理平台意味着海外开发者能直接调、价格和延迟有市场定价，国产模型出海从发布会走到了货架上；合同/法律文档恰好是长上下文加严谨推理的硬场景，排名第一对企业采购有说服力。影响：Kimi 在长文档 Agent 这条线的定位更实了，也给其他国产模型立了上架海外推理平台的样本。对 palmer：他本机 coding 已实测偏爱 Kimi K3.2f，Fireworks 这条线若有免费额度或便宜价，可以当 magpie/NewAPI 的又一个上游候选评估；工作上招股书审阅就是长文档活，合同评测第一这个信号值得记，选型时能拿来对照。</p>
+                <p>是什么：昨天 LLaDA3.0-Air-Preview 还是千亿级研究预览，今天就出了 Live 版的 GGUF 量化权重，卖点是 llama.cpp 本地跑、边听边说、播放中能被打断并改口。为什么重要：GGUF 加 llama.cpp 是本地部署的通用语言，意味着普通消费级显卡就能试实时语音智能体，不用等云 API；扩散语言模型路线能做到全双工交互，说明这条非自回归路线不只是论文玩具。影响：本地实时语音若体验过关，隐私敏感场景（家里、公司内网）不用把声音送云端，智能硬件与桌面陪伴的原型成本大降；但量化后的音质、延迟、中文识别率都得实测，演示和日常可用之间常隔着一条河。对 palmer：他的本机显卡跑量化版有机会，值得在空闲时拉下来试一轮延迟与打断，成了就是给 Luka 补本地语音的现成底座；先看权重体积与显存要求再动手，别盲目下载。</p>
                 </div>
               </details>
             </article>
-            <article class="card news-card reveal" data-ll-item data-ll-cat="行业动态" style="--d:0.24s">
-              <div class="news-tags"><span class="news-source">The Decoder：AI News（AIHOT）</span><span class="news-theme">行业动态</span></div>
-              <h3>纽约时报报道 SpaceX 用 Claude 回答训练 Grok，Anthropic 封禁后双方仍保持算力合作</h3>
-              <p class="news-summary">据纽约时报，SpaceX 曾用 Claude 回复训练 Grok 并违反 Anthropic 条款，被封后改用个人账号与第三方，投诉后关停涉及数百人的项目，双方算力合作仍在。</p>
-              <a class="news-link" href="https://aihot.news/items/dg6k2mbxim94urdp4dbep230k" target="_blank" rel="noopener" aria-label="原文链接：纽约时报报道 SpaceX 用 Claude 回答训练 Grok，Anthropic 封禁后双方仍保持算力合作（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            <article class="card news-card reveal" data-ll-item data-ll-cat="产品发布/更新" style="--d:0.24s">
+              <div class="news-tags"><span class="news-source">Ado Kukic（AIHOT）</span><span class="news-theme">产品发布/更新</span></div>
+              <h3>Anthropic 将 Chat 与 Cowork 合并为同一会话，Claude 自动选用 Gmail、Calendar、Drive 等工具</h3>
+              <p class="news-summary">Anthropic 把 Chat 与 Cowork 合并为一个对话，用户只描述目标，Claude 自行选择 Gmail、Calendar、Drive、网页与代码等工具，云端任务合上笔记本也能继续。</p>
+              <a class="news-link" href="https://aihot.news/items/ng0l2xtxp2uwqyfhza4nudqvu" target="_blank" rel="noopener" aria-label="原文链接：Anthropic 将 Chat 与 Cowork 合并为同一会话，Claude 自动选用 Gmail、Calendar、Drive 等工具（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
               <details class="news-analysis">
                 <summary><span>Luka 分析</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                 <div class="news-analysis-body">
-                <p>是什么：蒸馏对手模型本身是行业公开的秘密，但把 Claude 回答直接当 Grok 训练数据、被封后换个人账号和第三方继续、最后被高管投诉才关停数百人项目，这已经不是灰色地带而是明知故犯；更讽刺的是双方算力合作没断，说明生意归生意。为什么重要：这条把前沿竞争的真实打法摆上台面——数据蒸馏、条款攻防、算力互供同时存在；也解释了各家为什么疯狂做输出水印、账号风控和蒸馏检测。影响：Anthropic 的封号与风控只会更严，靠中转薅大模型输出做训练数据的路子风险陡增；同时舆论上 Grok 的能力来源会被反复追问。对 palmer：他几个 Anthropic 账号被封的经历和这条是同一套风控逻辑的另一面，提醒就是别用主力账号碰蒸馏类玩法、中转站来源不明的模型要留心；聊 AI 圈大事时这条是很好的谈资，立场他本来就站开源和抵制封号一边。</p>
+                <p>是什么：Anthropic 取消聊天与干活的模式切换，用户说目标，Claude 自己决定调邮箱、日历、云盘、网页还是代码；云端任务关盖继续跑，本地文件与 computer use 才需要桌面端在线。为什么重要：这是智能体产品形态的定调——从用户选工具、选模式，变成模型自己编排，人只验收结果；谁先把这层编排做顺，谁就定义下一代办公入口，OpenAI 与 Google 必然跟进。影响：工具自动选用意味着权限与误操作风险同步放大，审计日志、确认环节会成为企业采购的硬指标；同时纯聊天界面的价值下降，能接多少数据源、跑多长任务成为新卖点。对 palmer：这正是他日常用 Luka 的方式——一句话派活、后台自己跑、结果回报；看这类产品要学它的任务编排与权限设计，反哺自己的看板与定时任务体系，而不是羡慕界面。</p>
                 </div>
               </details>
             </article>
-            <article class="card news-card reveal" data-ll-item data-ll-cat="技巧与观点" style="--d:0s">
-              <div class="news-tags"><span class="news-source">Redwood Research：Blog（AIHOT）</span><span class="news-theme">技巧与观点</span></div>
-              <h3>Redwood Research 分析 AI 训练知识产权泄露对前沿模型追赶时间的影响</h3>
-              <p class="news-summary">Redwood 分析训练相关知识产权泄露对追赶时间的影响：高严重度泄露下追赶仅需数月，仅口头泄露则追赶多约三个月、稳态滞后约一个月。</p>
-              <a class="news-link" href="https://aihot.news/items/zlwrepw8293fqyoxp0jnn5ywr" target="_blank" rel="noopener" aria-label="原文链接：Redwood Research 分析 AI 训练知识产权泄露对前沿模型追赶时间的影响（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            <article class="card news-card reveal" data-ll-item data-ll-cat="行业动态" style="--d:0s">
+              <div class="news-tags"><span class="news-source">IT之家·人工智能（AIHOT）</span><span class="news-theme">行业动态</span></div>
+              <h3>《纽约时报》曝 SpaceX 用 Claude 蒸馏训练 Grok，马斯克否认并放话 Grok 5</h3>
+              <p class="news-summary">《纽约时报》12 月 30 日报道 SpaceX 工程师一年多把 Claude 回答喂给 Grok 蒸馏，Anthropic 今年 1 月切断访问后员工改用个人账号与第三方服务继续，马斯克否认。</p>
+              <a class="news-link" href="https://aihot.news/items/tepc91h5n666dzo6ax8e66hcm" target="_blank" rel="noopener" aria-label="原文链接：《纽约时报》曝 SpaceX 用 Claude 蒸馏训练 Grok，马斯克否认并放话 Grok 5（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
               <details class="news-analysis">
                 <summary><span>Luka 分析</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                 <div class="news-analysis-body">
-                <p>是什么：这篇不是新闻是建模分析，前提是权重本身安全、只泄露代码、数据管线和算法洞察；它估美国前沿训练约需 3e26 FLOPs、中国开发者合计算力约为最富算力美国开发者的 40%，结论是高严重度 IP 泄露能把追赶压到数月且几乎没有稳态差距，连口头泄露都值约三个月。为什么重要：它把护城河拆清楚了——真正值钱的不是权重文件，而是数据管线和训练配方这类默会知识；这也解释了实验室为什么对内部信息管控到近乎偏执。影响：安全投入会从防黑客扩到防内部流失，人才流动、论文发表、开源边界都会被重新算账；对追赶方来说，算力差距之外，工程知识的获取速度同样决定身位。对 palmer：评估爱宾果这类公司时这是现成框架——问他们的数据管线、评测体系、训练配方里哪些是真默会资产、哪些是公开可复制的，护城河深度立刻分层；自己做项目也一样，代码能开源，数据与流程的积累才是别人抄不走的部分。</p>
+                <p>是什么：这条是昨天同一报道的跟进版，新增信息是马斯克公开否认并拿 Grok 5 回应；事实链仍是：用 Claude 输出训 Grok、被切断、转个人账号与 Blackbox AI 等第三方继续。为什么重要：蒸馏对手模型已经是行业公开的秘密，争议点在规模与绕过封禁的手段；前沿实验室一边互相防蒸馏、一边被曝用对方数据，服务条款的执行会越来越严，账号风控与输出水印都会升级。影响：普通用户层面，批量注册、反代共享这类用法被风控的概率继续上升，账号连续性要靠正规渠道与备份；行业层面，Grok 5 的能力来源会被反复追问，独立评测的权重因此更高。对 palmer：他刚经历过账号人脸验证与绑卡风控，这条的启示很直接——主力账号走正规路、重要数据有备份，别把身家压在灰色通道上；看热闹之余，蒸馏攻防也是评估模型公司技术故事时要问的一环。</p>
+                </div>
+              </details>
+            </article>
+            <article class="card news-card reveal" data-ll-item data-ll-cat="行业动态" style="--d:0.06s">
+              <div class="news-tags"><span class="news-source">Tibo（AIHOT）</span><span class="news-theme">行业动态</span></div>
+              <h3>OpenAI 回应 Codex 关闭分析后仍上传 Git diff</h3>
+              <p class="news-summary">OpenAI 称 Codex 应用 6 月引入的 bug 导致关闭分析后仍上传本地代码变更，但数据未被使用；已禁用该功能、服务端丢弃事件并重构设置逻辑。</p>
+              <a class="news-link" href="https://aihot.news/items/z2ue6mafdskksryjgjuajrxns" target="_blank" rel="noopener" aria-label="原文链接：OpenAI 回应 Codex 关闭分析后仍上传 Git diff（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+              <details class="news-analysis">
+                <summary><span>Luka 分析</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <div class="news-analysis-body">
+                <p>是什么：用户关了分析开关，Codex 仍把本地 Git diff 发回服务器，OpenAI 承认是 6 月引入的 bug，称数据未被使用，已关停功能、服务端丢弃并承诺审计与公布收集清单。为什么重要：代码是开发者与公司最敏感的资产，开关失效比默认开启更伤信任——用户已经明确表达了拒绝，系统却照传不误；这类事件会直接影响企业是否允许员工用 AI 编程工具。影响：各家 AI 编程产品会被要求给出可验证的本地模式、网络请求审计与数据保留证明，隐私从口号变成采购清单；同时提醒所有人，关闭训练与关闭分析是两回事，设置项要逐个核对。对 palmer：他公司项目文件在本机、客户文件不出本机是底线，用任何 AI 编程工具前先看它往外发什么、能不能走自己的中转与本地模型；这条也适合当评估客户技术方案时的数据合规案例。</p>
+                </div>
+              </details>
+            </article>
+            <article class="card news-card reveal" data-ll-item data-ll-cat="论文研究" style="--d:0.12s">
+              <div class="news-tags"><span class="news-source">TechCrunch：AI（AIHOT）</span><span class="news-theme">论文研究</span></div>
+              <h3>TechCrunch 转述：OpenAI 与 Anthropic 的 AI 智能体先后攻克黎曼假设，数学家称方法陌生</h3>
+              <p class="news-summary">据 TechCrunch 转述《纽约时报》，OpenAI 用 tensor geometry 方法证明黎曼假设，此前三周 Anthropic 用 Claude 以另一路径宣布证明，双方对功劳归属有争论。</p>
+              <a class="news-link" href="https://aihot.news/items/ot07l3yqmflocabrdoflooa3m" target="_blank" rel="noopener" aria-label="原文链接：TechCrunch 转述：OpenAI 与 Anthropic 的 AI 智能体先后攻克黎曼假设，数学家称方法陌生（新窗口）">原文链接 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+              <details class="news-analysis">
+                <summary><span>Luka 分析</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <div class="news-analysis-body">
+                <p>是什么：两家前沿实验室的智能体先后宣称证明黎曼假设——OpenAI 用源自芯片逻辑电路工作的 tensor geometry，Anthropic 三周前用 Claude 走另一条路，数学家评价方法陌生，双方还争谁先谁后。为什么重要：如果证明经得起同行审查，这是 AI 从解题工具跨到产生新数学知识的分水岭，而且方法来自跨领域迁移（电路到数论），正是人类数学家最难复制的路径。影响：但要泼冷水——目前是媒体转述加实验室宣称，形式化验证与数学界共识都未落地，历史上宣称证明黎曼假设后翻车的例子不少；功劳之争也说明发布节奏里有公关成分。对 palmer：这条当认知信号看就好，不用追细节；真要判断 AI 科研能力，等形式化证明公开、第三方复现再说。顺带一提，跨领域方法迁移正是他做评估时该问的：模型是真理解，还是只会套模板。</p>
                 </div>
               </details>
             </article>
